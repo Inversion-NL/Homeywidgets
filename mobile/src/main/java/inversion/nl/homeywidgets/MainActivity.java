@@ -1,86 +1,210 @@
 package inversion.nl.homeywidgets;
 
-import android.support.v7.app.AppCompatActivity;
+import android.content.DialogInterface;
+import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
+import android.support.constraint.ConstraintLayout;
+import android.support.v7.app.AlertDialog;
+import android.support.v7.app.AppCompatActivity;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.Button;
-import android.widget.EditText;
-import android.widget.Toast;
+import android.widget.LinearLayout;
+import android.widget.ListView;
 
-import com.infideap.atomic.Atom;
-import com.infideap.atomic.FutureCallback;
+import java.util.ArrayList;
+import java.util.List;
 
+import inversion.nl.homeywidgets.API.HomeyWebhookConnector;
+import inversion.nl.homeywidgets.Adapters.WebhookEventAdapter;
+import inversion.nl.homeywidgets.Containers.WebhookEvent;
+import inversion.nl.homeywidgets.Interfaces.SendTextWebhook;
+import inversion.nl.homeywidgets.Interfaces.WebhookListClickListener;
+import inversion.nl.homeywidgets.UI.DialogUtil;
+import inversion.nl.homeywidgets.Utils.GeoUtil;
+import inversion.nl.homeywidgets.Utils.SharedPrefHelper;
 import timber.log.Timber;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements SendTextWebhook{
 
-    @SuppressWarnings("FieldCanBeLocal")
-    private final String athomWebhookUrl = "https://webhooks.athom.com/webhook/";
+    private SharedPrefHelper sharedPrefs;
+    private List<WebhookEvent> webhookEvents;
+
+    private WebhookEventAdapter adapter;
+    private final int webhookEventEditor_requestCode = 999;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        sharedPrefs = new SharedPrefHelper(MainActivity.this);
+        webhookEvents = new ArrayList<>();
+        webhookEvents = sharedPrefs.getWebhookEvents();
 
-        if (BuildConfig.DEBUG)
-            Timber.plant(new Timber.DebugTree());
+        new GeoUtil(this).AddGeofences();
 
-        Button send = findViewById(R.id.button_send);
-        send.setOnClickListener(new View.OnClickListener() {
+        if (BuildConfig.DEBUG) Timber.plant(new Timber.DebugTree());
 
-            public void onClick(View v) {
-                sendWebhook();
+        createListView();
+    }
+
+    private void enableNoWebhooksLayout(boolean enabled) {
+        LinearLayout listviewLayout = findViewById(R.id.listviewLayout);
+        ConstraintLayout noWebhooksLayout = findViewById(R.id.noWebhooksLayout);
+
+        if (enabled) {
+            noWebhooksLayout.setVisibility(View.VISIBLE);
+            listviewLayout.setVisibility(View.GONE);
+
+            Button add = findViewById(R.id.button_addNewWebhook);
+            add.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    startAddWebhookActivity();
+                }
+            });
+
+        } else {
+            noWebhooksLayout.setVisibility(View.GONE);
+            listviewLayout.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void createListView() {
+        adapter = new WebhookEventAdapter(this, webhookEvents, new WebhookListClickListener() {
+
+            @Override
+            public void onSendClick(final WebhookEvent webhookEvent) {
+                HomeyWebhookConnector.sendTextWebhook(MainActivity.this, webhookEvent, MainActivity.this);
+            }
+        });
+
+        ListView listView = findViewById(R.id.listView);
+        listView.setAdapter(adapter);
+        listView.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+            @Override
+            public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
+                removeWebhookEvent(adapter.data.get(position));
+                return true;
+            }
+        });
+
+        listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                changeWebhookEvent(adapter.data.get(position));
             }
         });
     }
 
-    private void sendWebhook() {
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webhookEvents == null || webhookEvents.size() < 1) {
+            enableNoWebhooksLayout(true);
+        }
+    }
 
-        String url = getAthomWebhookUrl() + getWebhookData();
-        Timber.d("Url: ".concat(url));
-
-        Atom.with(this)
-                .load(url, Atom.POST_METHOD)
-                .asString()
-                .setCallback(new FutureCallback<String>() {
-                    @Override
-                    public void onCompleted(Exception e, String result) {
-                        if (e != null) {
-                            e.printStackTrace();
-                        } else if (result != null) {
-                            Toast.makeText(MainActivity.this, "Response: " + result, Toast.LENGTH_SHORT).show();
+    private void removeWebhookEvent(final WebhookEvent webhookEvent) {
+        AlertDialog.Builder builder;
+        builder = new AlertDialog.Builder(MainActivity.this);
+        builder.setTitle(R.string.dialog_deleteEntry_title)
+                .setMessage(R.string.dialog_deleteEntry_message)
+                .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        for (WebhookEvent w : webhookEvents) {
+                            if (w.getId().equals(webhookEvent.getId())) {
+                                adapter.data.remove(w);
+                                adapter.notifyDataSetChanged();
+                                sharedPrefs.removeWebhookEvent(w);
+                                if (webhookEvents.size() < 1) enableNoWebhooksLayout(true);
+                                return;
+                            }
                         }
                     }
-                });
+                })
+                .setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        // do nothing
+                    }
+                })
+                .show();
     }
 
-    private String getWebhookData() {
-
-        EditText eventInput = findViewById(R.id.webhookEvent_input);
-        String event = eventInput.getText().toString();
-
-        EditText data1Input = findViewById(R.id.webhookEventData1_input);
-        String data1 = data1Input.getText().toString();
-
-        //&event=your_event_name_here&data1=data_field_1_here&data2=data_field_2_here&data3=data_field_3_here'
-
-        return "&event=" + event + "&data1=" + data1 ;
+    private void changeWebhookEvent(WebhookEvent webhookEvent) {
+        Intent i = new Intent(this, WebhookEventEditor.class);
+        i.putExtra("action", WebhookEventEditor.ACTION.EDIT);
+        i.putExtra("webhookEventID", webhookEvent.getId());
+        startActivityForResult(i, webhookEventEditor_requestCode);
     }
 
-    private String getAthomWebhookUrl() {
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (adapter.data != null)
+            sharedPrefs.saveWebhookEvents(adapter.data);
+    }
 
-        EditText webhookIdInput = findViewById(R.id.webhookId_input);
-        String webhookId = webhookIdInput.getText().toString();
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        // Inflate the menu; this adds items to the action bar if it is present.
+        getMenuInflater().inflate(R.menu.mainactivity_menu_toolbar, menu);
+        return true;
+    }
 
-        EditText webhookTokenInput = findViewById(R.id.webhookToken_input);
-        String webhookToken = webhookTokenInput.getText().toString();
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        switch (item.getItemId()) {
+            case R.id.action_settings:
+                Intent settings = new Intent(this, SettingsActivity.class);
+                startActivity(settings);
+                return true;
 
-        if (BuildConfig.DEBUG) {
-            if (webhookToken.isEmpty()) webhookToken = "Ql13Ww0T23";
-            if (webhookId.isEmpty()) webhookId = "57274085acb3bd6d24b3d200";
-        } else Toast.makeText(this, "Webhook data invalid or empty", Toast.LENGTH_SHORT).show();
+            case R.id.action_add:
+                startAddWebhookActivity();
+                return true;
 
-        return athomWebhookUrl.concat(webhookId).concat("/?token=").concat(webhookToken);
+            case R.id.action_geofences:
+                // TODO add check before launching geofence
+                startGeofenceActivity();
+                return true;
+
+            default:
+                return super.onOptionsItemSelected(item);
+
+        }
+    }
+
+    private void startGeofenceActivity() {
+        startActivity(new Intent(this, GeofenceListActivity.class));
+    }
+
+    private void startAddWebhookActivity() {
+        Intent i = new Intent(this, WebhookEventEditor.class);
+        i.putExtra("action", WebhookEventEditor.ACTION.ADD);
+        startActivityForResult(i, webhookEventEditor_requestCode);
+    }
+
+    @Override
+    public void result(String result) {
+
+    }
+
+    @Override
+    public void error(Exception e) {
+        DialogUtil.simpleAlertDialog(this, "Error", "Error while sending request\n" + e.getLocalizedMessage());
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == webhookEventEditor_requestCode) {
+            webhookEvents = sharedPrefs.getWebhookEvents();
+            adapter.notifyDataSetChanged();
+            adapter.notifyDataSetInvalidated();
+            createListView();
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 }

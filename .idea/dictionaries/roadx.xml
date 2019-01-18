@@ -2,9 +2,16 @@
   <dictionary name="roadx">
     <words>
       <w>athom</w>
+      <w>bordershadow</w>
+      <w>geofence</w>
+      <w>geofences</w>
+      <w>geofencing</w>
       <w>homeywidgets</w>
+      <w>listview</w>
+      <w>seekbar</w>
       <w>textview</w>
       <w>webhook</w>
+      <w>webhooks</w>
     </words>
   </dictionary>
 </component>
