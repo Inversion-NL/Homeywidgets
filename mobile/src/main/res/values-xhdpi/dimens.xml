@@ -1,0 +1,9 @@
+<resources>
+    <dimen name="webhookEvent_editor_marginTop_firstEditTextRow">20dp</dimen>
+    <dimen name="webhookEvent_editor_marginTop_firstTextViewRows">38dp</dimen>
+    <dimen name="webhookEvent_editor_marginTop_betweenEditTextRows">8dp</dimen>
+    <dimen name="webhookEvent_editor_marginTop_betweenTextViewRows">34dp</dimen>
+    <dimen name="row_space">4.0sp</dimen>
+    <dimen name="webhookEvent_editor_marginEnd_EditTextFields">16dp</dimen>
+    <dimen name="noWebhooksText_maxWidth">320dp</dimen>
+</resources>

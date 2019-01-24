@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Homey widgets</string>
 
-    <string name="banner_ad_unit_id">ca-app-pub-8022853989944660/4686333209</string>
+    <string name="banner_ad_unit_id">ca-app-pub-8022853989944660~3044403887</string>
 
     <!-- Settings -->
     <string name="settingsActivity_title">Settings</string>
