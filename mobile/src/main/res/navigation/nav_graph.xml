@@ -1,35 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/nav_graph"
-    app:startDestination="@id/mainActivity">
-
-    <activity
-        android:id="@+id/mainActivity"
-        android:name="inversion.nl.homeywidgets.MainActivity"
-        android:label="MainActivity" />
-    <activity
-        android:id="@+id/appCompatPreferenceActivity"
-        android:name="inversion.nl.homeywidgets.AppCompatPreferenceActivity"
-        android:label="AppCompatPreferenceActivity" />
-    <fragment
-        android:id="@+id/preferenceFragment"
-        android:name="inversion.nl.homeywidgets.Preference.PreferenceFragment"
-        android:label="PreferenceFragment" />
-    <activity
-        android:id="@+id/geofenceListActivity"
-        android:name="inversion.nl.homeywidgets.GeofenceListActivity"
-        android:label="activity_geofence_list"
-        tools:layout="@layout/activity_geofence_list" />
-    <activity
-        android:id="@+id/geofenceEditor"
-        android:name="inversion.nl.homeywidgets.GeofenceEditor"
-        android:label="activity_geofence_editor"
-        tools:layout="@layout/activity_geofence_editor" />
-    <activity
-        android:id="@+id/mainActivity2"
-        android:name="inversion.nl.homeywidgets.MainActivity"
-        android:label="activity_main"
-        tools:layout="@layout/activity_main" />
-</navigation>
+    android:id="@+id/nav_graph" />

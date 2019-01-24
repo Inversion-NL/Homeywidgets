@@ -33,7 +33,7 @@
         android:layout_marginBottom="8dp"
         android:layout_weight="35" />
 
-    <android.support.constraint.ConstraintLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="65"
@@ -48,7 +48,7 @@
             android:layout_marginTop="24dp"
             android:layout_marginEnd="8dp"
             android:layout_marginRight="8dp"
-            android:text="Enabled"
+            android:text="@string/geofenceEditor_checkboxEnabled_text"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -59,7 +59,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="37dp"
-            android:text="Name"
+            android:text="@string/geofenceEditor_name_header_text"
             app:layout_constraintBottom_toBottomOf="@+id/seekBar"
             app:layout_constraintEnd_toStartOf="@+id/geofence_name_input"
             app:layout_constraintHorizontal_bias="0.447"
@@ -74,7 +74,7 @@
             android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
             android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
             android:ems="10"
-            android:hint="Home"
+            android:hint="@string/geofenceEditor_nameInput_hint"
             android:importantForAutofill="no"
             android:inputType="textCapSentences|textAutoCorrect"
             android:maxLines="1"
@@ -89,7 +89,7 @@
             android:layout_marginTop="19dp"
             android:layout_marginEnd="8dp"
             android:layout_marginRight="8dp"
-            android:text="Radius"
+            android:text="@string/geofenceEditor_radiusText_text"
             app:layout_constraintEnd_toStartOf="@+id/seekBar"
             app:layout_constraintHorizontal_bias="0.481"
             app:layout_constraintStart_toStartOf="parent"
@@ -126,7 +126,7 @@
             android:layout_marginTop="16dp"
             android:layout_marginEnd="45dp"
             android:layout_marginRight="45dp"
-            android:text="Trigger when entering radius"
+            android:text="@string/geofenceEditor_checkboxEnter_text"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/seekBar" />
@@ -140,7 +140,7 @@
             android:layout_marginTop="16dp"
             android:layout_marginEnd="45dp"
             android:layout_marginRight="45dp"
-            android:text="Trigger when exiting radius"
+            android:text="@string/geofenceEditor_checkboxExit_text"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/geofence_triggerEnter_checkbox" />
@@ -150,11 +150,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Select webhooks"
+            android:text="@string/geofenceEditor_button_selectWebhook_text"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.438"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/geofence_triggerExit_checkbox" />
 
-    </android.support.constraint.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </LinearLayout>

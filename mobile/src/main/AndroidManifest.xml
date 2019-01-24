@@ -2,7 +2,7 @@
 <manifest
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="inversion.nl.homeywidgets">
+    package="nl.inversion.homeywidgets">
 
     <uses-feature
         android:name="android.hardware.location"
@@ -53,7 +53,8 @@
         </activity>
 
         <receiver
-            android:name=".Services.BootUpReceiver">
+            android:name=".Services.BootUpReceiver"
+            tools:ignore="InnerclassSeparator">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
@@ -72,18 +73,21 @@
             android:parentActivityName=".MainActivity">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value="inversion.nl.homeywidgets.MainActivity" />
+                android:value="nl.inversion.homeywidgets.MainActivity" />
         </activity>
         <activity
             android:name=".WebhookEventEditor"
-            android:label="@string/webhookEventEditor_activity_title"
+            android:label="@string/webhookEditor_activity_title"
             android:theme="@style/AppTheme.NoActionBar">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value="inversion.nl.homeywidgets.MainActivity" />
+                android:value="nl.inversion.homeywidgets.MainActivity" />
         </activity>
         <activity android:name=".GeofenceListActivity" />
         <activity android:name=".GeofenceEditor"/>
+        <meta-data
+            android:name="io.fabric.ApiKey"
+            android:value="fb430468594ef89e0225fedef3cf59bb4f0afddc" />
     </application>
 
 </manifest>

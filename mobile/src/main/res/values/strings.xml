@@ -1,8 +1,25 @@
 <resources>
     <string name="app_name">Homey widgets</string>
 
+    <string name="banner_ad_unit_id">ca-app-pub-8022853989944660/2743228979</string>
+
     <!-- Settings -->
     <string name="settingsActivity_title">Settings</string>
+    <string name="settingsActivity_category_geofence_title">Geofencing</string>
+    <string name="settingsActivity_category_geofence_enableGeofencingSwitch_title">Geofencing</string>
+    <string name="settingsActivity_category_geofence_enableGeofencingSwitch_summary">Enable or disable geofencing</string>
+    <string name="settingsActivity_category_geofence_notificationsSwitch_title">Geofence notifications</string>
+    <string name="settingsActivity_category_geofence_notificationsSwitch_summary">Receive an notification when entering or leaving an geofence</string>
+    <string name="settingsActivity_category_geofence_notificationsSound_summary">Notification sound</string>
+    <string name="settingsActivity_category_permissions_title">Permissions</string>
+    <string name="settingsActivity_category_permissions_appPermission_title">App permissions</string>
+    <string name="settingsActivity_category_theme_title">Theme</string>
+    <string name="settingsActivity_category_theme_darkTheme_title">Dark theme</string>
+    <string name="settingsActivity_category_theme_darkTheme_summary">Enable dark theme (not yet available)</string>
+    <string name="settingsActivity_category_privacy_title">Privacy</string>
+    <string name="settingsActivity_category_privacy_disableAnalytics_title">Disable analytics</string>
+    <string name="settingsActivity_category_privacy_disableAnalytics_summary">You can disable analytics however these are only used to solve issues</string>
+    <string name="settingsActivity_category_privacy_statement_title">Privacy statement</string>
 
     <!-- Main activity -->
     <string name="mainActivity_button_sendWebhook_short">SEND</string>
@@ -11,32 +28,47 @@
     <string name="mainActivity_toolbar_geofences">Geofences</string>
     <string name="mainActivity_toolbar_addWebhookEvent">Add webhook</string>
     <string name="mainActivity_button_addWebhook">Add webhook</string>
-    <string name="mainActivity__text_noWebhooks">It doesn\'t seem you have any webhooks configured yet!</string>
+    <string name="mainActivity_text_noWebhooks">It doesn\'t seem you have any webhooks configured yet!</string>
+    <string name="MainActivity_dialog_webhookError_title">Error</string>
+    <string name="MainActivity_dialog_webhookError_message">Error while sending request: %s</string>
 
     <!-- Webhook Event Editor -->
-    <string name="webhookEventEditor_activity_title">WebhookEventEditor</string>
-    <string name="webhookEventEditor_header_name">Name</string>
-    <string name="webhookEventEditor_header_description">Description</string>
-    <string name="webhookEventEditor_header_webhook_id">Webhook ID</string>
-    <string name="webhookEventEditor_header_token">Token</string>
-    <string name="webhookEventEditor_header_event">Event</string>
-    <string name="webhookEventEditor_header_data1">Data1</string>
-    <string name="webhookEventEditor_header_data2">Data2</string>
-    <string name="webhookEventEditor_header_data3">Data3</string>
-    <string name="webhookEventEditor_header_enabled">Enabled</string>
-    <string name="webhookEventEditor_hint_name">Living room lights</string>
-    <string name="webhookEventEditor_hint_description">Toggle the living room lights</string>
-    <string name="webhookEventEditor_hint_id">e.g. A1C0D1E2C4D6E7F8</string>
-    <string name="webhookEventEditor_hint_token">e.g. A1012CDEFG</string>
-    <string name="webhookEventEditor_hint_event">lights</string>
-    <string name="webhookEventEditor_hint_data1">living room</string>
-    <string name="webhookEventEditor_hint_data2">on</string>
-    <string name="webhookEventEditor_hint_data3">tv</string>
+    <string name="webhookEditor_activity_title">WebhookEventEditor</string>
+    <string name="webhookEditor_header_name">Name</string>
+    <string name="webhookEditor_header_description">Description</string>
+    <string name="webhookEditor_header_webhook_id">Webhook ID</string>
+    <string name="webhookEditor_header_token">Token</string>
+    <string name="webhookEditor_header_event">Event</string>
+    <string name="webhookEditor_header_data1">Data1</string>
+    <string name="webhookEditor_header_data2">Data2</string>
+    <string name="webhookEditor_header_data3">Data3</string>
+    <string name="webhookEditor_header_enabled">Enabled</string>
+    <string name="webhookEditor_hint_name">Living room lights</string>
+    <string name="webhookEditor_hint_description">Toggle the living room lights</string>
+    <string name="webhookEditor_hint_id">e.g. A1C0D1E2C4D6E7F8</string>
+    <string name="webhookEditor_hint_token">e.g. A1012CDEFG</string>
+    <string name="webhookEditor_hint_event">lights</string>
+    <string name="webhookEditor_hint_data1">living room</string>
+    <string name="webhookEditor_hint_data2">on</string>
+    <string name="webhookEditor_hint_data3">tv</string>
+    <string name="webhookEditor_webhook_noName">Webhook should have a name</string>
+    <string name="webhookEditor_webhook_noId">Webhook should have an ID</string>
+    <string name="webhookEditor_webhook_noToken">Webhook should have an token</string>
+    <string name="webhookEditor_webhook_noEvent">Webhook should have an event</string>
+    <string name="webhookEditor_webhook_noData1">Webhook should at least have data1</string>
+    <string name="webhookEditor_dialog_discard_title">Discard changes?</string>
+    <string name="webhookEditor_dialog_discard_message">Are you sure you\'d like to discard the changes?</string>
+    <string name="webhookEditor_dialog_delete_title">Delete webhook?</string>
+    <string name="webhookEditor_dialog_delete_message">Are you sure you want to delete this webhook?</string>
+
+    <!-- Geofence Editor -->
+    <string name="geofenceEditor_webhookEventPicker_title">Select webhook event(s)</string>
+    <string name="geofenceEditor_message_noWebhookEvents">There should be at least one webhook selected if the geofence is enabled</string>
 
     <!-- Geofence list activity -->
     <string name="GeofenceList_toolbar_addGeofence">Add geofence</string>
     <string name="geofenceListActivity_title">Geofences</string>
-    <string name="permission_location_dialogTitle">No permission</string>
+    <string name="permission_location_dialogTitle">Need your permission</string>
     <string name="permission_location_dialogMessage">Geofences won\'t work without location permission. Please give the app the permission to be able to use geofences</string>
     <string name="geofenceEditor_title_addLocation">Add location</string>
 
@@ -45,18 +77,39 @@
     <string name="notification_geofence_errorSendingWebhook_title">Something went wrong</string>
     <string name="notification_geofence_errorSendingWebhook_text">Something went wrong while sending webhook %s</string>
     <string name="notification_geofence_enter_title">Enter %s</string>
-    <string name="notification_geofence_enter_text">This is a notification of your phone entering location %s</string>
+    <string name="notification_geofence_enter_and_exit_text">Sending webhook to the following webhooks: %s</string>
     <string name="notification_geofence_exit_title">Leaving %s</string>
     <string name="notification_geofence_exit_text">This is a notification of your phone leaving location %s</string>
 
+    <!-- Homey webhook error util -->
+    <string name="HomeyWebhookErrorUtil_unknownError">Unknown error</string>
+
     <!-- Generic texts -->
-    <string name="dialog_deleteEntry_title">Delete entry?</string>
-    <string name="dialog_deleteEntry_message">Are you sure you want to delete this entry?</string>
-    <string name="geofenceEditer_webhookEventPicker_title">Select webhook event(s)</string>
-    <string name="geofenceEditor_message_noWebhookEvents">There should be at least one webhook selected if the geofence is enabled</string>
-    <string name="webhookEditor_webhook_noName">Webhook should have a name</string>
-    <string name="webhookEditor_webhook_noId">Webhook should have an ID</string>
-    <string name="webhookEditor_webhook_noToken">Webhook should have an token</string>
-    <string name="webhookEditor_webhook_noEvent">Webhook should have an event</string>
-    <string name="webhookEditor_webhook_noData1">Webhook should at least have data1</string>
+    <string name="mainActivity_dialog_deleteEntry_title">Delete entry?</string>
+    <string name="mainActivity_dialog_deleteEntry_message">Are you sure you want to delete this entry?</string>
+    <string name="geofencing_noPermission">No permission for geofencing</string>
+    <string name="geofenceEditor_message_geofence_noName">This geofence should have a name</string>
+    <string name="geofenceEditor_message_geofence_noTrigger">At least one trigger should be enabled if the geofence is enabled</string>
+    <string name="geofenceEditor_dialog_deleteLocation_title">Delete location?</string>
+    <string name="geofenceEditor_dialog_deleteLocation_message">Are you sure you want to delete this location?</string>
+    <string name="geofenceEditor_dialog_discard_title">Discard changes?</string>
+    <string name="geofenceEditor_dialog_discard_message">Are you sure you\'d like to discard the changes?</string>
+    <string name="mainActivity_dialog_noWebhooks_title">No webhooks</string>
+    <string name="mainActivity_dialog_noWebhooks_message">Please create webhooks before adding geofences</string>
+    <string name="geofenceEditor_dialog_locationAccess_title">Location access needed</string>
+    <string name="geofenceEditor_dialog_locationAccess_message">In order to te able to use geofences, this application needs access to your location</string>
+    <string name="webhookEventEditor_toolbar_title">Add webhook event</string>
+    <string name="notificationUtil_action_stop">Stop</string>
+    <string name="geofenceTransistion_notification_waitWhileSending_message">Please wait while Homey widgets is sending your webhook requests</string>
+    <string name="MainActivity_image_addWebhook_description">Add webhook image</string>
+    <string name="geofenceEditor_checkboxEnabled_text">Enabled</string>
+    <string name="geofenceEditor_name_header_text">Name</string>
+    <string name="geofenceEditor_nameInput_hint">Home</string>
+    <string name="geofenceEditor_radiusText_text">Radius</string>
+    <string name="geofenceEditor_checkboxEnter_text">Trigger when entering radius</string>
+    <string name="geofenceEditor_checkboxExit_text">Trigger when exiting radius</string>
+    <string name="geofenceEditor_button_selectWebhook_text">Select webhooks</string>
+    <string name="geofenceList_row_checkbox_enter_text">Enter</string>
+    <string name="geofenceList_row_checkbox_exit_text">Exit</string>
+
 </resources>
