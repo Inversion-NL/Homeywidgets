@@ -276,10 +276,14 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
     @Override
     public void result(String result) {
         String message = HomeyWebhookErrorUtil.getHumanReadableResult(this, result);
-        DialogUtil.simpleAlertDialog(
-                this,
-                getString(R.string.mainActivity_dialog_webhookError_title),
-                String.format(getString(R.string.mainActivity_dialog_webhookError_message), message));
+
+        //noinspection HardCodedStringLiteral
+        if (!message.equals("ok")) {
+            DialogUtil.simpleAlertDialog(
+                    this,
+                    getString(R.string.mainActivity_dialog_webhookError_title),
+                    String.format(getString(R.string.mainActivity_dialog_webhookError_message), message));
+        }
     }
 
     @Override
