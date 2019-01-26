@@ -52,12 +52,12 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
     private static final String MAP_VIEW_BUNDLE_KEY = "MapViewBundleKey";
     private MapView mapView;
     private GoogleMap googleMap;
+    private Marker mMarker;
 
     @SuppressWarnings("FieldCanBeLocal")
     private final int maxRadius = 500;
     private final int minRadius = 100;
     private String locationInfoId;
-    private MarkerOptions markerOptions;
 
     public interface ACTION {
         int EDIT = 0;
@@ -67,7 +67,7 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
-        //TODO remove double markers
+        //TODO remove double marker
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_geofence_editor);
@@ -149,6 +149,7 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
     @SuppressLint("MissingPermission")
     @Override
     public void onMapReady(GoogleMap mGoogleMap) {
+
         this.googleMap = mGoogleMap;
         googleMap.setMyLocationEnabled(true);
 
@@ -161,8 +162,10 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
         googleMap.setOnMapLongClickListener(new GoogleMap.OnMapLongClickListener() {
             @Override
             public void onMapLongClick(LatLng latLng) {
+                MarkerOptions markerOptions = new MarkerOptions();
                 markerOptions.position(latLng);
-                googleMap.addMarker(markerOptions);
+                if (mMarker != null) mMarker.remove();
+                mMarker = googleMap.addMarker(markerOptions);
             }
         });
 
@@ -179,16 +182,12 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
 
             @Override
             public void onMarkerDragEnd(Marker marker) {
-                markerOptions.position(marker.getPosition());
+                mMarker = marker;
             }
         });
 
         switch (action) {
             case ACTION.ADD:
-
-                markerOptions = new MarkerOptions();
-                markerOptions.draggable(true);
-
                 getMyLocation();
                 break;
 
@@ -196,11 +195,11 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
                 LatLng latLng = locationInfo.getLatLng();
                 googleMap.moveCamera(CameraUpdateFactory.newLatLng(latLng));
 
-                markerOptions = new MarkerOptions();
+                MarkerOptions markerOptions = new MarkerOptions();
                 markerOptions.position(latLng);
                 markerOptions.draggable(true);
 
-                googleMap.addMarker(markerOptions);
+                mMarker = googleMap.addMarker(markerOptions);
                 break;
         }
     }
@@ -220,9 +219,10 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
 
                     LatLng latLng = new LatLng(latitude, longitude);
 
+                    MarkerOptions markerOptions = new MarkerOptions();
                     markerOptions.position(latLng);
 
-                    googleMap.addMarker(markerOptions);
+                    mMarker = googleMap.addMarker(markerOptions);
                     googleMap.moveCamera(CameraUpdateFactory.newLatLng(latLng));
                 }
             }
@@ -341,7 +341,7 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
             locationInfo = new LocationInfo(
                     UUID.randomUUID().toString(),
                     geofenceName.getText().toString(),
-                    markerOptions.getPosition(), radius,
+                    mMarker.getPosition(), radius,
                     triggerEnter.isChecked(),
                     triggerExit.isChecked()
             );
@@ -351,13 +351,14 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
             locationInfo.setRadius(radius);
             locationInfo.setTriggerEnter(triggerEnter.isChecked());
             locationInfo.setTriggerExit(triggerExit.isChecked());
-            locationInfo.setLatLng(markerOptions.getPosition());
+            locationInfo.setLatLng(mMarker.getPosition());
         }
     }
 
     private boolean checkDataFields() {
 
-        // TODO translate
+        getDataFromTextFields();
+
         CheckBox enabled = findViewById(R.id.enabled);
         CheckBox triggerEnter = findViewById(R.id.geofence_triggerEnter_checkbox);
         CheckBox triggerExit = findViewById(R.id.geofence_triggerExit_checkbox);
@@ -437,8 +438,8 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
 
         DialogUtil.simpleAlertWithOkAndCancelDialog(
             this,
-            getString(R.string.permission_location_dialogTitle),
-            getString(R.string.permission_location_dialogMessage),
+            getString(R.string.permission_location_dialog_title),
+            getString(R.string.permission_location_dialog_message),
             new DialogInterface.OnClickListener() {
                 @Override
                 public void onClick(DialogInterface dialog, int which) {
@@ -467,20 +468,21 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
 
         switch (item.getItemId()) {
             case android.R.id.home:
-                super.onBackPressed();
-                break;
+                if (checkDataFields()) {
+                    onBackPressed();
+                    return false;
+                } else return true;
 
             case R.id.action_delete:
                 if (action == ACTION.ADD) showDiscardChangesDialog();
                 else showDeleteDialog();
-                break;
+                return false;
         }
         return super.onOptionsItemSelected(item);
     }
 
     @Override
     public void onBackPressed() {
-        // Data is saved in onStop()
         if (checkDataFields()) {
             saveGeofence();
             super.onBackPressed();

@@ -108,7 +108,7 @@ public class GeofenceTransitionIntentService extends Service {
     private void sendWebhookEvents(List<WebhookEvent> webhookEvents, LocationInfo locationFound, int transitionType) {
 
         String title = String.valueOf(context.getText(R.string.app_name));
-        NotificationUtil.sendSimplePermanentNotification(title, getString(R.string.geofenceTransistion_notification_waitWhileSending_message), context);
+        NotificationUtil.sendSimplePermanentNotification(title, getString(R.string.notification_geofence_waitWhileSending_message), context);
 
         boolean first = true;
         String webhookEventNames = "";

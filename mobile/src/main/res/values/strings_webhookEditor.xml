@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Webhook Event Editor -->
+    <string name="webhookEditor_activity_title">WebhookEventEditor</string>
+    <string name="webhookEditor_header_name">Name</string>
+    <string name="webhookEditor_header_description">Description</string>
+    <string name="webhookEditor_header_webhook_id">Webhook ID</string>
+    <string name="webhookEditor_header_token">Token</string>
+    <string name="webhookEditor_header_event">Event</string>
+    <string name="webhookEditor_header_data1">Data1</string>
+    <string name="webhookEditor_header_data2">Data2</string>
+    <string name="webhookEditor_header_data3">Data3</string>
+    <string name="webhookEditor_header_enabled">Enabled</string>
+    <string name="webhookEditor_hint_name">Living room lights</string>
+    <string name="webhookEditor_hint_description">Toggle the living room lights</string>
+    <string name="webhookEditor_hint_id">e.g. A1C0D1E2C4D6E7F8</string>
+    <string name="webhookEditor_hint_token">e.g. A1012CDEFG</string>
+    <string name="webhookEditor_hint_event">lights</string>
+    <string name="webhookEditor_hint_data1">living room</string>
+    <string name="webhookEditor_hint_data2">on</string>
+    <string name="webhookEditor_hint_data3">tv</string>
+    <string name="webhookEditor_webhook_noName">Webhook should have a name</string>
+    <string name="webhookEditor_webhook_noId">Webhook should have an ID</string>
+    <string name="webhookEditor_webhook_noToken">Webhook should have an token</string>
+    <string name="webhookEditor_webhook_noEvent">Webhook should have an event</string>
+    <string name="webhookEditor_webhook_noData1">Webhook should at least have data1</string>
+    <string name="webhookEditor_dialog_discard_title">Discard changes?</string>
+    <string name="webhookEditor_dialog_discard_message">Are you sure you\'d like to discard the changes?</string>
+    <string name="webhookEditor_dialog_delete_title">Delete webhook?</string>
+    <string name="webhookEditor_dialog_delete_message">Are you sure you want to delete this webhook?</string>
+    <string name="webhookEditor_toolbar_title">Add webhook event</string>
+
+</resources>

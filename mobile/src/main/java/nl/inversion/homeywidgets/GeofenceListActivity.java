@@ -7,16 +7,21 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
+import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 
 import com.fastaccess.permission.base.PermissionHelper;
 import com.fastaccess.permission.base.callback.OnPermissionCallback;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdView;
 
 import java.util.List;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import nl.inversion.homeywidgets.Adapters.GeofenceLocationAdapter;
 import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.UI.DialogUtil;
@@ -26,7 +31,7 @@ import timber.log.Timber;
 
 public class GeofenceListActivity extends AppCompatActivity implements OnPermissionCallback {
 
-    private SharedPrefHelper sharedPrefs;
+    private SharedPrefHelper sharedPrefHelper;
     private List<LocationInfo> locations;
     private GeofenceLocationAdapter adapter;
     private int geofenceEditor_requestCode = 777;
@@ -42,13 +47,43 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
             getSupportActionBar().setTitle(R.string.geofenceListActivity_title);
         }
 
-        sharedPrefs = new SharedPrefHelper(this);
-        locations = sharedPrefs.getLocations();
+        sharedPrefHelper = new SharedPrefHelper(this);
+        locations = sharedPrefHelper.getLocations();
+
+        AdView mAdView = findViewById(R.id.adView);
+        AdRequest.Builder builder = new AdRequest.Builder();
+        if (BuildConfig.DEBUG) {
+            builder.addTestDevice(AdRequest.DEVICE_ID_EMULATOR);
+            //noinspection HardCodedStringLiteral
+            builder.addTestDevice("FBA2DC3F9FD5F7B5A90FE5DF52F23F14"); // Pixel 3XL
+        }
+        mAdView.loadAd(builder.build());
 
         if (!PermissionUtil.canAccessLocation(this)) showNoLocationPermissionDialog();
 
         createListView();
+    }
 
+    private void showNoGeofenceLayout(boolean enabled) {
+        LinearLayout listviewLayout = findViewById(R.id.geofenceListviewLayout);
+        ConstraintLayout noWebhooksLayout = findViewById(R.id.noGeofencesLayout);
+
+        if (enabled) {
+            noWebhooksLayout.setVisibility(View.VISIBLE);
+            listviewLayout.setVisibility(View.GONE);
+
+            Button add = findViewById(R.id.button_addNewGeofence);
+            add.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    startGeofenceEditor(GeofenceEditor.ACTION.ADD, null);
+                }
+            });
+
+        } else {
+            noWebhooksLayout.setVisibility(View.GONE);
+            listviewLayout.setVisibility(View.VISIBLE);
+        }
     }
 
     @Override
@@ -56,6 +91,16 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
         super.onPause();
         Timber.d("OnPause called, saving geofences");
         saveGeofences();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (locations == null || locations.size() < 1)
+            showNoGeofenceLayout(true);
+        else
+            showNoGeofenceLayout(false);
     }
 
     private void createListView() {
@@ -88,7 +133,7 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
     }
 
     private void saveGeofences() {
-        sharedPrefs.saveLocations(locations);
+        sharedPrefHelper.saveLocations(locations);
     }
 
     private void removeGeofence(final LocationInfo locationInfo) {
@@ -101,7 +146,7 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
                     if (l.getId().equals(locationInfo.getId())) {
                         adapter.data.remove(l);
                         adapter.notifyDataSetChanged();
-                        sharedPrefs.saveLocations(adapter.data);
+                        sharedPrefHelper.saveLocations(adapter.data);
                         //TODO Create layout for when there are no Geofences
                         //if (webhookEvents.size() < 1) enableNoWebhooksLayout(true);
                         return;
@@ -143,7 +188,7 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         if (requestCode == geofenceEditor_requestCode) {
-            locations = sharedPrefs.getLocations();
+            locations = sharedPrefHelper.getLocations();
             adapter.notifyDataSetChanged();
             adapter.notifyDataSetInvalidated();
             createListView();
@@ -153,7 +198,7 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
 
     private void showNoLocationPermissionDialog() {
 
-        DialogUtil.simpleAlertWithOkAndCancelDialog(this, getString(R.string.permission_location_dialogTitle), getString(R.string.permission_location_dialogMessage), new DialogInterface.OnClickListener() {
+        DialogUtil.simpleAlertWithOkAndCancelDialog(this, getString(R.string.permission_location_dialog_title), getString(R.string.permission_location_dialog_message), new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
                 // Positive button
@@ -171,12 +216,12 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
 
     @Override
     public void onPermissionGranted(@NonNull String[] permissionName) {
-
+        sharedPrefHelper.setGeofenceEnabled(true);
     }
 
     @Override
     public void onPermissionDeclined(@NonNull String[] permissionName) {
-
+        sharedPrefHelper.setGeofenceEnabled(false);
     }
 
     @Override
@@ -191,11 +236,11 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
 
     @Override
     public void onPermissionReallyDeclined(@NonNull String permissionName) {
-
+        sharedPrefHelper.setGeofenceEnabled(false);
     }
 
     @Override
     public void onNoPermissionNeeded() {
-
+        sharedPrefHelper.setGeofenceEnabled(true);
     }
 }

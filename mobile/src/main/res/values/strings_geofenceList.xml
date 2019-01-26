@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Geofence list activity -->
+    <string name="geofenceListActivity_title">Geofences</string>
+    <string name="geofenceList_toolbar_addGeofence">Add geofence</string>
+    <string name="geofenceList_row_checkbox_enter_text">Enter</string>
+    <string name="geofenceList_row_checkbox_exit_text">Exit</string>
+
+</resources>

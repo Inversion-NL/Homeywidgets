@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Settings -->
+    <string name="settingsActivity_title">Settings</string>
+    <string name="settingsActivity_category_geofence_title">Geofencing</string>
+    <string name="settingsActivity_category_geofence_enableGeofencingSwitch_title">Geofencing</string>
+    <string name="settingsActivity_category_geofence_enableGeofencingSwitch_summary">Enable or disable geofencing</string>
+    <string name="settingsActivity_category_geofence_notificationsSwitch_title">Geofence notifications</string>
+    <string name="settingsActivity_category_geofence_notificationsSwitch_summary">Receive an notification when entering or leaving an geofence</string>
+    <string name="settingsActivity_category_geofence_notificationsSound_summary">Notification sound</string>
+    <string name="settingsActivity_category_permissions_title">Permissions</string>
+    <string name="settingsActivity_category_permissions_appPermission_title">App permissions</string>
+    <string name="settingsActivity_category_theme_title">Theme</string>
+    <string name="settingsActivity_category_theme_darkTheme_title">Dark theme</string>
+    <string name="settingsActivity_category_theme_darkTheme_summary">Enable dark theme (not yet available)</string>
+    <string name="settingsActivity_category_privacy_title">Privacy</string>
+    <string name="settingsActivity_category_privacy_disableAnalytics_title">Disable analytics</string>
+    <string name="settingsActivity_category_privacy_disableAnalytics_summary">You can disable analytics however these are only used to solve issues</string>
+    <string name="settingsActivity_category_privacy_statement_title">Privacy statement</string>
+
+</resources>

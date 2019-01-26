@@ -4,7 +4,7 @@
 
 
     <item android:id="@+id/action_add"
-        android:title="@string/GeofenceList_toolbar_addGeofence"
+        android:title="@string/geofenceList_toolbar_addGeofence"
         android:icon="@drawable/ic_add_white_24dp"
         android:orderInCategory="1"
         app:showAsAction="ifRoom"/>

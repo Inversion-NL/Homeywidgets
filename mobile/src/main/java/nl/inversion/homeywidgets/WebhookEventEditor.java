@@ -7,10 +7,12 @@ import android.view.MenuItem;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import java.util.List;
 import java.util.UUID;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.UI.DialogUtil;
 import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
@@ -55,7 +57,7 @@ public class WebhookEventEditor extends AppCompatActivity {
                         break;
 
                     case ACTION.ADD:
-                        toolbar.setTitle(getString(R.string.webhookEventEditor_toolbar_title));
+                        toolbar.setTitle(getString(R.string.webhookEditor_toolbar_title));
                     default:
                 }
             }
@@ -122,7 +124,7 @@ public class WebhookEventEditor extends AppCompatActivity {
 
             case R.id.action_delete:
                 if (action == ACTION.ADD) showDiscardChangesDialog();
-                else showDeleteDialog();
+                else checkLastWebhookEvent();
                 return false;
         }
         return super.onOptionsItemSelected(item);
@@ -133,6 +135,25 @@ public class WebhookEventEditor extends AppCompatActivity {
         // Inflate the menu; this adds items to the action bar if it is present.
         getMenuInflater().inflate(R.menu.webhookeventeditoractivity_menu_toolbar, menu);
         return true;
+    }
+
+    private void checkLastWebhookEvent() {
+        List<LocationInfo> locations = sharedPrefHelper.getLocations();
+        List<WebhookEvent> webhookEvents = sharedPrefHelper.getWebhookEvents();
+        if (locations.size() > 0 && webhookEvents.size() == 1) showLastWebhookEventWarningDialog();
+        else showDeleteDialog();
+    }
+
+    private void showLastWebhookEventWarningDialog() {
+        DialogUtil.simpleAlertWithOkDialog(
+                this,
+                getString(R.string.mainActivity_dialog_removeLastWebhook_title),
+                getString(R.string.mainActivity_dialog_removeLastWebhook_message), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+
+                    }
+                });
     }
 
     private void showDeleteDialog() {

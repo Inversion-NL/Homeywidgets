@@ -111,7 +111,7 @@ public class NotificationUtil {
                 .setContentTitle(title)
                 .setContentText(text)
                 .setContentIntent(pendingIntent)
-                .addAction(android.R.drawable.ic_menu_close_clear_cancel, context.getString(R.string.notificationUtil_action_stop), pendingCloseIntent)
+                .addAction(android.R.drawable.ic_menu_close_clear_cancel, context.getString(R.string.notification_geofence_action_stop), pendingCloseIntent)
                 .setOngoing(true);
     }
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Notification strings -->
+    <string name="notification_geofence_channel_description">Geofence notifications</string>
+    <string name="notification_geofence_errorSendingWebhook_title">Something went wrong</string>
+    <string name="notification_geofence_errorSendingWebhook_text">Something went wrong while sending webhook %s</string>
+    <string name="notification_geofence_enter_title">Enter %s</string>
+    <string name="notification_geofence_enter_and_exit_text">Sending webhook to the following webhooks: %s</string>
+    <string name="notification_geofence_exit_title">Leaving %s</string>
+    <string name="notification_geofence_exit_text">This is a notification of your phone leaving location %s</string>
+    <string name="notification_geofence_waitWhileSending_message">Please wait while Homey widgets is sending your webhook requests</string>
+    <string name="notification_geofence_action_stop">Stop</string>
+
+</resources>

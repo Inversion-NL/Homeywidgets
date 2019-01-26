@@ -27,6 +27,7 @@ import io.fabric.sdk.android.Fabric;
 import nl.inversion.homeywidgets.API.HomeyWebhookConnector;
 import nl.inversion.homeywidgets.API.HomeyWebhookErrorUtil;
 import nl.inversion.homeywidgets.Adapters.WebhookEventAdapter;
+import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.Interfaces.SendTextWebhook;
 import nl.inversion.homeywidgets.Interfaces.WebhookListClickListener;
@@ -58,10 +59,12 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
         AdRequest.Builder builder = new AdRequest.Builder();
         if (BuildConfig.DEBUG) {
             builder.addTestDevice(AdRequest.DEVICE_ID_EMULATOR);
+            //noinspection HardCodedStringLiteral
+            builder.addTestDevice("FBA2DC3F9FD5F7B5A90FE5DF52F23F14"); // Pixel 3XL
+            Timber.plant(new Timber.DebugTree());
         }
         mAdView.loadAd(builder.build());
 
-        if (BuildConfig.DEBUG) Timber.plant(new Timber.DebugTree());
         Fabric.with(this, new Crashlytics());
 
         if (sharedPrefHelper.isGeofenceEnabled()){
@@ -73,7 +76,7 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
     }
 
     private void showPermissionExplanationDialog() {
-        DialogUtil.simpleAlertWithOkAndCancelDialog(this, "Permission needed", "Permission needed for geofences to work", new DialogInterface.OnClickListener() {
+        DialogUtil.simpleAlertWithOkAndCancelDialog(this, getString(R.string.permission_location_dialog_title), getString(R.string.permission_location_dialog_message), new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
                 // Positive button
@@ -99,7 +102,7 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
     }
 
     @SuppressWarnings("SameParameterValue")
-    private void enableNoWebhooksLayout(boolean enabled) {
+    private void showNoWebhooksLayout(boolean enabled) {
         LinearLayout listviewLayout = findViewById(R.id.listviewLayout);
         ConstraintLayout noWebhooksLayout = findViewById(R.id.noWebhooksLayout);
 
@@ -152,35 +155,55 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
     protected void onResume() {
         super.onResume();
         if (webhookEvents == null || webhookEvents.size() < 1) {
-            enableNoWebhooksLayout(true);
+            showNoWebhooksLayout(true);
         }
     }
 
     private void removeWebhookEvent(final WebhookEvent webhookEvent) {
+
+        List<LocationInfo> locations = sharedPrefHelper.getLocations();
+
+        if (webhookEvents.size() == 1 && locations.size() > 0) showLastWebhookEventWarningDialog();
+        else showDeleteWarningDialog(webhookEvent);
+    }
+
+    private void showDeleteWarningDialog(final WebhookEvent webhookEvent) {
         DialogUtil.simpleAlertWithOkAndCancelDialog(
-            this,
-            getString(R.string.mainActivity_dialog_deleteEntry_title),
-            getString(R.string.mainActivity_dialog_deleteEntry_message),
-            new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int which) {
-                    for (WebhookEvent w : webhookEvents) {
-                        if (w.getId().equals(webhookEvent.getId())) {
-                            adapter.data.remove(w);
-                            adapter.notifyDataSetChanged();
-                            sharedPrefHelper.removeWebhookEvent(w);
-                            if (webhookEvents.size() < 1) enableNoWebhooksLayout(true);
-                            return;
+                this,
+                getString(R.string.mainActivity_dialog_deleteEntry_title),
+                getString(R.string.mainActivity_dialog_deleteEntry_message),
+                new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        for (WebhookEvent w : webhookEvents) {
+                            if (w.getId().equals(webhookEvent.getId())) {
+                                adapter.data.remove(w);
+                                adapter.notifyDataSetChanged();
+                                sharedPrefHelper.removeWebhookEvent(w);
+                                if (webhookEvents.size() < 1) showNoWebhooksLayout(true);
+                                return;
+                            }
                         }
                     }
-                }
-            },
-            new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int which) {
-                    // Do nothing
-                }
-            });
+                },
+                new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        // Do nothing
+                    }
+                });
+    }
+
+    private void showLastWebhookEventWarningDialog() {
+        DialogUtil.simpleAlertWithOkDialog(
+                this,
+                getString(R.string.mainActivity_dialog_removeLastWebhook_title),
+                getString(R.string.mainActivity_dialog_removeLastWebhook_message), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+
+                    }
+                });
     }
 
     private void changeWebhookEvent(WebhookEvent webhookEvent) {
@@ -255,8 +278,8 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
         String message = HomeyWebhookErrorUtil.getHumanReadableResult(this, result);
         DialogUtil.simpleAlertDialog(
                 this,
-                getString(R.string.MainActivity_dialog_webhookError_title),
-                String.format(getString(R.string.MainActivity_dialog_webhookError_message), message));
+                getString(R.string.mainActivity_dialog_webhookError_title),
+                String.format(getString(R.string.mainActivity_dialog_webhookError_message), message));
     }
 
     @Override
@@ -265,8 +288,8 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
         sendStatistics(AnalyticsHelper.SEND.WEBHOOK_FAILED, e.getLocalizedMessage());
         DialogUtil.simpleAlertDialog(
                 this,
-                getString(R.string.MainActivity_dialog_webhookError_title),
-                String.format(getString(R.string.MainActivity_dialog_webhookError_message), message));
+                getString(R.string.mainActivity_dialog_webhookError_title),
+                String.format(getString(R.string.mainActivity_dialog_webhookError_message), message));
     }
 
     @Override
