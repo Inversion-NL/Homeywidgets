@@ -15,10 +15,12 @@ public class HomeyWebhookErrorUtil {
 
     public static String getHumanReadableResult(Context context, String result) {
         Timber.d("Homey webhook result %s", result);
-        String message = context.getString(R.string.HomeyWebhookErrorUtil_unknownError);
+        String message = context.getString(R.string.HomeyWebhookErrorUtil_error_unknown);
 
         //noinspection HardCodedStringLiteral
         if (result.equals("ok")) return result;
+
+        if (result.contains("504")) return context.getString(R.string.HomeyWebhookErrorUtil_error_timeout);
 
         try {
             JSONObject json = new JSONObject(result);
