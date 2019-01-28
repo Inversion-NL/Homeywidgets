@@ -13,6 +13,7 @@ import android.service.notification.StatusBarNotification;
 
 import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
+
 import nl.inversion.homeywidgets.MainActivity;
 import nl.inversion.homeywidgets.R;
 
@@ -30,15 +31,15 @@ public class NotificationUtil {
         int MIN = -2;
     }
 
-    @SuppressWarnings({"WeakerAccess", "HardCodedStringLiteral"})
-    public static String CHANNEL_ID = "Geofencing";
-    @SuppressWarnings({"WeakerAccess", "HardCodedStringLiteral"})
-    public static String NOTIFICATION_GROUP_GEOFENCE = "Geofence";
+    private static String CHANNEL_ID = "Geofencing";
+
     @SuppressWarnings("FieldCanBeLocal")
     private static int NOTIFICATION_ID = 12345;
 
-    @SuppressWarnings({"WeakerAccess", "ConstantConditions"})
-    public static void sendSimpleGeofenceNotification(int webhookId, String title, String text, int priority, final Context context) {
+    @SuppressWarnings("SameParameterValue")
+    private static void sendSimpleGeofenceNotification(int webhookId, String title, String text, int priority, final Context context) {
+
+        String notificationGroup = context.getString(R.string.notification_group_name);
 
         SharedPrefHelper sharedPrefUtil = new SharedPrefHelper(context);
 
@@ -58,7 +59,7 @@ public class NotificationUtil {
                     .setContentText(text)
                     .setStyle(new NotificationCompat.BigTextStyle().setSummaryText(text))
                     .setGroupSummary(true)
-                    .setGroup(NOTIFICATION_GROUP_GEOFENCE)
+                    .setGroup(notificationGroup)
                     .setAutoCancel(true);
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

@@ -17,6 +17,8 @@ repositories {
 apply plugin: 'com.google.gms.google-services'
 
 android {
+    signingConfigs {
+    }
     compileSdkVersion 28
     defaultConfig {
         applicationId "nl.inversion.homeywidgets"
@@ -39,7 +41,6 @@ android {
             resValue 'string', "googleapikey", HomeyWidgets_GoogleMapViewApiKey
         }
     }
-
     packagingOptions {
         // Exclude file to avoid
         // Error: Duplicate files during packaging of APK
@@ -52,6 +53,8 @@ android {
         exclude 'META-INF/notice.txt'
         exclude 'META-INF/ASL2.0'
         exclude 'META-INF/services/javax.annotation.processing.Processor'
+    }
+    productFlavors {
     }
 }
 
@@ -81,4 +84,5 @@ dependencies {
     implementation 'com.google.android.gms:play-services-maps:16.0.0'
     implementation 'com.infideap.atomic:atomic:0.0.8'
     implementation 'com.github.k0shk0sh:PermissionHelper:1.1.0'
+    implementation 'org.solovyev.android:checkout:1.2.1'
 }
