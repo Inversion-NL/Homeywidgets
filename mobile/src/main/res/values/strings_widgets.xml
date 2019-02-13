@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="configureWidgetActivity_title">Please select a webhook below to create the widget</string>
+</resources>

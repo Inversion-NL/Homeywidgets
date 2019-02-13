@@ -44,13 +44,12 @@
     </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/linearLayout4"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentEnd="true"
         android:layout_alignParentRight="true"
         android:layout_centerVertical="true"
-        android:layout_gravity="center_vertical|right"
+        android:layout_gravity="center_vertical|end"
         android:layout_marginRight="10dp"
         android:gravity="center_vertical"
         android:orientation="vertical"
@@ -60,10 +59,11 @@
             android:id="@+id/button_sendWebhook"
             android:layout_width="60dp"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical|right"
+            android:layout_gravity="center_vertical|end"
             android:background="@drawable/button_status"
             android:text="@string/mainActivity_button_sendWebhook_short"
-            android:textSize="10dp" />
+            android:textSize="10sp"
+            tools:ignore="SmallSp" />
 
     </LinearLayout>
 </RelativeLayout>

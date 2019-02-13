@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="purchase_price_text">Price</string>
+    <string name="purchase_header_purchageHomeyWidgets">Purchase Homey Widgets</string>
+    <string name="purchase_Explanation">By purchasing Homey Widgets you not only support the developer, you\'ll get additional features Click on an item below to purchase the extra features</string>
+    <string name="purchase_Explanation2">Click on an item below to purchase the extra features</string>
+    <string name="purchase_GoogleConnection_notReady">Connection to Google not ready, please wait a few minutes and try again</string>
+    <string name="purchase_message_thankYouForBuying">Thank you for buying Homey Widgets: %s</string>
+    <string name="purchase_message_alreadyPurchased">Thank you! You already bought %s</string>
+    <string name="purchase_message_historyRestored">Purchasing history is restored</string>
+    <string name="purchase_message_pleaseWaitWhileConnecting">Please wait while connecting to Google</string>
+    <string name="purchase_message_errorWhileConnecting">Error while connecting to Google</string>
+</resources>

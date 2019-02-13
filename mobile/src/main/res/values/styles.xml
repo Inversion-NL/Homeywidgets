@@ -2,10 +2,14 @@
 
     <!-- Base application theme. -->
     <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
-        <!-- Customize your theme here. -->
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
+    </style>
+
+    <style name="AppTheme.NoToolbar" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowNoTitle">true</item>
+        <item name="colorPrimaryDark">#00BCD4</item>
     </style>
 
     <!--        List view        -->
@@ -21,31 +25,28 @@
     </style>
 
     <style name="row_name" parent="@style/TextAppearance.AppCompat.Title">
-        <item name="android:paddingTop">10dp</item>
-        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingLeft">4dp</item>
         <item name="android:textSize">18sp</item>
-        <item name="android:textStyle">normal</item>
         <item name="android:layout_marginBottom">5dp</item>
     </style>
 
     <style name="row_body1" parent="@style/TextAppearance.AppCompat.Body1">
-        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingLeft">8dp</item>
         <item name="android:textSize">14sp</item>
-        <item name="android:textStyle">normal</item>
+        <item name="android:layout_marginBottom">2dp</item>
+    </style>
+
+    <style name="row_body2" parent="@style/TextAppearance.AppCompat.Body2">
+        <item name="android:paddingLeft">8dp</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textColor">@color/material_grey_500_</item>
         <item name="android:layout_marginBottom">2dp</item>
     </style>
 
     <style name="listView">
         <item name="android:scrollbarStyle">outsideOverlay</item>
     </style>
-
-    <style name="AppTheme.NoActionBar">
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-    </style>
-
-    <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
-
-    <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
 
 </resources>

@@ -7,6 +7,7 @@
     <string name="mainActivity_toolbar_delete_title">Delete</string>
     <string name="mainActivity_toolbar_geofences">Geofences</string>
     <string name="mainActivity_toolbar_addWebhookEvent">Add webhook</string>
+    <string name="mainActivity_toolbar_purchase">Purchase</string>
     <string name="mainActivity_image_addWebhook_description">Add webhook image</string>
     <string name="mainActivity_text_noWebhooks">It doesn\'t seem you have any webhooks configured yet!</string>
     <string name="mainActivity_dialog_webhookError_title">Error</string>
@@ -17,4 +18,5 @@
     <string name="mainActivity_dialog_noWebhooks_message">Please create webhooks before adding geofences</string>
     <string name="mainActivity_dialog_removeLastWebhook_title">Can\'t remove the last webhook</string>
     <string name="mainActivity_dialog_removeLastWebhook_message">You can\'t remove the last webhook when there still are geofences</string>
+    <string name="report">Report</string>
 </resources>

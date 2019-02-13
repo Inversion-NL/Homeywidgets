@@ -16,7 +16,14 @@
             android:title="@string/settingsActivity_category_geofence_notificationsSwitch_title"
             android:summary="@string/settingsActivity_category_geofence_notificationsSwitch_summary"
             android:dependency="pref_geofenceEnabled"
-            android:defaultValue="false" />
+            android:defaultValue="true" />
+
+        <SwitchPreferenceCompat
+            android:key="pref_geofenceNotification_vibrate"
+            android:title="Vibrate"
+            android:summary="Vibrate on notifications"
+            android:dependency="pref_geofenceEnabled"
+            android:defaultValue="true" />
 
         <Preference
             android:key="pref_notification_sound"
@@ -26,38 +33,43 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="@string/settingsActivity_category_permissions_title">
+        android:title="@string/settingsActivity_category_app_title">
+
+        <Preference
+            android:key="pref_githubReport"
+            android:title="@string/settingsActivity_app_githubReport_title"
+            android:summary="@string/settingsActivity_app_githubReport_summary">
+            <intent
+                android:action="android.intent.action.VIEW"
+                android:targetPackage="nl.inversion.homeywidgets"
+                android:targetClass="nl.inversion.homeywidgets.ReportActivity" />
+        </Preference>
+
+        <SwitchPreferenceCompat
+            android:key="pref_themeDarkEnabled"
+            android:title="@string/settingsActivity_app_darkTheme_title"
+            android:summary="@string/settingsActivity_app_darkTheme_summary"
+            android:defaultValue="false"
+            android:enabled="false"/>
 
         <Preference
             android:key="pref_permissions"
             android:title="@string/settingsActivity_category_permissions_appPermission_title" />
 
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:title="@string/settingsActivity_category_theme_title">
-
-        <SwitchPreferenceCompat
-            android:key="pref_themeDarkEnabled"
-            android:title="@string/settingsActivity_category_theme_darkTheme_title"
-            android:summary="@string/settingsActivity_category_theme_darkTheme_summary"
-            android:defaultValue="false"
-            android:enabled="false"/>
-
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:title="@string/settingsActivity_category_privacy_title">
-
         <SwitchPreferenceCompat
             android:key="pref_privacy_disableAnalytics"
-            android:title="@string/settingsActivity_category_privacy_disableAnalytics_title"
-            android:summary="@string/settingsActivity_category_privacy_disableAnalytics_summary"
+            android:title="@string/settingsActivity_app_disableAnalytics_title"
+            android:summary="@string/settingsActivity_app_disableAnalytics_summary"
             android:defaultValue="false"/>
 
         <Preference
             android:key="pref_privacy_statement"
-            android:title="@string/settingsActivity_category_privacy_statement_title" />
+            android:title="@string/settingsActivity_app_privacyStatement_title" />
+
+        <Preference
+            android:key="pref_app_buildVersion"
+            android:title="@string/settingsActivity_app_build_title"
+            android:summary="v0.0.0"/>
 
     </PreferenceCategory>
 

@@ -22,7 +22,6 @@ import timber.log.Timber;
 
 public class GeoUtil {
 
-
     public static boolean geofencesAlreadyRegistered = false;
     private Context mContext;
     @SuppressWarnings("FieldCanBeLocal")

@@ -8,9 +8,9 @@
     <string name="notification_geofence_enter_title">Enter %s</string>
     <string name="notification_geofence_enter_and_exit_text">Sending webhook to the following webhooks: %s</string>
     <string name="notification_geofence_exit_title">Leaving %s</string>
-    <string name="notification_geofence_exit_text">This is a notification of your phone leaving location %s</string>
     <string name="notification_geofence_waitWhileSending_message">Please wait while Homey widgets is sending your webhook requests</string>
+    <string name="notification_geofence_waitWhileSending_title">Please wait…</string>
     <string name="notification_geofence_action_stop">Stop</string>
-    <string name="notification_group_name"> = "Geofence"</string>
+    <string name="notification_group_name">Geofence</string>
 
 </resources>

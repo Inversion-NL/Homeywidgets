@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharedPrefHelper_error_errorCreatingGeofences">Error while creating geofence. Please check your geofences.</string>
+</resources>

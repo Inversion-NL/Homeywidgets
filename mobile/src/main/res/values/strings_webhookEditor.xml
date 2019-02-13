@@ -2,7 +2,7 @@
 <resources>
 
     <!-- Webhook Event Editor -->
-    <string name="webhookEditor_activity_title">WebhookEventEditor</string>
+    <string name="webhookEditor_activity_title">Webhook Editor</string>
     <string name="webhookEditor_header_name">Name</string>
     <string name="webhookEditor_header_description">Description</string>
     <string name="webhookEditor_header_webhook_id">Webhook ID</string>
@@ -11,7 +11,6 @@
     <string name="webhookEditor_header_data1">Data1</string>
     <string name="webhookEditor_header_data2">Data2</string>
     <string name="webhookEditor_header_data3">Data3</string>
-    <string name="webhookEditor_header_enabled">Enabled</string>
     <string name="webhookEditor_hint_name">Living room lights</string>
     <string name="webhookEditor_hint_description">Toggle the living room lights</string>
     <string name="webhookEditor_hint_id">e.g. A1C0D1E2C4D6E7F8</string>

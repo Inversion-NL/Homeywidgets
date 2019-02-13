@@ -6,6 +6,7 @@ import android.content.Intent;
 
 import nl.inversion.homeywidgets.Utils.GeoUtil;
 import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
+import nl.inversion.homeywidgets.Utils.WidgetUtil;
 import timber.log.Timber;
 
 public class BootUpReceiver extends BroadcastReceiver {
@@ -18,7 +19,7 @@ public class BootUpReceiver extends BroadcastReceiver {
                 case Intent.ACTION_BOOT_COMPLETED:
                     if (context != null) {
                         startGeofenceService(context);
-                        //WidgetUtils.RefreshWidgets(context);
+                        WidgetUtil.RefreshAllWidgets(context);
                     }
                     break;
             }

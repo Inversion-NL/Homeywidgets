@@ -2,10 +2,12 @@ package nl.inversion.homeywidgets.Preference;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.widget.Toast;
 
 import com.fastaccess.permission.base.PermissionHelper;
 
@@ -17,17 +19,16 @@ import nl.inversion.homeywidgets.Utils.GeoUtil;
 import nl.inversion.homeywidgets.Utils.PermissionUtil;
 import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
 
+@SuppressWarnings({"FieldCanBeLocal", "HardCodedStringLiteral"})
 public class PreferenceFragment extends PreferenceFragmentCompat {
 
     private int REQUEST_CODE_ALERT_RINGTONE = 1;
-    @SuppressWarnings("FieldCanBeLocal")
     private String PREF_NOTIFICATION_SOUND = SharedPrefHelper.PREF_NOTIFICATION_SOUND;
-    @SuppressWarnings("FieldCanBeLocal")
     private String PREF_GEOFENCE_ENABLED = SharedPrefHelper.PREF_GEOFENCE_ENABLED;
-    @SuppressWarnings({"HardCodedStringLiteral", "FieldCanBeLocal"})
     private String PREF_APP_PERMISSIONS = "pref_permissions";
-    @SuppressWarnings({"FieldCanBeLocal", "HardCodedStringLiteral"})
     private String PREF_PRIVACY_STATEMENT = "pref_privacy_statement";
+    private String PREF_APP_BUILD_VERSION = "pref_app_buildVersion";
+
     private SharedPrefHelper sharedPrefHelper;
     private PermissionHelper permissionHelper;
     private Activity activity;
@@ -41,6 +42,12 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         permissionHelper = PermissionHelper.getInstance(activity);
 
         handleGeofenceEnable();
+        setAppVersion();
+    }
+
+    private void setAppVersion() {
+        Preference buildVersion = findPreference(PREF_APP_BUILD_VERSION);
+        buildVersion.setSummary(appVersion());
     }
 
     @Override
@@ -60,15 +67,23 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
     }
 
     private void handleGeofenceEnable() {
-        SwitchPreferenceCompat geofenceEnabled = (SwitchPreferenceCompat) findPreference(PREF_GEOFENCE_ENABLED);
+        final SwitchPreferenceCompat geofenceEnabled = (SwitchPreferenceCompat) findPreference(PREF_GEOFENCE_ENABLED);
         geofenceEnabled.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
             @Override
             public boolean onPreferenceChange(Preference preference, Object newValue) {
-                boolean value = (boolean) newValue;
-                if (value) {
+                boolean enabled = (boolean) newValue;
+                if (enabled) {
                     if (!PermissionUtil.canAccessLocation(activity)) {
                         // Request permission
                         permissionHelper.request(PermissionUtil.INITIAL_LOCATION_PERMS);
+                    } else {
+                        // We have permission!
+                        if (sharedPrefHelper.getEnabledGeofences().size() > 0) new GeoUtil(activity).AddGeofences();
+                        else {
+                            // No enabled geofences
+                            Toast.makeText(activity, R.string.geofencing_noEnabledGeofences_text, Toast.LENGTH_SHORT).show();
+                            geofenceEnabled.setChecked(false);
+                        }
                     }
                 } else new GeoUtil(activity).RemoveGeofences();
                 return true;
@@ -113,6 +128,16 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         } else {
             super.onActivityResult(requestCode, resultCode, data);
         }
+    }
+
+    @SuppressWarnings("ConstantConditions")
+    private String appVersion() {
+        String version = "v0.0.0";
+        try {
+            PackageInfo pInfo = getActivity().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+            version = pInfo.versionName;
+        } catch (Exception ignored){}
+        return version;
     }
 
 }

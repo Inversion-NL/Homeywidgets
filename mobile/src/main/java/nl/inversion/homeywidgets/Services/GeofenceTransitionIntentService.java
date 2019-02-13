@@ -11,6 +11,7 @@ import com.google.android.gms.location.GeofencingEvent;
 import java.util.List;
 
 import androidx.annotation.Nullable;
+import androidx.core.app.NotificationCompat;
 import nl.inversion.homeywidgets.API.HomeyWebhookConnector;
 import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.Containers.WebhookEvent;
@@ -25,17 +26,6 @@ public class GeofenceTransitionIntentService extends Service {
     private Context context;
     private SharedPrefHelper sharedPrefHelper;
 
-    @Override
-    public void onCreate() {
-        super.onCreate();
-
-    }
-
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-    }
-
     @Nullable
     @Override
     public IBinder onBind(Intent intent) {
@@ -46,15 +36,24 @@ public class GeofenceTransitionIntentService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
 
         context = getApplicationContext();
-        if (sharedPrefHelper == null)
-            sharedPrefHelper = new SharedPrefHelper(context);
 
-        GeofencingEvent geoFenceEvent = GeofencingEvent.fromIntent(intent);
-        if (geoFenceEvent.hasError()) {
-            Timber.e("Error: %s", geoFenceEvent.getErrorCode());
-        } else {
-            Timber.d("Received geofence event.");
-            handleEnterExit(geoFenceEvent);
+        NotificationCompat.Builder builder = NotificationUtil.sendSimplePermanentNotification(
+                getString(R.string.notification_geofence_waitWhileSending_title),
+                getString(R.string.notification_geofence_waitWhileSending_message),
+                getApplicationContext());
+
+        startForeground(1, builder.build());
+
+        try {
+            GeofencingEvent geoFenceEvent = GeofencingEvent.fromIntent(intent);
+            if (geoFenceEvent.hasError()) {
+                Timber.e("Error: %s", geoFenceEvent.getErrorCode());
+            } else {
+                Timber.d("Received geofence event.");
+                handleEnterExit(geoFenceEvent);
+            }
+        } finally {
+            stopForeground(true);
         }
 
         stopSelf();
@@ -62,9 +61,9 @@ public class GeofenceTransitionIntentService extends Service {
         return START_NOT_STICKY;
     }
 
-    private void handleEnterExit(GeofencingEvent geoFenceEvent) {
+    protected void handleEnterExit(GeofencingEvent geoFenceEvent) {
         try {
-
+            sharedPrefHelper = new SharedPrefHelper(context);
             if (geoFenceEvent.hasError()) {
 
                 int errorCode = geoFenceEvent.getErrorCode();
@@ -106,9 +105,6 @@ public class GeofenceTransitionIntentService extends Service {
     }
 
     private void sendWebhookEvents(List<WebhookEvent> webhookEvents, LocationInfo locationFound, int transitionType) {
-
-        String title = String.valueOf(context.getText(R.string.app_name));
-        NotificationUtil.sendSimplePermanentNotification(title, getString(R.string.notification_geofence_waitWhileSending_message), context);
 
         boolean first = true;
         String webhookEventNames = "";

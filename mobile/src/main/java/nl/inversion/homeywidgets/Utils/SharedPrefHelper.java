@@ -17,6 +17,8 @@ import java.util.List;
 
 import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.Containers.WebhookEvent;
+import nl.inversion.homeywidgets.Containers.WidgetInfo;
+import nl.inversion.homeywidgets.R;
 import timber.log.Timber;
 
 @SuppressWarnings({"unused", "FieldCanBeLocal", "HardCodedStringLiteral"})
@@ -30,10 +32,12 @@ public class SharedPrefHelper {
     public static final String PREF_GEOFENCE_ENABLED = "pref_geofenceEnabled";
     private final String PREF_THEME_DARK_ENABLED = "pref_themeDarkEnabled";
     private final String PREF_GEOFENCE_NOTIFICATIONS_ENABLED = "pref_geofenceNotificationEnabled";
+    private final String PREF_GEOFENCE_NOTIFICATIONS_VIBRATE = "pref_geofenceNotification_vibrate";
     private final String PREF_GEOFENCE_ERROR_NOTIFICATIONS_ENABLED = "pref_notification_sound_error";
     private final String PREF_GEOFENCE_LOCATIONS = "pref_GeofenceLocations";
     private final String PREF_WEBHOOK_EVENTS = "pref_webhook_events";
     private final String PREF_PRIVACY_ANALYTICS_DISABLED = "pref_privacy_disableAnalytics";
+    private final String PREF_WIDGETS_LIST = "pref_widgets_list";
 
     @SuppressLint("CommitPrefEdits")
     public SharedPrefHelper(Context context) {
@@ -108,7 +112,7 @@ public class SharedPrefHelper {
             if (incorrectDetected) {
                 saveLocations(returnValue);
                 Toast.makeText(mContext,
-                        "Error while creating geofence. Please check settings.",
+                        R.string.sharedPrefHelper_error_errorCreatingGeofences,
                         Toast.LENGTH_LONG).show();
             }
         } else return new ArrayList<>();
@@ -140,7 +144,6 @@ public class SharedPrefHelper {
     }
 
     public void changeLocation(LocationInfo locationInfo) {
-        Timber.d("Changing location %s", locationInfo.getName());
         List<LocationInfo> locations = getLocations();
 
         for (int i = 0; i < locations.size(); i++) {
@@ -153,14 +156,11 @@ public class SharedPrefHelper {
     }
 
     public void removeLocation(LocationInfo locationInfo) {
-        Timber.d("Removing location %s", locationInfo.getName());
         List<LocationInfo> locations = getLocations();
-        Timber.d("Trying to find %s for removal", locationInfo.getId());
 
         for (LocationInfo l : locations) {
             Timber.d("Loaded %s", l.getId());
             if (l.getId().equals(locationInfo.getId())) {
-                Timber.d("%s matched %s, removing", l.getId(), locationInfo.getId());
                 locations.remove(l);
                 break;
             }
@@ -193,7 +193,6 @@ public class SharedPrefHelper {
         List<WebhookEvent> webhookEvents = getWebhookEvents();
         for (WebhookEvent w : webhookEvents) {
             if (w.getId().equals(id)) {
-                Timber.d("Found webhook event %s", w.getName());
                 return w;
             }
         }
@@ -210,7 +209,6 @@ public class SharedPrefHelper {
     }
 
     public void saveWebhookEvents(List<WebhookEvent> webhookEvents) {
-        Timber.d("Saving %d webhook events", webhookEvents.size());
         Gson gson = new Gson();
         String jsonWebhookEvents = gson.toJson(webhookEvents);
         editor.putString(PREF_WEBHOOK_EVENTS, jsonWebhookEvents);
@@ -218,7 +216,6 @@ public class SharedPrefHelper {
     }
 
     public void addWebhookEvent(WebhookEvent webhookEvent){
-        Timber.d("Adding webhook event %s", webhookEvent.getName());
         List<WebhookEvent> webhookEvents = getWebhookEvents();
         if (webhookEvents == null) webhookEvents = new ArrayList<>();
         webhookEvents.add(webhookEvent);
@@ -226,14 +223,10 @@ public class SharedPrefHelper {
     }
 
     public void removeWebhookEvent(WebhookEvent webhookEvent) {
-        Timber.d("Removing webhook event %s", webhookEvent.getName());
         List<WebhookEvent> webhookEvents = getWebhookEvents();
-        Timber.d("Trying to find %s for removal", webhookEvent.getId());
 
         for (WebhookEvent w : webhookEvents) {
-            Timber.d("Loaded %s", w.getId());
             if (w.getId().equals(webhookEvent.getId())) {
-                Timber.d("%s matched %s, removing", w.getId(), webhookEvent.getId());
                 webhookEvents.remove(w);
                 break;
             }
@@ -242,7 +235,6 @@ public class SharedPrefHelper {
     }
 
     public void changeWebhookEvent(WebhookEvent webhookEvent) {
-        Timber.d("Changing webhook event %s", webhookEvent.getName());
         List<WebhookEvent> webhookEvents = getWebhookEvents();
 
         for (int i = 0; i < webhookEvents.size(); i++) {
@@ -254,9 +246,90 @@ public class SharedPrefHelper {
         saveWebhookEvents(webhookEvents);
     }
 
+    public List<WidgetInfo> getWidgets() {
+        List<WidgetInfo> widgetList = new ArrayList<>();
+        List<WidgetInfo> returnValue;
+
+        if (prefs.contains(PREF_WIDGETS_LIST)) {
+            String jsonLocations = prefs.getString(PREF_WIDGETS_LIST, null);
+            if (jsonLocations == null || jsonLocations.equals("null")) return widgetList;
+
+            Gson gson = new Gson();
+            WidgetInfo[] widgetItem = gson.fromJson(jsonLocations,
+                    WidgetInfo[].class);
+            widgetList = Arrays.asList(widgetItem);
+
+            returnValue = new ArrayList<>(widgetList);
+            Timber.d("Loaded %s widgets", returnValue.size());
+            return returnValue;
+
+        } else return widgetList;
+    }
+
+    public WidgetInfo getWidgetById(int id) {
+        List<WidgetInfo> widgets = getWidgets();
+        for (WidgetInfo w : widgets) {
+            if (w.getId() == id) return w;
+        }
+        return null;
+    }
+
+    List<WidgetInfo> getAllWidgetsByWebhookId(String webhookId) {
+        List<WidgetInfo> widgets = getWidgets();
+        List<WidgetInfo> widgetsWithMatchingWebhookId = new ArrayList<>();
+
+        for (WidgetInfo w : widgets) {
+            if (w.getWebhookId().equals(webhookId)) widgetsWithMatchingWebhookId.add(w);
+        }
+        return widgetsWithMatchingWebhookId;
+    }
+
+    private void saveWidgets(List<WidgetInfo> widgetInfoList) {
+        Gson gson = new Gson();
+        String jsonWebhookEvents = gson.toJson(widgetInfoList);
+        editor.putString(PREF_WIDGETS_LIST, jsonWebhookEvents);
+        editor.apply();
+    }
+
+    public void removeWidget(WidgetInfo widgetInfo) {
+        List<WidgetInfo> widgets = getWidgets();
+
+        for (WidgetInfo w : widgets) {
+            if (w.getId() == widgetInfo.getId()) {
+                widgets.remove(w);
+                break;
+            }
+        }
+        saveWidgets(widgets);
+    }
+
+    public void removeWidgetById(int id) {
+        List<WidgetInfo> widgets = getWidgets();
+
+        for (WidgetInfo w : widgets) {
+            if (w.getId() == id) {
+                widgets.remove(w);
+                break;
+            }
+        }
+        saveWidgets(widgets);
+    }
+
+    public void addWidget(WidgetInfo widgetInfo){
+        List<WidgetInfo> widgets = getWidgets();
+        if (widgets == null) widgets = new ArrayList<>();
+        widgets.add(widgetInfo);
+        saveWidgets(widgets);
+    }
+
+    public void removeAllWidgets() {
+        List<WidgetInfo> widgets = new ArrayList<>();
+        saveWidgets(widgets);
+    }
+
     @SuppressWarnings("WeakerAccess")
     public boolean getNotificationVibrate() {
-        return true;
+        return prefs.getBoolean(PREF_GEOFENCE_NOTIFICATIONS_VIBRATE, true);
     }
 
     @SuppressWarnings("WeakerAccess")

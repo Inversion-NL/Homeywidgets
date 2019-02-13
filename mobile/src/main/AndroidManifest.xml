@@ -1,26 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     package="nl.inversion.homeywidgets">
 
     <uses-feature
         android:name="android.hardware.location"
-        android:required="false"/>
+        android:required="false" />
     <uses-feature
         android:name="android.hardware.location.network"
-        android:required="false"/>
+        android:required="false" />
     <uses-feature
         android:name="android.hardware.location.gps"
-        android:required="false"/>
+        android:required="false" />
     <uses-feature
         android:name="android.hardware.touchscreen"
-        android:required="false"/>
+        android:required="false" />
 
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.VIBRATE"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -37,17 +36,25 @@
         android:theme="@style/AppTheme"
         tools:ignore="AllowBackup,GoogleAppIndexingWarning">
 
+        <activity android:name=".ReportActivity"
+            android:theme="@style/AppTheme.NoToolbar"/>
+
+        <service
+            android:name=".Services.SendWebhookIntentService"
+            android:exported="false"
+            tools:ignore="InnerclassSeparator" />
+
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-8022853989944660~3044403887"/>
+            android:value="ca-app-pub-8022853989944660~3044403887" />
 
         <uses-library
             android:name="org.apache.http.legacy"
-            android:required="false"/>
+            android:required="false" />
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="@string/googleapikey"/>
+            android:value="@string/googleapikey" />
 
         <activity android:name=".MainActivity">
             <intent-filter>
@@ -82,17 +89,39 @@
         </activity>
         <activity
             android:name=".WebhookEventEditor"
-            android:label="@string/webhookEditor_activity_title"
-            android:theme="@style/AppTheme.NoActionBar">
+            android:label="@string/webhookEditor_activity_title">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value="nl.inversion.homeywidgets.MainActivity" />
         </activity>
         <activity android:name=".GeofenceListActivity" />
-        <activity android:name=".GeofenceEditor"/>
+        <activity android:name=".GeofenceEditor" />
+
         <meta-data
             android:name="io.fabric.ApiKey"
             android:value="fb430468594ef89e0225fedef3cf59bb4f0afddc" />
+
+        <receiver
+            android:name=".Widgets.WebhookWidget"
+            tools:ignore="InnerclassSeparator">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/new_app_widget_info" />
+        </receiver>
+
+        <activity
+            android:name=".Widgets.WebhookWidgetConfigureActivity"
+            tools:ignore="InnerclassSeparator">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".PurchaseActivity"/>
     </application>
 
 </manifest>

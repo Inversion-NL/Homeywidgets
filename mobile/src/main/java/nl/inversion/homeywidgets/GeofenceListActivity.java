@@ -8,8 +8,10 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.Button;
+import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.Toast;
 
 import com.fastaccess.permission.base.PermissionHelper;
 import com.fastaccess.permission.base.callback.OnPermissionCallback;
@@ -21,10 +23,12 @@ import java.util.List;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import nl.inversion.homeywidgets.Adapters.GeofenceLocationAdapter;
 import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.UI.DialogUtil;
+import nl.inversion.homeywidgets.Utils.GeoUtil;
 import nl.inversion.homeywidgets.Utils.PermissionUtil;
 import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
 import timber.log.Timber;
@@ -41,7 +45,6 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_geofence_list);
 
-        // add back arrow to toolbar
         if (getSupportActionBar() != null){
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             getSupportActionBar().setTitle(R.string.geofenceListActivity_title);
@@ -65,12 +68,12 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
     }
 
     private void showNoGeofenceLayout(boolean enabled) {
-        LinearLayout listviewLayout = findViewById(R.id.geofenceListviewLayout);
+        LinearLayout listViewLayout = findViewById(R.id.geofenceListviewLayout);
         ConstraintLayout noWebhooksLayout = findViewById(R.id.noGeofencesLayout);
 
         if (enabled) {
             noWebhooksLayout.setVisibility(View.VISIBLE);
-            listviewLayout.setVisibility(View.GONE);
+            listViewLayout.setVisibility(View.GONE);
 
             Button add = findViewById(R.id.button_addNewGeofence);
             add.setOnClickListener(new View.OnClickListener() {
@@ -82,7 +85,7 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
 
         } else {
             noWebhooksLayout.setVisibility(View.GONE);
-            listviewLayout.setVisibility(View.VISIBLE);
+            listViewLayout.setVisibility(View.VISIBLE);
         }
     }
 
@@ -101,6 +104,16 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
             showNoGeofenceLayout(true);
         else
             showNoGeofenceLayout(false);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (sharedPrefHelper.getEnabledGeofences().size() < 1) {
+            sharedPrefHelper.setGeofenceEnabled(false);
+            new GeoUtil(this).RemoveGeofences();
+            Toast.makeText(this, R.string.geofencing_noEnabledGeofences_text, Toast.LENGTH_SHORT).show();
+        }
+        super.onBackPressed();
     }
 
     private void createListView() {
@@ -166,6 +179,38 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
     public boolean onCreateOptionsMenu(Menu menu) {
         // Inflate the menu; this adds items to the action bar if it is present.
         getMenuInflater().inflate(R.menu.geofencelistactivity_menu_toolbar, menu);
+
+        MenuItem action_geofencesEnable_switch = menu.findItem(R.id.action_geofencesEnable_switch);
+        View view = action_geofencesEnable_switch.getActionView();
+
+        final SwitchCompat enableGeofences = view.findViewById(R.id.action_geofencesEnable_switch);
+        enableGeofences.setChecked(sharedPrefHelper.isGeofenceEnabled());
+        enableGeofences.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                if (isChecked) {
+                    if (adapter.data.size() < 1) {
+                        // When there are no geofences made
+                        Toast.makeText(GeofenceListActivity.this, R.string.geofenceList_message_addGeofencesFirst, Toast.LENGTH_SHORT).show();
+                        enableGeofences.setChecked(false);
+                        new GeoUtil(GeofenceListActivity.this).RemoveGeofences();
+                    } else if (sharedPrefHelper.getEnabledGeofences().size() < 1) {
+                        // When there are geofences made but non enabled
+                        Toast.makeText(GeofenceListActivity.this, R.string.geofenceList_message_enableGeofencesFirst, Toast.LENGTH_SHORT).show();
+                        enableGeofences.setChecked(false);
+                        new GeoUtil(GeofenceListActivity.this).RemoveGeofences();
+                    } else {
+                        // At least one enabled geofence
+                        sharedPrefHelper.setGeofenceEnabled(true);
+                        new GeoUtil(GeofenceListActivity.this).AddGeofences();
+                    }
+                } else {
+                    sharedPrefHelper.setGeofenceEnabled(false);
+                    new GeoUtil(GeofenceListActivity.this).RemoveGeofences();
+                }
+            }
+        });
+
         return true;
     }
 
@@ -174,7 +219,7 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
         switch (item.getItemId()) {
 
             case android.R.id.home:
-                finish();
+                onBackPressed();
                 break;
 
             case R.id.action_add:

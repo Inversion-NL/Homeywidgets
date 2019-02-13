@@ -1,1 +1,2 @@
-include ':mobile', ':wear'
+include ':mobile', ':wear', ':gittyreporter'
+project(':gittyreporter').projectDir = new File('libs/GittyReporter/library')

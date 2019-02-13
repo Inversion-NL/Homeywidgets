@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -10,20 +11,6 @@
     android:layout_marginRight="8dp"
     android:orientation="vertical"
     tools:context=".GeofenceEditor">
-
-    <!--
-
-    private String name;
-    private Address address;
-    private LatLng latLng;
-    private int id;
-    private int radius;         //meters
-    private boolean triggerEnter;
-    private boolean triggerExit;
-    private boolean enabled;
-    private List<String> webhookEventIds;
-
-    -->
 
     <com.google.android.gms.maps.MapView
         android:id="@+id/mapView"

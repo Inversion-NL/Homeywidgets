@@ -10,18 +10,20 @@ import android.widget.Toast;
 import java.util.List;
 import java.util.UUID;
 
+import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
 import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.UI.DialogUtil;
 import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
+import nl.inversion.homeywidgets.Utils.WidgetUtil;
 
 public class WebhookEventEditor extends AppCompatActivity {
 
     private int action;
     private SharedPrefHelper sharedPrefHelper;
     private WebhookEvent webhookEvent;
+    private ActionBar toolbar;
 
     public interface ACTION {
         int EDIT = 0;
@@ -35,13 +37,10 @@ public class WebhookEventEditor extends AppCompatActivity {
 
         sharedPrefHelper = new SharedPrefHelper(this);
 
-        // toolbar
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-
         // add back arrow to toolbar
         if (getSupportActionBar() != null){
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            toolbar = getSupportActionBar();
+            toolbar.setDisplayHomeAsUpEnabled(true);
         }
 
         if (savedInstanceState == null) {
@@ -57,7 +56,7 @@ public class WebhookEventEditor extends AppCompatActivity {
                         break;
 
                     case ACTION.ADD:
-                        toolbar.setTitle(getString(R.string.webhookEditor_toolbar_title));
+                        if (toolbar != null) toolbar.setTitle(getString(R.string.webhookEditor_toolbar_title));
                     default:
                 }
             }
@@ -68,8 +67,13 @@ public class WebhookEventEditor extends AppCompatActivity {
     public void onBackPressed() {
         if (checkDataFields()) {
             saveWebhookEvent();
+            updateWidgets();
             super.onBackPressed();
         }
+    }
+
+    private void updateWidgets() {
+        WidgetUtil.RefreshWidgetByWebhookId(this, webhookEvent.getId());
     }
 
     private boolean checkDataFields() {

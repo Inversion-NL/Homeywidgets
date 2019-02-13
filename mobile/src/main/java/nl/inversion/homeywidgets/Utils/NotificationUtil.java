@@ -13,7 +13,6 @@ import android.service.notification.StatusBarNotification;
 
 import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
-
 import nl.inversion.homeywidgets.MainActivity;
 import nl.inversion.homeywidgets.R;
 
@@ -31,6 +30,7 @@ public class NotificationUtil {
         int MIN = -2;
     }
 
+    @SuppressWarnings("HardCodedStringLiteral")
     private static String CHANNEL_ID = "Geofencing";
 
     @SuppressWarnings("FieldCanBeLocal")
@@ -64,7 +64,10 @@ public class NotificationUtil {
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 int nrOfNotifications = 1;
-                StatusBarNotification[] activeNotifications = mNotificationManager.getActiveNotifications();
+                StatusBarNotification[] activeNotifications = new StatusBarNotification[0];
+                if (mNotificationManager != null) {
+                    activeNotifications = mNotificationManager.getActiveNotifications();
+                }
                 if (activeNotifications != null) {
                     nrOfNotifications = activeNotifications.length;
                 }
@@ -79,7 +82,9 @@ public class NotificationUtil {
             PendingIntent contentIntent = PendingIntent.getActivity(context, 0, targetIntent, PendingIntent.FLAG_UPDATE_CURRENT);
             builder.setContentIntent(contentIntent);
 
-            mNotificationManager.notify(NOTIFICATION_ID, builder.build());
+            if (mNotificationManager != null) {
+                mNotificationManager.notify(NOTIFICATION_ID, builder.build());
+            }
 
         } catch (Exception ignore) {}
     }
@@ -88,8 +93,12 @@ public class NotificationUtil {
         sendSimpleGeofenceNotification(-1, title, text, priority, context);
     }
 
-    public static void sendSimplePermanentNotification(String title, String text, final Context context) {
+    public static NotificationCompat.Builder sendSimplePermanentNotification(String title, String text, final Context context) {
         NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            CreateChannel(CHANNEL_ID, NotificationUtil.PRIORITY.DEFAuLT, true, context);
+        }
 
         PendingIntent pendingIntent = PendingIntent.getActivity(context, 0,
                 new Intent(context, MainActivity.class)
@@ -102,18 +111,17 @@ public class NotificationUtil {
                         .setAction(NOTIFICATION_CLOSE_ACTION),
                 0);
 
-        NotificationCompat.Builder builder =
-            new NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.mipmap.widgets_black_24x24)
-                .setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.mipmap.widgets_black_192x192))
-                .setCategory(NotificationCompat.CATEGORY_SERVICE)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setWhen(System.currentTimeMillis())
-                .setContentTitle(title)
-                .setContentText(text)
-                .setContentIntent(pendingIntent)
-                .addAction(android.R.drawable.ic_menu_close_clear_cancel, context.getString(R.string.notification_geofence_action_stop), pendingCloseIntent)
-                .setOngoing(true);
+        return new NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.mipmap.widgets_black_24x24)
+            .setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.mipmap.widgets_black_192x192))
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setWhen(System.currentTimeMillis())
+            .setContentTitle(title)
+            .setContentText(text)
+            .setContentIntent(pendingIntent)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, context.getString(R.string.notification_geofence_action_stop), pendingCloseIntent)
+            .setOngoing(true);
     }
 
     @SuppressWarnings("SameParameterValue")

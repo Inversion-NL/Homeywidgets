@@ -1,12 +1,14 @@
 package nl.inversion.homeywidgets;
 
 import android.os.Bundle;
+import android.widget.Toast;
 
 import com.fastaccess.permission.base.callback.OnPermissionCallback;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import nl.inversion.homeywidgets.Preference.PreferenceFragment;
+import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
 
 public class SettingsActivity extends AppCompatActivity implements OnPermissionCallback {
 
@@ -19,6 +21,16 @@ public class SettingsActivity extends AppCompatActivity implements OnPermissionC
                 .beginTransaction()
                 .replace(R.id.settings_container, new PreferenceFragment())
                 .commit();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        SharedPrefHelper sharedPrefHelper = new SharedPrefHelper(this);
+        if (sharedPrefHelper.getEnabledGeofences().size() < 1) {
+            sharedPrefHelper.setGeofenceEnabled(false);
+            Toast.makeText(this, R.string.geofencing_noEnabledGeofences_text, Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override

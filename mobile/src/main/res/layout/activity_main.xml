@@ -7,10 +7,11 @@
     style="@style/background_listview"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity">
+    tools:context=".MainActivity"
+    tools:menu="@menu/mainactivity_menu_toolbar">
 
     <LinearLayout
-        android:id="@+id/listviewLayout"
+        android:id="@+id/webhookListViewLayout"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:orientation="vertical"
@@ -18,10 +19,10 @@
         app:layout_constraintEnd_toStartOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:visibility="gone">
+        tools:visibility="visible">
 
         <ListView
-            android:id="@+id/listView"
+            android:id="@+id/webhookListView"
             style="@style/listView"
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -34,7 +35,8 @@
             android:paddingTop="@dimen/row_space"
             android:paddingBottom="@dimen/row_space"
             android:scrollingCache="false"
-            android:smoothScrollbar="true" />
+            android:smoothScrollbar="true"
+            tools:listitem="@layout/row_webhook_event"/>
     </LinearLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -47,7 +49,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:visibility="visible">
+        tools:visibility="gone">
 
         <ImageView
             android:id="@+id/imageView"

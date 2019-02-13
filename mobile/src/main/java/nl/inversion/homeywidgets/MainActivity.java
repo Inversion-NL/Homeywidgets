@@ -103,7 +103,7 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
 
     @SuppressWarnings("SameParameterValue")
     private void showNoWebhooksLayout(boolean enabled) {
-        LinearLayout listviewLayout = findViewById(R.id.listviewLayout);
+        LinearLayout listviewLayout = findViewById(R.id.webhookListViewLayout);
         ConstraintLayout noWebhooksLayout = findViewById(R.id.noWebhooksLayout);
 
         if (enabled) {
@@ -133,7 +133,7 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
             }
         });
 
-        ListView listView = findViewById(R.id.listView);
+        ListView listView = findViewById(R.id.webhookListView);
         listView.setAdapter(adapter);
         listView.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
             @Override
@@ -237,8 +237,18 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
                 startActivityForResult(settings, SETTINGS_REQUEST_CODE);
                 return true;
 
+            case R.id.action_purchase:
+                Intent purchase = new Intent(this, PurchaseActivity.class);
+                startActivity(purchase);
+                return true;
+
             case R.id.action_add:
                 startAddWebhookActivity();
+                return true;
+
+            case R.id.action_report:
+                Intent report = new Intent(this, ReportActivity.class);
+                startActivity(report);
                 return true;
 
             case R.id.action_geofences:
