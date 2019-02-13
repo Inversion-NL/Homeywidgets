@@ -160,8 +160,6 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
                         adapter.data.remove(l);
                         adapter.notifyDataSetChanged();
                         sharedPrefHelper.saveLocations(adapter.data);
-                        //TODO Create layout for when there are no Geofences
-                        //if (webhookEvents.size() < 1) enableNoWebhooksLayout(true);
                         return;
                     }
                 }

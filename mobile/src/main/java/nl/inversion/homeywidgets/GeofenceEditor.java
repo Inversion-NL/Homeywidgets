@@ -67,7 +67,7 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
-        //TODO remove double marker
+        //TODO add landscape layout
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_geofence_editor);

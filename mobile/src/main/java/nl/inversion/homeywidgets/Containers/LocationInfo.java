@@ -1,7 +1,5 @@
 package nl.inversion.homeywidgets.Containers;
 
-import android.location.Address;
-
 import com.google.android.gms.location.Geofence;
 import com.google.android.gms.maps.model.LatLng;
 
@@ -10,11 +8,9 @@ import java.util.List;
 
 import timber.log.Timber;
 
-@SuppressWarnings("unused")
 public class LocationInfo {
 
     private String name;
-    private Address address;
     private LatLng latLng;
     private String id;
     private int radius;         //meters
@@ -78,15 +74,6 @@ public class LocationInfo {
 
     public void setTriggerExit(boolean triggerExit) {
         this.triggerExit = triggerExit;
-    }
-
-    public Address getAddress() {
-        //TODO Create something to get the address from LatLng?
-        return address;
-    }
-
-    public void setAddress(Address address) {
-        this.address = address;
     }
 
     public boolean isEnabled() {
