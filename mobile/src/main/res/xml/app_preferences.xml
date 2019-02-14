@@ -42,7 +42,7 @@
             <intent
                 android:action="android.intent.action.VIEW"
                 android:targetPackage="nl.inversion.homeywidgets"
-                android:targetClass="nl.inversion.homeywidgets.ReportActivity" />
+                android:targetClass="nl.inversion.homeywidgets.Report.ReportActivity" />
         </Preference>
 
         <SwitchPreferenceCompat

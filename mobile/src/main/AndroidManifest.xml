@@ -36,7 +36,7 @@
         android:theme="@style/AppTheme"
         tools:ignore="AllowBackup,GoogleAppIndexingWarning">
 
-        <activity android:name=".ReportActivity"
+        <activity android:name=".Report.ReportActivity"
             android:theme="@style/AppTheme.NoToolbar"/>
 
         <service
@@ -80,7 +80,7 @@
             tools:ignore="InnerclassSeparator" />
 
         <activity
-            android:name=".SettingsActivity"
+            android:name=".Preference.SettingsActivity"
             android:label="@string/settingsActivity_title"
             android:parentActivityName=".MainActivity">
             <meta-data
@@ -88,14 +88,14 @@
                 android:value="nl.inversion.homeywidgets.MainActivity" />
         </activity>
         <activity
-            android:name=".WebhookEventEditor"
+            android:name=".Webhook.WebhookEventEditor"
             android:label="@string/webhookEditor_activity_title">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value="nl.inversion.homeywidgets.MainActivity" />
         </activity>
-        <activity android:name=".GeofenceListActivity" />
-        <activity android:name=".GeofenceEditor" />
+        <activity android:name=".Geofence.GeofenceListActivity" />
+        <activity android:name=".Geofence.GeofenceEditor" />
 
         <meta-data
             android:name="io.fabric.ApiKey"
@@ -121,7 +121,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".PurchaseActivity"/>
+        <activity android:name=".Purchase.PurchaseActivity"/>
     </application>
 
 </manifest>

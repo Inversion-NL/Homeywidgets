@@ -1,4 +1,4 @@
-package nl.inversion.homeywidgets;
+package nl.inversion.homeywidgets.Purchase;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -16,10 +16,12 @@ import com.anjlab.android.iab.v3.TransactionDetails;
 
 import java.util.ArrayList;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import nl.inversion.homeywidgets.Adapters.PurchaseItemAdapter;
+import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.PurchaseUtil;
 
 public class PurchaseActivity extends AppCompatActivity implements BillingProcessor.IBillingHandler {
@@ -132,9 +134,6 @@ public class PurchaseActivity extends AppCompatActivity implements BillingProces
                     String message = String.format(getString(R.string.purchase_message_alreadyPurchased), PurchaseUtil.GetTitleWithoutPackageName(sku));
                     showToast(message);
                 } else {
-                    String title = PurchaseUtil.GetTitleWithoutPackageName(sku);
-                    showToast(title);
-
                     bp.purchase(PurchaseActivity.this, sku.productId);
                 }
             }
@@ -159,7 +158,7 @@ public class PurchaseActivity extends AppCompatActivity implements BillingProces
     }
 
     @Override
-    public void onProductPurchased(String productId, TransactionDetails details) {
+    public void onProductPurchased(@NonNull String productId, TransactionDetails details) {
         showToast(PurchaseUtil.GetPurchasedMessage(this, productId));
     }
 

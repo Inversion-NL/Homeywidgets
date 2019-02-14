@@ -1,4 +1,4 @@
-package nl.inversion.homeywidgets.Adapters;
+package nl.inversion.homeywidgets.Webhook;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;

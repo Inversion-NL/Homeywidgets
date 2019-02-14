@@ -1,4 +1,4 @@
-package nl.inversion.homeywidgets;
+package nl.inversion.homeywidgets.Webhook;
 
 import android.content.DialogInterface;
 import android.os.Bundle;
@@ -14,6 +14,7 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.Containers.WebhookEvent;
+import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.UI.DialogUtil;
 import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
 import nl.inversion.homeywidgets.Utils.WidgetUtil;

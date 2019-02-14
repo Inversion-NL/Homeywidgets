@@ -26,16 +26,21 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import io.fabric.sdk.android.Fabric;
 import nl.inversion.homeywidgets.API.HomeyWebhookConnector;
 import nl.inversion.homeywidgets.API.HomeyWebhookErrorUtil;
-import nl.inversion.homeywidgets.Adapters.WebhookEventAdapter;
 import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.Containers.WebhookEvent;
+import nl.inversion.homeywidgets.Geofence.GeofenceListActivity;
 import nl.inversion.homeywidgets.Interfaces.SendTextWebhook;
 import nl.inversion.homeywidgets.Interfaces.WebhookListClickListener;
+import nl.inversion.homeywidgets.Preference.SettingsActivity;
+import nl.inversion.homeywidgets.Purchase.PurchaseActivity;
+import nl.inversion.homeywidgets.Report.ReportActivity;
 import nl.inversion.homeywidgets.UI.DialogUtil;
 import nl.inversion.homeywidgets.Utils.AnalyticsHelper;
 import nl.inversion.homeywidgets.Utils.GeoUtil;
 import nl.inversion.homeywidgets.Utils.PermissionUtil;
 import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
+import nl.inversion.homeywidgets.Webhook.WebhookEventAdapter;
+import nl.inversion.homeywidgets.Webhook.WebhookEventEditor;
 import timber.log.Timber;
 
 public class MainActivity extends AppCompatActivity implements SendTextWebhook, OnPermissionCallback {

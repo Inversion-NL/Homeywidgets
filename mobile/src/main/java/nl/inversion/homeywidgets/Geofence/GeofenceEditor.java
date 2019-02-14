@@ -1,4 +1,4 @@
-package nl.inversion.homeywidgets;
+package nl.inversion.homeywidgets.Geofence;
 
 import android.annotation.SuppressLint;
 import android.content.DialogInterface;
@@ -37,6 +37,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.Containers.WebhookEvent;
+import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.UI.DialogUtil;
 import nl.inversion.homeywidgets.UI.WebhookEventsPicker;
 import nl.inversion.homeywidgets.Utils.PermissionUtil;
@@ -314,11 +315,11 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
 
         switch (action) {
             case ACTION.ADD:
-                sharedPrefHelper.saveLocation(locationInfo);
+                if (locationInfo != null) sharedPrefHelper.saveLocation(locationInfo);
                 break;
 
             case ACTION.EDIT:
-                sharedPrefHelper.changeLocation(locationInfo);
+                if (locationInfo != null) sharedPrefHelper.changeLocation(locationInfo);
                 break;
         }
     }
@@ -337,22 +338,25 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
         CheckBox triggerEnter = findViewById(R.id.geofence_triggerEnter_checkbox);
         CheckBox triggerExit = findViewById(R.id.geofence_triggerExit_checkbox);
 
-        if (locationInfo == null)
-            locationInfo = new LocationInfo(
-                    UUID.randomUUID().toString(),
-                    geofenceName.getText().toString(),
-                    mMarker.getPosition(), radius,
-                    triggerEnter.isChecked(),
-                    triggerExit.isChecked()
-            );
-        else {
-            locationInfo.setEnabled(enabled.isChecked());
-            locationInfo.setName(geofenceName.getText().toString().trim());
-            locationInfo.setRadius(radius);
-            locationInfo.setTriggerEnter(triggerEnter.isChecked());
-            locationInfo.setTriggerExit(triggerExit.isChecked());
-            locationInfo.setLatLng(mMarker.getPosition());
+        if (mMarker != null ) {
+            if (locationInfo == null)
+                locationInfo = new LocationInfo(
+                        UUID.randomUUID().toString(),
+                        geofenceName.getText().toString(),
+                        mMarker.getPosition(), radius,
+                        triggerEnter.isChecked(),
+                        triggerExit.isChecked()
+                );
+            else {
+                locationInfo.setEnabled(enabled.isChecked());
+                locationInfo.setName(geofenceName.getText().toString().trim());
+                locationInfo.setRadius(radius);
+                locationInfo.setTriggerEnter(triggerEnter.isChecked());
+                locationInfo.setTriggerExit(triggerExit.isChecked());
+                locationInfo.setLatLng(mMarker.getPosition());
+            }
         }
+
     }
 
     private boolean checkDataFields() {

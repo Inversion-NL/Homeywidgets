@@ -1,4 +1,4 @@
-package nl.inversion.homeywidgets;
+package nl.inversion.homeywidgets.Geofence;
 
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -17,6 +17,8 @@ import com.fastaccess.permission.base.PermissionHelper;
 import com.fastaccess.permission.base.callback.OnPermissionCallback;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
 
 import java.util.List;
 
@@ -26,7 +28,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import nl.inversion.homeywidgets.Adapters.GeofenceLocationAdapter;
+import nl.inversion.homeywidgets.BuildConfig;
 import nl.inversion.homeywidgets.Containers.LocationInfo;
+import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.UI.DialogUtil;
 import nl.inversion.homeywidgets.Utils.GeoUtil;
 import nl.inversion.homeywidgets.Utils.PermissionUtil;
@@ -39,11 +43,28 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
     private List<LocationInfo> locations;
     private GeofenceLocationAdapter adapter;
     private int geofenceEditor_requestCode = 777;
+    @SuppressWarnings("FieldCanBeLocal")
+    private int PLAY_SERVICES_RESOLUTION_REQUEST = 12;
+    private Menu menu;
+    private boolean googleApiAvailable;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_geofence_list);
+
+        GoogleApiAvailability googleApi = GoogleApiAvailability.getInstance();
+        int result = googleApi.isGooglePlayServicesAvailable(this);
+
+        if (result != ConnectionResult.SUCCESS) {
+            googleApiAvailable = false;
+            googleApi.getErrorDialog(this, result, PLAY_SERVICES_RESOLUTION_REQUEST).show();
+
+            showNoGeofenceLayout(true);
+
+            Button add = findViewById(R.id.button_addNewGeofence);
+            add.setEnabled(false);
+        }
 
         if (getSupportActionBar() != null){
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -108,7 +129,7 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
 
     @Override
     public void onBackPressed() {
-        if (sharedPrefHelper.getEnabledGeofences().size() < 1) {
+        if (sharedPrefHelper.getEnabledGeofences().size() < 1 && sharedPrefHelper.isGeofenceEnabled()) {
             sharedPrefHelper.setGeofenceEnabled(false);
             new GeoUtil(this).RemoveGeofences();
             Toast.makeText(this, R.string.geofencing_noEnabledGeofences_text, Toast.LENGTH_SHORT).show();
@@ -175,8 +196,11 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
+        if (!googleApiAvailable) return true;
         // Inflate the menu; this adds items to the action bar if it is present.
         getMenuInflater().inflate(R.menu.geofencelistactivity_menu_toolbar, menu);
+
+        this.menu = menu;
 
         MenuItem action_geofencesEnable_switch = menu.findItem(R.id.action_geofencesEnable_switch);
         View view = action_geofencesEnable_switch.getActionView();

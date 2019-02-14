@@ -1,4 +1,4 @@
-package nl.inversion.homeywidgets;
+package nl.inversion.homeywidgets.Preference;
 
 import android.os.Bundle;
 import android.widget.Toast;
@@ -7,7 +7,7 @@ import com.fastaccess.permission.base.callback.OnPermissionCallback;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import nl.inversion.homeywidgets.Preference.PreferenceFragment;
+import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
 
 public class SettingsActivity extends AppCompatActivity implements OnPermissionCallback {

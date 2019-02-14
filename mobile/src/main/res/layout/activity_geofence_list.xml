@@ -7,7 +7,7 @@
     style="@style/background_listview"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".GeofenceListActivity">
+    tools:context=".Geofence.GeofenceListActivity">
 
     <LinearLayout
         android:id="@+id/geofenceListviewLayout"
