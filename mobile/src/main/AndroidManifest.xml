@@ -36,8 +36,15 @@
         android:theme="@style/AppTheme"
         tools:ignore="AllowBackup,GoogleAppIndexingWarning">
 
-        <activity android:name=".Report.ReportActivity"
-            android:theme="@style/AppTheme.NoToolbar"/>
+        <activity
+            android:name=".Welcome.WelcomeActivity"
+            android:theme="@style/AppTheme.WelcomeActivity.NoToolbar"
+            tools:ignore="InnerclassSeparator" />
+
+        <activity
+            android:name=".Report.ReportActivity"
+            android:theme="@style/AppTheme.ReportActivity.NoToolbar"
+            tools:ignore="InnerclassSeparator" />
 
         <service
             android:name=".Services.SendWebhookIntentService"
@@ -82,20 +89,24 @@
         <activity
             android:name=".Preference.SettingsActivity"
             android:label="@string/settingsActivity_title"
-            android:parentActivityName=".MainActivity">
+            android:parentActivityName=".MainActivity"
+            tools:ignore="InnerclassSeparator">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value="nl.inversion.homeywidgets.MainActivity" />
         </activity>
         <activity
             android:name=".Webhook.WebhookEventEditor"
-            android:label="@string/webhookEditor_activity_title">
+            android:label="@string/webhookEditor_activity_title"
+            tools:ignore="InnerclassSeparator">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value="nl.inversion.homeywidgets.MainActivity" />
         </activity>
-        <activity android:name=".Geofence.GeofenceListActivity" />
-        <activity android:name=".Geofence.GeofenceEditor" />
+        <activity android:name=".Geofence.GeofenceListActivity"
+            tools:ignore="InnerclassSeparator" />
+        <activity android:name=".Geofence.GeofenceEditor"
+            tools:ignore="InnerclassSeparator" />
 
         <meta-data
             android:name="io.fabric.ApiKey"
@@ -120,8 +131,8 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
-
-        <activity android:name=".Purchase.PurchaseActivity"/>
+        <activity android:name=".Purchase.PurchaseActivity"
+            tools:ignore="InnerclassSeparator" />
     </application>
 
 </manifest>

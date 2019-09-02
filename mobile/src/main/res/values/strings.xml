@@ -13,8 +13,5 @@
     <string name="permission_location_dialog_title">Need your permission</string>
     <string name="permission_location_dialog_message">Geofences won\'t work without location permission. Please give the app the permission to be able to use geofences</string>
     <string name="geofencing_noEnabledGeofences_text">No enabled geofences: disabling Geofencing</string>
-    <string name="purchase_IAP_unavailable_explanation">In-app billing service is unavailable, please upgrade Android Market/Play to version 3.9.16 or newer</string>
-    <string name="purchase_errorOnBilling">Error on billing: %s</string>
-    <string name="purchase_menu_restore">Restore purchases</string>
 
 </resources>

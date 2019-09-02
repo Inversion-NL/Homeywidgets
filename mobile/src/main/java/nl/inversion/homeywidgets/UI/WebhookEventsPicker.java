@@ -1,12 +1,12 @@
 package nl.inversion.homeywidgets.UI;
 
 import android.content.Context;
-import android.content.DialogInterface;
+
+import androidx.appcompat.app.AlertDialog;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import androidx.appcompat.app.AlertDialog;
 import nl.inversion.homeywidgets.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.R;
 
@@ -38,26 +38,17 @@ public class WebhookEventsPicker {
 
         builder = new AlertDialog.Builder(context);
         builder.setTitle(R.string.geofenceEditor_webhookEventPicker_title);
-        builder.setMultiChoiceItems(webhookNames, checkedItems, new DialogInterface.OnMultiChoiceClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which, boolean isChecked) {
-                if (isChecked) selectedWebhookNames.add(webhookNames[which]);
-                else selectedWebhookNames.remove(webhookNames[which]);
-            }
+        builder.setMultiChoiceItems(webhookNames, checkedItems, (dialog, which, isChecked) -> {
+            if (isChecked) selectedWebhookNames.add(webhookNames[which]);
+            else selectedWebhookNames.remove(webhookNames[which]);
         });
-        builder.setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                // This is handled by the dismiss listener
-            }
+        builder.setPositiveButton(android.R.string.ok, (dialog, which) -> {
+            // This is handled by the dismiss listener
         });
-        builder.setOnDismissListener(new DialogInterface.OnDismissListener() {
-            @Override
-            public void onDismiss(DialogInterface dialog) {
-                if (dismissListener != null) {
-                    List<String> ids = getIdsFromNames(selectedWebhookNames);
-                    dismissListener.onDismiss(ids);
-                }
+        builder.setOnDismissListener(dialog -> {
+            if (dismissListener != null) {
+                List<String> ids = getIdsFromNames(selectedWebhookNames);
+                dismissListener.onDismiss(ids);
             }
         });
     }

@@ -5,8 +5,6 @@ import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.AdapterView;
 import android.widget.ListView;
 
 import java.util.List;
@@ -64,23 +62,20 @@ public class WebhookWidgetConfigureActivity extends Activity {
         final WidgetWebhookAdapter adapter = new WidgetWebhookAdapter(this, webhookEvents);
         ListView listView = findViewById(R.id.widget_listview);
         listView.setAdapter(adapter);
-        listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                WebhookEvent webhookEvent = adapter.data.get(position);
-                Timber.d("Creating widget for webhook: %s", webhookEvent.getName());
-                new SharedPrefHelper(context).addWidget(new WidgetInfo(mAppWidgetId, webhookEvent.getId()));
+        listView.setOnItemClickListener((parent, view, position, id) -> {
+            WebhookEvent webhookEvent = adapter.data.get(position);
+            Timber.d("Creating widget for webhook: %s", webhookEvent.getName());
+            new SharedPrefHelper(context).addWidget(new WidgetInfo(mAppWidgetId, webhookEvent.getId()));
 
-                // It is the responsibility of the configuration activity to update the app widget
-                AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
-                WebhookWidget.updateAppWidget(context, appWidgetManager, mAppWidgetId);
+            // It is the responsibility of the configuration activity to update the app widget
+            AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
+            WebhookWidget.updateAppWidget(context, appWidgetManager, mAppWidgetId);
 
-                // Make sure we pass back the original appWidgetId
-                Intent resultValue = new Intent();
-                resultValue.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, mAppWidgetId);
-                setResult(RESULT_OK, resultValue);
-                finish();
-            }
+            // Make sure we pass back the original appWidgetId
+            Intent resultValue = new Intent();
+            resultValue.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, mAppWidgetId);
+            setResult(RESULT_OK, resultValue);
+            finish();
         });
     }
 }

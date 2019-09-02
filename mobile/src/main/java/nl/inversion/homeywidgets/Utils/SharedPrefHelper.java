@@ -31,6 +31,7 @@ public class SharedPrefHelper {
     public static final String PREF_NOTIFICATION_SOUND = "pref_notification_sound";
     public static final String PREF_GEOFENCE_ENABLED = "pref_geofenceEnabled";
     private final String PREF_THEME_DARK_ENABLED = "pref_themeDarkEnabled";
+    private final String PREF_FIRST_START = "pref_isFirstStart";
     private final String PREF_GEOFENCE_NOTIFICATIONS_ENABLED = "pref_geofenceNotificationEnabled";
     private final String PREF_GEOFENCE_NOTIFICATIONS_VIBRATE = "pref_geofenceNotification_vibrate";
     private final String PREF_GEOFENCE_ERROR_NOTIFICATIONS_ENABLED = "pref_notification_sound_error";
@@ -44,6 +45,15 @@ public class SharedPrefHelper {
         this.mContext = context;
         prefs = PreferenceManager.getDefaultSharedPreferences(mContext);
         editor = prefs.edit();
+    }
+
+    public boolean isFirstStart() {
+        return prefs.getBoolean(PREF_FIRST_START, true);
+    }
+
+    public void setFirstStart(boolean isFirstStart) {
+        editor.putBoolean(PREF_FIRST_START, isFirstStart);
+        editor.apply();
     }
 
     public boolean isDarkThemeEnabled() {

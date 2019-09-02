@@ -10,4 +10,7 @@
     <string name="purchase_message_historyRestored">Purchasing history is restored</string>
     <string name="purchase_message_pleaseWaitWhileConnecting">Please wait while connecting to Google</string>
     <string name="purchase_message_errorWhileConnecting">Error while connecting to Google</string>
+    <string name="purchase_IAP_unavailable_explanation">In-app billing service is unavailable, please upgrade Android Market/Play to version 3.9.16 or newer</string>
+    <string name="purchase_errorOnBilling">Error on billing: %s</string>
+    <string name="purchase_menu_restore">Restore purchases</string>
 </resources>

@@ -1,17 +1,17 @@
 package nl.inversion.homeywidgets.Webhook;
 
-import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AppCompatActivity;
+
 import java.util.List;
 import java.util.UUID;
 
-import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.R;
@@ -153,11 +153,8 @@ public class WebhookEventEditor extends AppCompatActivity {
         DialogUtil.simpleAlertWithOkDialog(
                 this,
                 getString(R.string.mainActivity_dialog_removeLastWebhook_title),
-                getString(R.string.mainActivity_dialog_removeLastWebhook_message), new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
+                getString(R.string.mainActivity_dialog_removeLastWebhook_message), (dialog, which) -> {
 
-                    }
                 });
     }
 
@@ -167,19 +164,13 @@ public class WebhookEventEditor extends AppCompatActivity {
             this,
             getString(R.string.webhookEditor_dialog_delete_title),
             getString(R.string.webhookEditor_dialog_delete_message),
-            new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int which) {
+                (dialog, which) -> {
                     sharedPrefHelper.removeWebhookEvent(webhookEvent);
                     finish();
-                }
-            },
-            new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int which) {
+                },
+                (dialog, which) -> {
                     // Do nothing
-                }
-            });
+                });
     }
 
     public void showDiscardChangesDialog() {
@@ -187,17 +178,9 @@ public class WebhookEventEditor extends AppCompatActivity {
                 this,
                 getString(R.string.webhookEditor_dialog_discard_title),
                 getString(R.string.webhookEditor_dialog_discard_message),
-                new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        finish();
-                    }
-                },
-                new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        // do nothing
-                    }
+                (dialog, which) -> finish(),
+                (dialog, which) -> {
+                    // do nothing
                 });
     }
 

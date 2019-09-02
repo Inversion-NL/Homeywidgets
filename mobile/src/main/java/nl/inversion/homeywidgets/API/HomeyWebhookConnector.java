@@ -3,7 +3,6 @@ package nl.inversion.homeywidgets.API;
 import android.content.Context;
 
 import com.infideap.atomic.Atom;
-import com.infideap.atomic.FutureCallback;
 
 import nl.inversion.homeywidgets.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.Interfaces.SendTextWebhook;
@@ -22,15 +21,12 @@ public class HomeyWebhookConnector {
         Atom.with(mContext)
             .load(url, Atom.POST_METHOD)
             .asString()
-            .setCallback(new FutureCallback<String>() {
-                @Override
-                public void onCompleted(Exception e, String result) {
+            .setCallback((e, result) -> {
 
-                    if (e != null) {
-                        mInterface.error(e);
-                    } else
-                        mInterface.result(result);
-                    }
-            });
+                if (e != null) {
+                    mInterface.error(e);
+                } else
+                    mInterface.result(result);
+                });
     }
 }

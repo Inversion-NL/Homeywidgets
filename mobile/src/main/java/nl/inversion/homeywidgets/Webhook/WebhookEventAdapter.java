@@ -86,14 +86,11 @@ public class WebhookEventAdapter extends BaseAdapter {
         holder.webhookEventDescription.setText(webhookEvent.getDescription());
 
         holder.remove.setId(position);
-        holder.remove.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                //noinspection CatchMayIgnoreException
-                try {
-                    handleSendButtonClick(data.get(v.getId()));
-                } catch (Exception e) {}
-            }
+        holder.remove.setOnClickListener(v -> {
+            //noinspection CatchMayIgnoreException
+            try {
+                handleSendButtonClick(data.get(v.getId()));
+            } catch (Exception e) {}
         });
 
         convertView.setTag(holder);
