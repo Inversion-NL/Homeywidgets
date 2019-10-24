@@ -13,7 +13,6 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
-import com.crashlytics.android.Crashlytics;
 import com.fastaccess.permission.base.PermissionHelper;
 import com.fastaccess.permission.base.callback.OnPermissionCallback;
 import com.google.android.gms.ads.AdRequest;
@@ -21,7 +20,7 @@ import com.google.android.gms.ads.AdView;
 
 import java.util.List;
 
-import io.fabric.sdk.android.Fabric;
+import nl.inversion.homeywidgets.API.AthomOauth2Connector;
 import nl.inversion.homeywidgets.API.HomeyWebhookConnector;
 import nl.inversion.homeywidgets.API.HomeyWebhookErrorUtil;
 import nl.inversion.homeywidgets.Containers.LocationInfo;
@@ -70,16 +69,26 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
         }
         mAdView.loadAd(builder.build());
 
-        Fabric.with(this, new Crashlytics());
+        //Fabric.with(this, new Crashlytics());
 
         if (sharedPrefHelper.isGeofenceEnabled()){
           if (PermissionUtil.canAccessLocation(this)) new GeoUtil(this).AddGeofences();
           else showPermissionExplanationDialog();
         }
 
+        // TODO move to the else of the isFirstStart?
         createListView();
 
-        if (sharedPrefHelper.isFirstStart() || true) {
+        String username = "roady1979@gmail.com";
+        String password = "Vortex1279";
+        String clientId = "5cbb504da1fc782009f52e46";
+        String clientSecret = "e3ace394af9f615857ceaa61b053f966ddcfb12a";
+        String site = "http://localhost/oauth2/callback";
+
+        AthomOauth2Connector connector = new AthomOauth2Connector(username, password, clientId, clientSecret, site);
+        connector.getAccessToken();
+
+        if (sharedPrefHelper.isFirstStart()) {
             Intent i = new Intent(this, WelcomeActivity.class);
             startActivityForResult(i, REQUEST_CODE_WELCOME);
         }
