@@ -3,7 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <item android:id="@+id/action_add"
+    <item android:id="@+id/action_add_geofence"
         android:title="@string/mainActivity_toolbar_addWebhookEvent"
         android:icon="@drawable/ic_add_white_24dp"
         android:orderInCategory="1"

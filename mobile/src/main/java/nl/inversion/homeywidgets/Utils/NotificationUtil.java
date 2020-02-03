@@ -13,6 +13,7 @@ import android.service.notification.StatusBarNotification;
 
 import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
+
 import nl.inversion.homeywidgets.MainActivity;
 import nl.inversion.homeywidgets.R;
 
@@ -41,9 +42,10 @@ public class NotificationUtil {
 
         String notificationGroup = context.getString(R.string.notification_group_name);
 
-        SharedPrefHelper sharedPrefUtil = new SharedPrefHelper(context);
+        GeoUtil geoUtil = new GeoUtil(context);
+        SharedPrefHelper sharedPrefHelper = new SharedPrefHelper(context);
 
-        if (!sharedPrefUtil.isGeofenceNotificationsEnabled()) return;
+        if (!geoUtil.isGeofenceNotificationsEnabled()) return;
 
         try {
             NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -74,7 +76,7 @@ public class NotificationUtil {
                 builder.setNumber(nrOfNotifications);
             }
 
-            builder.setSound(sharedPrefUtil.getNotificationSoundUri());
+            builder.setSound(sharedPrefHelper.getNotificationSoundUri());
 
             Intent targetIntent = new Intent(context, MainActivity.class);
             if (webhookId > -1) //noinspection HardCodedStringLiteral
@@ -128,7 +130,7 @@ public class NotificationUtil {
     @RequiresApi(api = Build.VERSION_CODES.O)
     private static void CreateChannel(String channelId, int priority, boolean backgroundProcess, Context context) {
 
-        SharedPrefHelper prefUtil = new SharedPrefHelper(context);
+        GeoUtil geoUtil = new GeoUtil(context);
 
         NotificationManager mNotificationManager =
                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -145,7 +147,7 @@ public class NotificationUtil {
             channel.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
             channel.setLightColor(Color.WHITE);
         }
-        if (!backgroundProcess && prefUtil.getNotificationVibrate()) {
+        if (!backgroundProcess && geoUtil.getGeofenceNotificationVibrate()) {
             channel.enableVibration(true);
         }
         if (mNotificationManager != null) mNotificationManager.createNotificationChannel(channel);

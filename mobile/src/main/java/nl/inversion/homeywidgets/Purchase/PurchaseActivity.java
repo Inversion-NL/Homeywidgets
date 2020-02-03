@@ -5,21 +5,19 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.AdapterView;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
-
-import com.anjlab.android.iab.v3.BillingProcessor;
-import com.anjlab.android.iab.v3.SkuDetails;
-import com.anjlab.android.iab.v3.TransactionDetails;
-
-import java.util.ArrayList;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
+
+import com.anjlab.android.iab.v3.BillingProcessor;
+import com.anjlab.android.iab.v3.SkuDetails;
+import com.anjlab.android.iab.v3.TransactionDetails;
+
 import nl.inversion.homeywidgets.Adapters.PurchaseItemAdapter;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.PurchaseUtil;
@@ -32,7 +30,6 @@ public class PurchaseActivity extends AppCompatActivity implements BillingProces
     private static final String MERCHANT_ID = "03404213946506917894";
 
     private PurchaseItemAdapter adapter;
-    private ArrayList<String> productList;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,21 +37,21 @@ public class PurchaseActivity extends AppCompatActivity implements BillingProces
         setContentView(R.layout.activity_purchase);
 
         // add back arrow to toolbar
-        if (getSupportActionBar() != null){
+        if (getSupportActionBar() != null)
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        }
+
+        new PurchaseUtil(this).checkPurchasedProductsCache();
 
         showWaitLayout(true);
         showListView(false);
         showErrorLayout(false, null);
-
-        productList = PurchaseUtil.GetProductList();
 
         bp = new BillingProcessor(
                 this,
                 getString(R.string.iapkey),
                 MERCHANT_ID,
                 this);
+        bp.initialize();
 
         if(!BillingProcessor.isIabServiceAvailable(this)) {
             showListView(false);
@@ -123,21 +120,16 @@ public class PurchaseActivity extends AppCompatActivity implements BillingProces
         showErrorLayout(false, null);
 
         ListView listView = findViewById(R.id.purchaseListView);
-        adapter = new PurchaseItemAdapter(this, bp.getPurchaseListingDetails(productList));
+        adapter = new PurchaseItemAdapter(this, bp);
         listView.setAdapter(adapter);
-        listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                SkuDetails sku = adapter.data.get(position);
+        listView.setOnItemClickListener((parent, view, position, id) -> {
+            SkuDetails sku = adapter.data.get(position);
 
-                if (bp.isPurchased(sku.productId)) {
-                    String message = String.format(getString(R.string.purchase_message_alreadyPurchased), PurchaseUtil.GetTitleWithoutPackageName(sku));
-                    showToast(message);
-                } else {
-                    bp.purchase(PurchaseActivity.this, sku.productId);
-                }
+            if (!bp.isPurchased(sku.productId)) {
+                bp.purchase(PurchaseActivity.this, sku.productId);
             }
         });
+        //checkForBoughtItemsAndDisableInListView(listView);
     }
 
     private void showToast(String message) {
@@ -159,7 +151,7 @@ public class PurchaseActivity extends AppCompatActivity implements BillingProces
 
     @Override
     public void onProductPurchased(@NonNull String productId, TransactionDetails details) {
-        showToast(PurchaseUtil.GetPurchasedMessage(this, productId));
+        showToast(new PurchaseUtil(this).getPurchasedMessage(productId));
     }
 
     @Override
@@ -179,6 +171,7 @@ public class PurchaseActivity extends AppCompatActivity implements BillingProces
     public void onBillingInitialized() {
         readyToPurchase = true;
         createListView();
+        new PurchaseUtil(this).saveListOfOwnedProducts(bp.listOwnedProducts());
     }
 
 }

@@ -13,6 +13,13 @@ import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SwitchCompat;
+import androidx.constraintlayout.widget.ConstraintLayout;
+
 import com.fastaccess.permission.base.PermissionHelper;
 import com.fastaccess.permission.base.callback.OnPermissionCallback;
 import com.google.android.gms.ads.AdRequest;
@@ -22,36 +29,35 @@ import com.google.android.gms.common.GoogleApiAvailability;
 
 import java.util.List;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.SwitchCompat;
-import androidx.constraintlayout.widget.ConstraintLayout;
 import nl.inversion.homeywidgets.Adapters.GeofenceLocationAdapter;
 import nl.inversion.homeywidgets.BuildConfig;
 import nl.inversion.homeywidgets.Containers.LocationInfo;
+import nl.inversion.homeywidgets.Purchase.PurchaseActivity;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.UI.DialogUtil;
 import nl.inversion.homeywidgets.Utils.GeoUtil;
 import nl.inversion.homeywidgets.Utils.PermissionUtil;
-import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
+import nl.inversion.homeywidgets.Utils.PurchaseUtil;
 import timber.log.Timber;
 
 public class GeofenceListActivity extends AppCompatActivity implements OnPermissionCallback {
 
-    private SharedPrefHelper sharedPrefHelper;
     private List<LocationInfo> locations;
     private GeofenceLocationAdapter adapter;
     private int geofenceEditor_requestCode = 777;
     @SuppressWarnings("FieldCanBeLocal")
     private int PLAY_SERVICES_RESOLUTION_REQUEST = 12;
-    private Menu menu;
     private boolean googleApiAvailable;
+    private GeoUtil geoUtil;
+    private PurchaseUtil purchaseUtil;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_geofence_list);
+
+        geoUtil = new GeoUtil(this);
+        purchaseUtil = new PurchaseUtil(this);
 
         GoogleApiAvailability googleApi = GoogleApiAvailability.getInstance();
         int result = googleApi.isGooglePlayServicesAvailable(this);
@@ -64,6 +70,8 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
 
             Button add = findViewById(R.id.button_addNewGeofence);
             add.setEnabled(false);
+        } else {
+            googleApiAvailable = true;
         }
 
         if (getSupportActionBar() != null){
@@ -71,9 +79,21 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
             getSupportActionBar().setTitle(R.string.geofenceListActivity_title);
         }
 
-        sharedPrefHelper = new SharedPrefHelper(this);
-        locations = sharedPrefHelper.getLocations();
+        locations = geoUtil.getLocations();
 
+        if (!PermissionUtil.canAccessLocation(this)) showNoLocationPermissionDialog();
+
+        createListView();
+
+        checkIfShouldShowAd();
+    }
+
+    private void checkIfShouldShowAd() {
+        List<String> ownedProducts = purchaseUtil.getListOfOwnedProducts();
+        if (ownedProducts.isEmpty()) showAd();
+    }
+
+    private void showAd(){
         AdView mAdView = findViewById(R.id.adView);
         AdRequest.Builder builder = new AdRequest.Builder();
         if (BuildConfig.DEBUG) {
@@ -82,10 +102,6 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
             builder.addTestDevice("FBA2DC3F9FD5F7B5A90FE5DF52F23F14"); // Pixel 3XL
         }
         mAdView.loadAd(builder.build());
-
-        if (!PermissionUtil.canAccessLocation(this)) showNoLocationPermissionDialog();
-
-        createListView();
     }
 
     private void showNoGeofenceLayout(boolean enabled) {
@@ -129,9 +145,9 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
 
     @Override
     public void onBackPressed() {
-        if (sharedPrefHelper.getEnabledGeofences().size() < 1 && sharedPrefHelper.isGeofenceEnabled()) {
-            sharedPrefHelper.setGeofenceEnabled(false);
-            new GeoUtil(this).RemoveGeofences();
+        if (geoUtil.getEnabledGeofences().size() < 1 && geoUtil.isGeofenceEnabled()) {
+            geoUtil.setGeofenceEnabled(false);
+            geoUtil.RemoveGeofences();
             Toast.makeText(this, R.string.geofencing_noEnabledGeofences_text, Toast.LENGTH_SHORT).show();
         }
         super.onBackPressed();
@@ -167,7 +183,7 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
     }
 
     private void saveGeofences() {
-        sharedPrefHelper.saveLocations(locations);
+        geoUtil.saveLocations(locations);
     }
 
     private void removeGeofence(final LocationInfo locationInfo) {
@@ -180,7 +196,7 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
                     if (l.getId().equals(locationInfo.getId())) {
                         adapter.data.remove(l);
                         adapter.notifyDataSetChanged();
-                        sharedPrefHelper.saveLocations(adapter.data);
+                        geoUtil.saveLocations(adapter.data);
                         return;
                     }
                 }
@@ -200,13 +216,11 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
         // Inflate the menu; this adds items to the action bar if it is present.
         getMenuInflater().inflate(R.menu.geofencelistactivity_menu_toolbar, menu);
 
-        this.menu = menu;
-
         MenuItem action_geofencesEnable_switch = menu.findItem(R.id.action_geofencesEnable_switch);
         View view = action_geofencesEnable_switch.getActionView();
 
         final SwitchCompat enableGeofences = view.findViewById(R.id.action_geofencesEnable_switch);
-        enableGeofences.setChecked(sharedPrefHelper.isGeofenceEnabled());
+        enableGeofences.setChecked(geoUtil.isGeofenceEnabled());
         enableGeofences.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
@@ -215,25 +229,80 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
                         // When there are no geofences made
                         Toast.makeText(GeofenceListActivity.this, R.string.geofenceList_message_addGeofencesFirst, Toast.LENGTH_SHORT).show();
                         enableGeofences.setChecked(false);
-                        new GeoUtil(GeofenceListActivity.this).RemoveGeofences();
-                    } else if (sharedPrefHelper.getEnabledGeofences().size() < 1) {
+                        geoUtil.RemoveGeofences();
+                    } else if (geoUtil.getEnabledGeofences().size() < 1) {
                         // When there are geofences made but non enabled
                         Toast.makeText(GeofenceListActivity.this, R.string.geofenceList_message_enableGeofencesFirst, Toast.LENGTH_SHORT).show();
                         enableGeofences.setChecked(false);
-                        new GeoUtil(GeofenceListActivity.this).RemoveGeofences();
+                        geoUtil.RemoveGeofences();
                     } else {
                         // At least one enabled geofence
-                        sharedPrefHelper.setGeofenceEnabled(true);
-                        new GeoUtil(GeofenceListActivity.this).AddGeofences();
+                        geoUtil.setGeofenceEnabled(true);
+                        geoUtil.AddGeofences();
                     }
                 } else {
-                    sharedPrefHelper.setGeofenceEnabled(false);
-                    new GeoUtil(GeofenceListActivity.this).RemoveGeofences();
+                    geoUtil.setGeofenceEnabled(false);
+                    geoUtil.RemoveGeofences();
                 }
             }
         });
 
         return true;
+    }
+
+    private void showAppUpSellDialog(int maxNumberOfGeofences) {
+
+        String text1 = getString(R.string.dialog_limit_reached_geofences_message1, maxNumberOfGeofences);
+        String text2 = getString(R.string.dialog_limit_reached_geofences_message2);
+        String text3 = getString(R.string.dialog_limit_reached_geofences_message3);
+
+        String text = text1 + "\n\n" + text2 + "\n" + text3;
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.dialog_limit_reached_geofences_title)
+                .setMessage(text)
+                .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        startActivity(new Intent(GeofenceListActivity.this, PurchaseActivity.class));
+                    }
+                })
+                .setNegativeButton(android.R.string.no, null)
+                //.setIcon(android.R.drawable.ic_dialog_alert)
+                .show();
+    }
+
+    private boolean hitVersionLimits() {
+
+        List<String> ownedProducts = purchaseUtil.getListOfOwnedProducts();
+        int numberOfGeofences = geoUtil.getNumberOfGeofences();
+
+        if (
+            ownedProducts.isEmpty() &&
+            numberOfGeofences >= PurchaseUtil.PRODUCT_ADFREE_MAX_GEOFENCES) {
+            showAppUpSellDialog(numberOfGeofences);
+            return true;
+        } else if (ownedProducts.contains(PurchaseUtil.PRODUCT_ID_FULL)) {
+            return false;
+        } else if (
+            ownedProducts.contains(PurchaseUtil.PRODUCT_ID_PRO) &&
+            numberOfGeofences == PurchaseUtil.PRODUCT_PRO_MAX_GEOFENCES) {
+                // Within the limits of pro
+                showAppUpSellDialog(numberOfGeofences);
+                return true;
+        } else if (
+            ownedProducts.contains(PurchaseUtil.PRODUCT_ID_PLUS) &&
+            numberOfGeofences == PurchaseUtil.PRODUCT_PLUS_MAX_GEOFENCES) {
+                // Within the limits of pro
+                showAppUpSellDialog(numberOfGeofences);
+                return true;
+        } else if (
+            ownedProducts.contains(PurchaseUtil.PRODUCT_ID_AD_FREE) &&
+            numberOfGeofences == PurchaseUtil.PRODUCT_ADFREE_MAX_GEOFENCES) {
+                // Within the limits of pro
+                showAppUpSellDialog(numberOfGeofences);
+                return true;
+        }
+        return false;
     }
 
     @Override
@@ -244,8 +313,8 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
                 onBackPressed();
                 break;
 
-            case R.id.action_add:
-                startGeofenceEditor(GeofenceEditor.ACTION.ADD, null);
+            case R.id.action_add_geofence:
+                if (!hitVersionLimits()) startGeofenceEditor(GeofenceEditor.ACTION.ADD, null);
                 return true;
 
         }
@@ -255,7 +324,7 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         if (requestCode == geofenceEditor_requestCode) {
-            locations = sharedPrefHelper.getLocations();
+            locations = geoUtil.getLocations();
             adapter.notifyDataSetChanged();
             adapter.notifyDataSetInvalidated();
             createListView();
@@ -283,12 +352,12 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
 
     @Override
     public void onPermissionGranted(@NonNull String[] permissionName) {
-        sharedPrefHelper.setGeofenceEnabled(true);
+        geoUtil.setGeofenceEnabled(true);
     }
 
     @Override
     public void onPermissionDeclined(@NonNull String[] permissionName) {
-        sharedPrefHelper.setGeofenceEnabled(false);
+        geoUtil.setGeofenceEnabled(false);
     }
 
     @Override
@@ -303,11 +372,11 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
 
     @Override
     public void onPermissionReallyDeclined(@NonNull String permissionName) {
-        sharedPrefHelper.setGeofenceEnabled(false);
+        geoUtil.setGeofenceEnabled(false);
     }
 
     @Override
     public void onNoPermissionNeeded() {
-        sharedPrefHelper.setGeofenceEnabled(true);
+        geoUtil.setGeofenceEnabled(true);
     }
 }

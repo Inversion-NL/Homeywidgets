@@ -5,7 +5,10 @@ import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
 import android.widget.ListView;
+import android.widget.TextView;
 
 import java.util.List;
 
@@ -13,7 +16,9 @@ import nl.inversion.homeywidgets.Adapters.WidgetWebhookAdapter;
 import nl.inversion.homeywidgets.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.Containers.WidgetInfo;
 import nl.inversion.homeywidgets.R;
-import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
+import nl.inversion.homeywidgets.Utils.PurchaseUtil;
+import nl.inversion.homeywidgets.Utils.WebhookUtil;
+import nl.inversion.homeywidgets.Utils.WidgetUtil;
 import timber.log.Timber;
 
 public class WebhookWidgetConfigureActivity extends Activity {
@@ -22,6 +27,7 @@ public class WebhookWidgetConfigureActivity extends Activity {
 
     private List<WebhookEvent> webhookEvents;
     private Context context;
+    private PurchaseUtil purchaseUtil;
 
     public WebhookWidgetConfigureActivity() {
         super();
@@ -38,8 +44,8 @@ public class WebhookWidgetConfigureActivity extends Activity {
         // out of the widget placement if the user presses the back button.
         setResult(RESULT_CANCELED);
 
-        SharedPrefHelper sharedPrefHelper = new SharedPrefHelper(this);
-        webhookEvents = sharedPrefHelper.getWebhookEvents();
+        webhookEvents = new WebhookUtil(this).getWebhookEvents();
+        purchaseUtil = new PurchaseUtil(this);
 
         // Find the widget id from the intent.
         Intent intent = getIntent();
@@ -55,7 +61,7 @@ public class WebhookWidgetConfigureActivity extends Activity {
             return;
         }
 
-        createListView();
+        if (!hitVersionLimits()) createListView();
     }
 
     private void createListView() {
@@ -65,7 +71,7 @@ public class WebhookWidgetConfigureActivity extends Activity {
         listView.setOnItemClickListener((parent, view, position, id) -> {
             WebhookEvent webhookEvent = adapter.data.get(position);
             Timber.d("Creating widget for webhook: %s", webhookEvent.getName());
-            new SharedPrefHelper(context).addWidget(new WidgetInfo(mAppWidgetId, webhookEvent.getId()));
+            new WidgetUtil(context).addWidget(new WidgetInfo(mAppWidgetId, webhookEvent.getId()));
 
             // It is the responsibility of the configuration activity to update the app widget
             AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
@@ -77,5 +83,58 @@ public class WebhookWidgetConfigureActivity extends Activity {
             setResult(RESULT_OK, resultValue);
             finish();
         });
+    }
+
+    private void showMaxNumberLayout(int maxNumberOfWidgets) {
+        TextView explanation = findViewById(R.id.explanation);
+        explanation.setText(R.string.configureWidgetActivity_explanation_limitReached);
+        explanation.setGravity(Gravity.CENTER);
+
+        ListView listView = findViewById(R.id.widget_listview);
+        listView.setVisibility(View.GONE);
+
+        TextView maxNumberOfWidgetsTextView = findViewById(R.id.maxNumberOfWidgets);
+        maxNumberOfWidgetsTextView.setVisibility(View.VISIBLE);
+
+        String text = getString(R.string.configureWidgetActivity_dialog_limit_reached_widgets_message1, maxNumberOfWidgets);
+        text = text.concat("\n\n" + getString(R.string.configureWidgetActivity_dialog_limit_reached_widgets_message2));
+        text = text.concat("\n" + getString(R.string.configureWidgetActivity_dialog_limit_reached_widgets_message3));
+        text = text.concat("\n" + getString(R.string.configureWidgetActivity_dialog_limit_reached_widgets_message4));
+        text = text.concat("\n\n" + getString(R.string.configureWidgetActivity_dialog_limit_reached_widgets_message5));
+        maxNumberOfWidgetsTextView.setText(text);
+    }
+
+    private boolean hitVersionLimits() {
+
+        List<String> ownedProducts = purchaseUtil.getListOfOwnedProducts();
+        int numberOfWidgets = new WidgetUtil(this).getNumberOfWidgets();
+
+        if (
+                ownedProducts.isEmpty() &&
+                        numberOfWidgets >= PurchaseUtil.PRODUCT_ADFREE_MAX_WIDGETS) {
+            showMaxNumberLayout(PurchaseUtil.PRODUCT_ADFREE_MAX_WIDGETS);
+            return true;
+        } else if (ownedProducts.contains(PurchaseUtil.PRODUCT_ID_FULL)) {
+            return false;
+        } else if (
+                ownedProducts.contains(PurchaseUtil.PRODUCT_ID_PRO) &&
+                        numberOfWidgets == PurchaseUtil.PRODUCT_PRO_MAX_WIDGETS) {
+            showMaxNumberLayout(PurchaseUtil.PRODUCT_PRO_MAX_WIDGETS);
+            // Within the limits of pro
+            return true;
+        } else if (
+                ownedProducts.contains(PurchaseUtil.PRODUCT_ID_PLUS) &&
+                        numberOfWidgets == PurchaseUtil.PRODUCT_PLUS_MAX_WIDGETS) {
+            showMaxNumberLayout(PurchaseUtil.PRODUCT_PLUS_MAX_WIDGETS);
+            // Within the limits of pro
+            return true;
+        } else if (
+                ownedProducts.contains(PurchaseUtil.PRODUCT_ID_AD_FREE) &&
+                        numberOfWidgets == PurchaseUtil.PRODUCT_ADFREE_MAX_WIDGETS) {
+            showMaxNumberLayout(PurchaseUtil.PRODUCT_ADFREE_MAX_WIDGETS);
+            // Within the limits of pro
+            return true;
+        }
+        return false;
     }
 }

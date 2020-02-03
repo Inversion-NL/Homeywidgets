@@ -16,15 +16,16 @@ import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.UI.DialogUtil;
-import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
+import nl.inversion.homeywidgets.Utils.GeoUtil;
+import nl.inversion.homeywidgets.Utils.WebhookUtil;
 import nl.inversion.homeywidgets.Utils.WidgetUtil;
 
 public class WebhookEventEditor extends AppCompatActivity {
 
     private int action;
-    private SharedPrefHelper sharedPrefHelper;
     private WebhookEvent webhookEvent;
     private ActionBar toolbar;
+    private WebhookUtil webhookUtil;
 
     public interface ACTION {
         int EDIT = 0;
@@ -36,7 +37,7 @@ public class WebhookEventEditor extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_webhook_event_editor);
 
-        sharedPrefHelper = new SharedPrefHelper(this);
+        webhookUtil = new WebhookUtil(this);
 
         // add back arrow to toolbar
         if (getSupportActionBar() != null){
@@ -74,7 +75,7 @@ public class WebhookEventEditor extends AppCompatActivity {
     }
 
     private void updateWidgets() {
-        WidgetUtil.RefreshWidgetByWebhookId(this, webhookEvent.getId());
+        new WidgetUtil(this).RefreshWidgetByWebhookId(webhookEvent.getId());
     }
 
     private boolean checkDataFields() {
@@ -143,8 +144,8 @@ public class WebhookEventEditor extends AppCompatActivity {
     }
 
     private void checkLastWebhookEvent() {
-        List<LocationInfo> locations = sharedPrefHelper.getLocations();
-        List<WebhookEvent> webhookEvents = sharedPrefHelper.getWebhookEvents();
+        List<LocationInfo> locations = new GeoUtil(this).getLocations();
+        List<WebhookEvent> webhookEvents = webhookUtil.getWebhookEvents();
         if (locations.size() > 0 && webhookEvents.size() == 1) showLastWebhookEventWarningDialog();
         else showDeleteDialog();
     }
@@ -165,7 +166,7 @@ public class WebhookEventEditor extends AppCompatActivity {
             getString(R.string.webhookEditor_dialog_delete_title),
             getString(R.string.webhookEditor_dialog_delete_message),
                 (dialog, which) -> {
-                    sharedPrefHelper.removeWebhookEvent(webhookEvent);
+                    webhookUtil.removeWebhookEvent(webhookEvent);
                     finish();
                 },
                 (dialog, which) -> {
@@ -215,7 +216,7 @@ public class WebhookEventEditor extends AppCompatActivity {
                     webhookEventData1Text,
                     webhookEventData2Text,
                     webhookEventData3Text);
-                sharedPrefHelper.addWebhookEvent(webhookEvent);
+                webhookUtil.addWebhookEvent(webhookEvent);
                 break;
 
             case ACTION.EDIT:
@@ -227,13 +228,13 @@ public class WebhookEventEditor extends AppCompatActivity {
                 webhookEvent.setData1(webhookEventData1Text);
                 webhookEvent.setData2(webhookEventData2Text);
                 webhookEvent.setData3(webhookEventData3Text);
-                sharedPrefHelper.changeWebhookEvent(webhookEvent);
+                webhookUtil.changeWebhookEvent(webhookEvent);
                 break;
         }
     }
 
     private void editWebhookEvent(String webhookEventID) {
-        webhookEvent = sharedPrefHelper.getWebhookEventById(webhookEventID);
+        webhookEvent = webhookUtil.getWebhookEventById(webhookEventID);
         if (webhookEvent != null) setWebhookTextFields();
     }
 

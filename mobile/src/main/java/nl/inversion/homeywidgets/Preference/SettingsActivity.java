@@ -3,12 +3,13 @@ package nl.inversion.homeywidgets.Preference;
 import android.os.Bundle;
 import android.widget.Toast;
 
-import com.fastaccess.permission.base.callback.OnPermissionCallback;
-
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.fastaccess.permission.base.callback.OnPermissionCallback;
+
 import nl.inversion.homeywidgets.R;
-import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
+import nl.inversion.homeywidgets.Utils.GeoUtil;
 
 public class SettingsActivity extends AppCompatActivity implements OnPermissionCallback {
 
@@ -26,9 +27,11 @@ public class SettingsActivity extends AppCompatActivity implements OnPermissionC
     @Override
     protected void onPause() {
         super.onPause();
-        SharedPrefHelper sharedPrefHelper = new SharedPrefHelper(this);
-        if (sharedPrefHelper.getEnabledGeofences().size() < 1) {
-            sharedPrefHelper.setGeofenceEnabled(false);
+
+        GeoUtil geoUtil = new GeoUtil(this);
+
+        if (geoUtil.getEnabledGeofences().size() < 1) {
+            geoUtil.setGeofenceEnabled(false);
             Toast.makeText(this, R.string.geofencing_noEnabledGeofences_text, Toast.LENGTH_SHORT).show();
         }
     }

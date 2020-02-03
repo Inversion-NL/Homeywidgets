@@ -19,7 +19,7 @@ public class BootUpReceiver extends BroadcastReceiver {
                 case Intent.ACTION_BOOT_COMPLETED:
                     if (context != null) {
                         startGeofenceService(context);
-                        WidgetUtil.RefreshAllWidgets(context);
+                        new WidgetUtil(context).RefreshAllWidgets();
                     }
                     break;
             }
@@ -28,9 +28,12 @@ public class BootUpReceiver extends BroadcastReceiver {
 
     private void startGeofenceService(Context context) {
         SharedPrefHelper mSharedPrefHelper = new SharedPrefHelper(context);
-        if (mSharedPrefHelper.isGeofenceEnabled()) {
+
+        GeoUtil geoUtil = new GeoUtil(context);
+
+        if (geoUtil.isGeofenceEnabled()) {
             GeoUtil.geofencesAlreadyRegistered = false;
-            new GeoUtil(context).AddGeofences();
+            geoUtil.AddGeofences();
             Timber.i("Boot up received, starting geofences");
         }
     }

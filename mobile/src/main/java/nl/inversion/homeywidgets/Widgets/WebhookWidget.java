@@ -8,14 +8,16 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.RemoteViews;
 
+import androidx.core.content.ContextCompat;
+
 import java.util.Random;
 
-import androidx.core.content.ContextCompat;
 import nl.inversion.homeywidgets.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.Containers.WidgetInfo;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Services.SendWebhookIntentService;
-import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
+import nl.inversion.homeywidgets.Utils.WebhookUtil;
+import nl.inversion.homeywidgets.Utils.WidgetUtil;
 import timber.log.Timber;
 
 /**
@@ -31,16 +33,16 @@ public class WebhookWidget extends AppWidgetProvider {
 
     public static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
 
-        SharedPrefHelper sharedPrefHelper = new SharedPrefHelper(context);
+        WidgetUtil widgetUtil = new WidgetUtil(context);
 
         //noinspection HardCodedStringLiteral
         String name = "Name";
         //noinspection HardCodedStringLiteral
         String description = "Description";
 
-        WidgetInfo widgetInfo = sharedPrefHelper.getWidgetById(appWidgetId);
+        WidgetInfo widgetInfo = widgetUtil.getWidgetById(appWidgetId);
         if (widgetInfo != null) {
-            WebhookEvent webhookEvent = sharedPrefHelper.getWebhookEventById(widgetInfo.getWebhookId());
+            WebhookEvent webhookEvent = new WebhookUtil(context).getWebhookEventById(widgetInfo.getWebhookId());
             name = webhookEvent.getName();
             description = webhookEvent.getDescription();
         }
@@ -91,8 +93,7 @@ public class WebhookWidget extends AppWidgetProvider {
     }
 
     private void startWebhookSendService(Context context, int appWidgetId) {
-        SharedPrefHelper sharedPrefHelper = new SharedPrefHelper(context);
-        WidgetInfo widgetInfo = sharedPrefHelper.getWidgetById(appWidgetId);
+        WidgetInfo widgetInfo = new WidgetUtil(context).getWidgetById(appWidgetId);
 
         if (widgetInfo != null) {
             Intent intent = new Intent(context, SendWebhookIntentService.class);
@@ -108,10 +109,10 @@ public class WebhookWidget extends AppWidgetProvider {
     public void onDeleted(Context context, int[] appWidgetIds) {
         super.onDeleted(context, appWidgetIds);
 
-        SharedPrefHelper sharedPrefHelper = new SharedPrefHelper(context);
+        WidgetUtil widgetUtil = new WidgetUtil(context);
 
         for (int appWidgetId : appWidgetIds) {
-            sharedPrefHelper.removeWidgetById(appWidgetId);
+            widgetUtil.removeWidgetById(appWidgetId);
         }
     }
 
@@ -124,6 +125,6 @@ public class WebhookWidget extends AppWidgetProvider {
     @Override
     public void onDisabled(Context context) {
         super.onDisabled(context);
-        new SharedPrefHelper(context).removeAllWidgets();
+        new WidgetUtil(context).removeAllWidgets();
     }
 }

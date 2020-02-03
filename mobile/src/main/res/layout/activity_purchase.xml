@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:layout_marginTop="14dp"
-            android:text="@string/purchase_header_purchageHomeyWidgets"
+            android:text="@string/purchase_header_purchaseHomeyWidgets"
             android:textAppearance="?android:attr/textAppearanceLarge" />
 
         <TextView

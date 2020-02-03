@@ -1,14 +1,15 @@
 package nl.inversion.homeywidgets.Adapters;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.TextView;
 
+import com.anjlab.android.iab.v3.BillingProcessor;
 import com.anjlab.android.iab.v3.SkuDetails;
 
 import java.util.List;
@@ -19,18 +20,20 @@ import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
 
 public class PurchaseItemAdapter extends BaseAdapter {
 
+    private final BillingProcessor bp;
     public List<SkuDetails> data;
     private Context context;
 
     private SharedPrefHelper mSharedPrefs;
 
-    public PurchaseItemAdapter(Context context, List<SkuDetails> data) {
+    public PurchaseItemAdapter(Context context, BillingProcessor bp) {
 
         super();
 
         this.context = context;
         mSharedPrefs = new SharedPrefHelper(context);
-        this.data = data;
+        this.bp = bp;
+        this.data = bp.getPurchaseListingDetails(new PurchaseUtil(context).getProductList());
     }
 
     @Override
@@ -49,15 +52,13 @@ public class PurchaseItemAdapter extends BaseAdapter {
         return 0;
     }
 
-    @SuppressLint("ViewHolder")
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
 
-        final ViewHolder holder;
+        final ViewHolder holder = new ViewHolder();
         int layoutResourceId;
 
         final SkuDetails skuDetails = data.get(position);
-        holder = new ViewHolder();
 
         layoutResourceId = R.layout.row_purchase_item;
         LayoutInflater inflater = ((Activity) context).getLayoutInflater();
@@ -80,10 +81,16 @@ public class PurchaseItemAdapter extends BaseAdapter {
         holder.itemPriceLabel = convertView.findViewById(R.id.price_label);
         holder.itemPriceValue = convertView.findViewById(R.id.price_value);
 
-        holder.itemName.setText(PurchaseUtil.GetTitleWithoutPackageName(skuDetails));
+        holder.itemName.setText(new PurchaseUtil(context).getTitleWithoutPackageName(skuDetails));
         holder.itemDescription.setText(skuDetails.description);
-        holder.itemPriceLabel.setText(R.string.purchase_price_text);
-        holder.itemPriceValue.setText(skuDetails.priceText);
+        if (bp.isPurchased(skuDetails.productId)) {
+            holder.itemPriceLabel.setTextColor(Color.RED);
+            holder.itemPriceLabel.setText(R.string.purchase_alReadyBought);
+            holder.itemPriceValue.setText("");
+        } else {
+            holder.itemPriceLabel.setText(R.string.purchase_price_text);
+            holder.itemPriceValue.setText(skuDetails.priceText);
+        }
 
         convertView.setTag(holder);
         return convertView;

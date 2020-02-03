@@ -15,6 +15,8 @@ public class MainActivity extends WearableActivity {
 
         mTextView = findViewById(R.id.text);
 
+        boolean isRound = this.getResources().getConfiguration().isScreenRound();
+
         // Enables Always-on
         setAmbientEnabled();
     }

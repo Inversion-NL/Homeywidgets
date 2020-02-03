@@ -19,6 +19,9 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+
 import com.fastaccess.permission.base.PermissionHelper;
 import com.fastaccess.permission.base.callback.OnPermissionCallback;
 import com.google.android.gms.maps.CameraUpdateFactory;
@@ -33,19 +36,17 @@ import com.google.android.gms.maps.model.MarkerOptions;
 import java.util.List;
 import java.util.UUID;
 
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.UI.DialogUtil;
 import nl.inversion.homeywidgets.UI.WebhookEventsPicker;
+import nl.inversion.homeywidgets.Utils.GeoUtil;
 import nl.inversion.homeywidgets.Utils.PermissionUtil;
-import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
+import nl.inversion.homeywidgets.Utils.WebhookUtil;
 
 public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallback, OnPermissionCallback {
 
-    private SharedPrefHelper sharedPrefHelper;
     private LocationInfo locationInfo;
     private int action;
 
@@ -59,6 +60,7 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
     private final int maxRadius = 500;
     private final int minRadius = 100;
     private String locationInfoId;
+    private GeoUtil geoUtil;
 
     public interface ACTION {
         int EDIT = 0;
@@ -78,7 +80,7 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
-        sharedPrefHelper = new SharedPrefHelper(this);
+        geoUtil = new GeoUtil(this);
 
 
         Bundle mapViewBundle = null;
@@ -132,7 +134,7 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
     private void showWebhookPickerDialog() {
 
         List<String> selectedWebhooksIds;
-        List<WebhookEvent> webhookEvents = sharedPrefHelper.getWebhookEvents();
+        List<WebhookEvent> webhookEvents = new WebhookUtil(this).getWebhookEvents();
 
         selectedWebhooksIds = locationInfo.getWebhookEventIds();
 
@@ -147,7 +149,6 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
         picker.show();
     }
 
-    @SuppressLint("MissingPermission")
     @Override
     public void onMapReady(GoogleMap mGoogleMap) {
 
@@ -205,6 +206,7 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
         }
     }
 
+    @SuppressWarnings("HardCodedStringLiteral")
     @SuppressLint("MissingPermission")
     private void getMyLocation() {
         googleMap.setMyLocationEnabled(true);
@@ -232,7 +234,7 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
 
     private void editGeofence() {
         mapView.getMapAsync(this);
-        locationInfo = sharedPrefHelper.getLocation(locationInfoId);
+        locationInfo = geoUtil.getLocation(locationInfoId);
         if (locationInfo != null) setLocationTextFields();
     }
 
@@ -315,11 +317,11 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
 
         switch (action) {
             case ACTION.ADD:
-                if (locationInfo != null) sharedPrefHelper.saveLocation(locationInfo);
+                if (locationInfo != null) geoUtil.saveLocation(locationInfo);
                 break;
 
             case ACTION.EDIT:
-                if (locationInfo != null) sharedPrefHelper.changeLocation(locationInfo);
+                if (locationInfo != null) geoUtil.changeLocation(locationInfo);
                 break;
         }
     }
@@ -405,7 +407,7 @@ public class GeofenceEditor extends AppCompatActivity implements OnMapReadyCallb
                 new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
-                        sharedPrefHelper.removeLocation(locationInfo);
+                        geoUtil.removeLocation(locationInfo);
                         finish();
                     }
                 },

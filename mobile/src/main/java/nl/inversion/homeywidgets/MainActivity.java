@@ -1,5 +1,6 @@
 package nl.inversion.homeywidgets;
 
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
@@ -10,6 +11,7 @@ import android.widget.LinearLayout;
 import android.widget.ListView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
@@ -20,7 +22,6 @@ import com.google.android.gms.ads.AdView;
 
 import java.util.List;
 
-import nl.inversion.homeywidgets.API.AthomOauth2Connector;
 import nl.inversion.homeywidgets.API.HomeyWebhookConnector;
 import nl.inversion.homeywidgets.API.HomeyWebhookErrorUtil;
 import nl.inversion.homeywidgets.Containers.LocationInfo;
@@ -34,7 +35,9 @@ import nl.inversion.homeywidgets.UI.DialogUtil;
 import nl.inversion.homeywidgets.Utils.AnalyticsHelper;
 import nl.inversion.homeywidgets.Utils.GeoUtil;
 import nl.inversion.homeywidgets.Utils.PermissionUtil;
+import nl.inversion.homeywidgets.Utils.PurchaseUtil;
 import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
+import nl.inversion.homeywidgets.Utils.WebhookUtil;
 import nl.inversion.homeywidgets.Webhook.WebhookEventAdapter;
 import nl.inversion.homeywidgets.Webhook.WebhookEventEditor;
 import nl.inversion.homeywidgets.Welcome.WelcomeActivity;
@@ -49,6 +52,8 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
     private final int REQUEST_CODE_WEBHOOK_EDITOR = 999;
     private final int REQUEST_CODE_SETTINGS = 888;
     private final int REQUEST_CODE_WELCOME = 777;
+    private WebhookUtil webhookUtil;
+    private GeoUtil geoUtil;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,8 +61,46 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
         setContentView(R.layout.activity_main);
 
         sharedPrefHelper = new SharedPrefHelper(MainActivity.this);
-        webhookEvents = sharedPrefHelper.getWebhookEvents();
+        webhookUtil = new WebhookUtil(this);
+        webhookEvents = webhookUtil.getWebhookEvents();
 
+        geoUtil = new GeoUtil(this);
+
+        checkIfShouldShowAd();
+
+        //Fabric.with(this, new Crashlytics());
+
+        if (geoUtil.isGeofenceEnabled()){
+          if (PermissionUtil.canAccessLocation(this)) new GeoUtil(this).AddGeofences();
+          else showPermissionExplanationDialog();
+        }
+
+        // TODO move to the else of the isFirstStart?
+        createListView();
+
+        /*
+        String username = "roady1979@gmail.com";
+        String password = "Vortex1279";
+        String clientId = "5cbb504da1fc782009f52e46";
+        String clientSecret = "e3ace394af9f615857ceaa61b053f966ddcfb12a";
+        String site = "http://localhost/oauth2/callback";
+
+        AthomOauth2Connector connector = new AthomOauth2Connector(username, password, clientId, clientSecret, site);
+        connector.getAccessToken();
+        */
+
+        if (sharedPrefHelper.isFirstStart()) {
+            Intent i = new Intent(this, WelcomeActivity.class);
+            startActivityForResult(i, REQUEST_CODE_WELCOME);
+        }
+    }
+
+    private void checkIfShouldShowAd() {
+        List<String> ownedProducts = new PurchaseUtil(this).getListOfOwnedProducts();
+        if (ownedProducts.isEmpty()) showAd();
+    }
+
+    private void showAd() {
         AdView mAdView = findViewById(R.id.adView);
         AdRequest.Builder builder = new AdRequest.Builder();
 
@@ -68,30 +111,6 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
             Timber.plant(new Timber.DebugTree());
         }
         mAdView.loadAd(builder.build());
-
-        //Fabric.with(this, new Crashlytics());
-
-        if (sharedPrefHelper.isGeofenceEnabled()){
-          if (PermissionUtil.canAccessLocation(this)) new GeoUtil(this).AddGeofences();
-          else showPermissionExplanationDialog();
-        }
-
-        // TODO move to the else of the isFirstStart?
-        createListView();
-
-        String username = "roady1979@gmail.com";
-        String password = "Vortex1279";
-        String clientId = "5cbb504da1fc782009f52e46";
-        String clientSecret = "e3ace394af9f615857ceaa61b053f966ddcfb12a";
-        String site = "http://localhost/oauth2/callback";
-
-        AthomOauth2Connector connector = new AthomOauth2Connector(username, password, clientId, clientSecret, site);
-        connector.getAccessToken();
-
-        if (sharedPrefHelper.isFirstStart()) {
-            Intent i = new Intent(this, WelcomeActivity.class);
-            startActivityForResult(i, REQUEST_CODE_WELCOME);
-        }
     }
 
     private void showPermissionExplanationDialog() {
@@ -101,7 +120,7 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
             permissionHelper.request(PermissionUtil.INITIAL_LOCATION_PERMS);
         }, (dialog, which) -> {
             // Negative button
-            sharedPrefHelper.setGeofenceEnabled(false);
+            geoUtil.setGeofenceEnabled(false);
             new GeoUtil(MainActivity.this).RemoveGeofences();
         });
     }
@@ -155,7 +174,7 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
 
     private void removeWebhookEvent(final WebhookEvent webhookEvent) {
 
-        List<LocationInfo> locations = sharedPrefHelper.getLocations();
+        List<LocationInfo> locations = new GeoUtil(this).getLocations();
 
         if (webhookEvents.size() == 1 && locations.size() > 0) showLastWebhookEventWarningDialog();
         else showDeleteWarningDialog(webhookEvent);
@@ -171,7 +190,7 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
                         if (w.getId().equals(webhookEvent.getId())) {
                             adapter.data.remove(w);
                             adapter.notifyDataSetChanged();
-                            sharedPrefHelper.removeWebhookEvent(w);
+                            webhookUtil.removeWebhookEvent(w);
                             if (webhookEvents.size() < 1) showNoWebhooksLayout(true);
                             return;
                         }
@@ -204,7 +223,7 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
     protected void onPause() {
         super.onPause();
         if (adapter.data != null)
-            sharedPrefHelper.saveWebhookEvents(adapter.data);
+            webhookUtil.saveWebhookEvents(adapter.data);
     }
 
     @Override
@@ -227,8 +246,8 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
                 startActivity(purchase);
                 return true;
 
-            case R.id.action_add:
-                startAddWebhookActivity();
+            case R.id.action_add_geofence:
+                if (!hitVersionLimits()) startAddWebhookActivity();
                 return true;
 
             case R.id.action_report:
@@ -246,6 +265,61 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
                 return super.onOptionsItemSelected(item);
 
         }
+    }
+
+    private boolean hitVersionLimits() {
+
+        List<String> ownedProducts = new PurchaseUtil(this).getListOfOwnedProducts();
+        int numberOfWebhooks = webhookUtil.getNumberOfWebhooks();
+
+        if (
+                ownedProducts.isEmpty() &&
+                        numberOfWebhooks >= PurchaseUtil.PRODUCT_ADFREE_MAX_WEBHOOKS) {
+            showAppUpSellDialog(PurchaseUtil.PRODUCT_ADFREE_MAX_WEBHOOKS);
+            return true;
+        } else if (ownedProducts.contains(PurchaseUtil.PRODUCT_ID_FULL)) {
+            return false;
+        } else if (
+                ownedProducts.contains(PurchaseUtil.PRODUCT_ID_PRO) &&
+                        numberOfWebhooks == PurchaseUtil.PRODUCT_PRO_MAX_WEBHOOKS) {
+            // Within the limits of pro
+            showAppUpSellDialog(PurchaseUtil.PRODUCT_PRO_MAX_WEBHOOKS);
+            return true;
+        } else if (
+                ownedProducts.contains(PurchaseUtil.PRODUCT_ID_PLUS) &&
+                        numberOfWebhooks == PurchaseUtil.PRODUCT_PLUS_MAX_WEBHOOKS) {
+            // Within the limits of pro
+            showAppUpSellDialog(PurchaseUtil.PRODUCT_PLUS_MAX_WEBHOOKS);
+            return true;
+        } else if (
+                ownedProducts.contains(PurchaseUtil.PRODUCT_ID_AD_FREE) &&
+                        numberOfWebhooks == PurchaseUtil.PRODUCT_ADFREE_MAX_WEBHOOKS) {
+            // Within the limits of pro
+            showAppUpSellDialog(PurchaseUtil.PRODUCT_ADFREE_MAX_WEBHOOKS);
+            return true;
+        }
+        return false;
+    }
+
+    private void showAppUpSellDialog(int maxNumberOfWebhooks) {
+
+        String text1 = getString(R.string.dialog_limit_reached_webhooks_message1, maxNumberOfWebhooks);
+        String text2 = getString(R.string.dialog_limit_reached_webhooks_message2);
+        String text3 = getString(R.string.dialog_limit_reached_webhooks_message3);
+
+        String text = text1 + "\n\n" + text2 + "\n" + text3;
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.dialog_limit_reached_webhooks_title)
+                .setMessage(text)
+                .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        startActivity(new Intent(MainActivity.this, PurchaseActivity.class));
+                    }
+                })
+                .setNegativeButton(android.R.string.no, null)
+                //.setIcon(android.R.drawable.ic_dialog_alert)
+                .show();
     }
 
     private void showNoGeofencesWarningDialog() {
@@ -293,14 +367,14 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
 
         switch (requestCode) {
             case REQUEST_CODE_WEBHOOK_EDITOR:
-                webhookEvents = sharedPrefHelper.getWebhookEvents();
+                webhookEvents = webhookUtil.getWebhookEvents();
                 adapter.notifyDataSetChanged();
                 adapter.notifyDataSetInvalidated();
                 createListView();
                 break;
 
             case REQUEST_CODE_SETTINGS:
-                if (sharedPrefHelper.isGeofenceEnabled())
+                if (geoUtil.isGeofenceEnabled())
                     new GeoUtil(this).AddGeofences();
                 break;
 

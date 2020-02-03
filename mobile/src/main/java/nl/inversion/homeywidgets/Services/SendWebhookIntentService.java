@@ -4,12 +4,13 @@ import android.app.IntentService;
 import android.content.Intent;
 
 import androidx.core.app.NotificationCompat;
+
 import nl.inversion.homeywidgets.API.HomeyWebhookConnector;
 import nl.inversion.homeywidgets.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.Interfaces.SendTextWebhook;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.NotificationUtil;
-import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
+import nl.inversion.homeywidgets.Utils.WebhookUtil;
 import timber.log.Timber;
 
 public class SendWebhookIntentService extends IntentService {
@@ -50,7 +51,7 @@ public class SendWebhookIntentService extends IntentService {
     protected void sendWebhookRequest(String webhookId) {
 
         WebhookEvent webhookEvent =
-                new SharedPrefHelper(getApplicationContext()).getWebhookEventById(webhookId);
+                new WebhookUtil(getApplicationContext()).getWebhookEventById(webhookId);
 
         HomeyWebhookConnector.sendTextWebhook(getApplicationContext(), webhookEvent, new SendTextWebhook() {
             @Override

@@ -19,4 +19,9 @@
     <string name="mainActivity_dialog_removeLastWebhook_title">Can\'t remove the last webhook</string>
     <string name="mainActivity_dialog_removeLastWebhook_message">You can\'t remove the last webhook when there still are geofences</string>
     <string name="report">Report</string>
+
+    <string name="dialog_limit_reached_webhooks_title">Limit reached</string>
+    <string name="dialog_limit_reached_webhooks_message1">The maximum of webhooks in this version is %1$d</string>
+    <string name="dialog_limit_reached_webhooks_message2">Would you like to buy additional webhooks and lots of other features?</string>
+    <string name="dialog_limit_reached_webhooks_message3">This would also support the developer building this app in his spare time.</string>
 </resources>

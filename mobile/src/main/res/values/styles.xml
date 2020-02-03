@@ -37,7 +37,7 @@
     </style>
 
     <style name="row_body1" parent="@style/TextAppearance.AppCompat.Body1">
-        <item name="android:paddingLeft">8dp</item>
+        <item name="android:paddingLeft">4dp</item>
         <item name="android:textSize">14sp</item>
         <item name="android:layout_marginBottom">2dp</item>
     </style>

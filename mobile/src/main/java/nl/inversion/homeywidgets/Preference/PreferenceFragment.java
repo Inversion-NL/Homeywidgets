@@ -9,11 +9,12 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.widget.Toast;
 
-import com.fastaccess.permission.base.PermissionHelper;
-
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
+
+import com.fastaccess.permission.base.PermissionHelper;
+
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.GeoUtil;
 import nl.inversion.homeywidgets.Utils.PermissionUtil;
@@ -24,7 +25,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
 
     private int REQUEST_CODE_ALERT_RINGTONE = 1;
     private String PREF_NOTIFICATION_SOUND = SharedPrefHelper.PREF_NOTIFICATION_SOUND;
-    private String PREF_GEOFENCE_ENABLED = SharedPrefHelper.PREF_GEOFENCE_ENABLED;
+    private String PREF_GEOFENCE_ENABLED = GeoUtil.PREF_GEOFENCE_ENABLED;
     private String PREF_APP_PERMISSIONS = "pref_permissions";
     private String PREF_PRIVACY_STATEMENT = "pref_privacy_statement";
     private String PREF_APP_BUILD_VERSION = "pref_app_buildVersion";
@@ -78,7 +79,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
                         permissionHelper.request(PermissionUtil.INITIAL_LOCATION_PERMS);
                     } else {
                         // We have permission!
-                        if (sharedPrefHelper.getEnabledGeofences().size() > 0) new GeoUtil(activity).AddGeofences();
+                        if (new GeoUtil(getContext()).getEnabledGeofences().size() > 0) new GeoUtil(activity).AddGeofences();
                         else {
                             // No enabled geofences
                             Toast.makeText(activity, R.string.geofencing_noEnabledGeofences_text, Toast.LENGTH_SHORT).show();

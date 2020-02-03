@@ -6,11 +6,12 @@
     style="@style/background_listview"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:paddingTop="24dp"
     tools:context=".Widgets.WebhookWidgetConfigureActivity">
 
     <TextView
-        android:id="@+id/textView"
-        android:layout_width="wrap_content"
+        android:id="@+id/explanation"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingBottom="32dp"
         android:paddingTop="12dp"
@@ -25,6 +26,23 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
+        tools:text="Limit reached"
+        tools:gravity="center"
+        />
+
+    <TextView
+        android:id="@+id/maxNumberOfWidgets"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="12dp"
+        android:layout_marginRight="12dp"
+        android:layout_marginTop="64dp"
+        android:padding="12dp"
+        android:background="@color/white"
+        android:visibility="gone"
+        tools:visibility="visible"
+        app:layout_constraintTop_toBottomOf="@+id/explanation"
+        tools:text="This version only support 1 widget"
         />
 
     <ListView
@@ -33,7 +51,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
-        app:layout_constraintTop_toBottomOf="@+id/textView">
-    </ListView>
+        app:layout_constraintTop_toBottomOf="@+id/explanation"
+        tools:layout_height="500dip"
+        tools:visibility="gone"
+        tools:listitem="@layout/row_widget_webhook"
+        />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

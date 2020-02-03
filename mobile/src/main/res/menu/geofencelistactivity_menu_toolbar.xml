@@ -10,7 +10,7 @@
         app:showAsAction="always"
         android:orderInCategory="1"/>
 
-    <item android:id="@+id/action_add"
+    <item android:id="@+id/action_add_geofence"
         android:title="@string/geofenceList_toolbar_addGeofence"
         android:icon="@drawable/ic_add_white_24dp"
         app:showAsAction="ifRoom"

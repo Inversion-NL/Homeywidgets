@@ -21,4 +21,9 @@
     <string name="geofenceEditor_checkboxExit_text">Trigger when exiting radius</string>
     <string name="geofenceEditor_button_selectWebhook_text">Select webhooks</string>
 
+    <string name="dialog_limit_reached_geofences_title">Limit reached</string>
+    <string name="dialog_limit_reached_geofences_message1">The maximum of geofences in this version is %1$d</string>
+    <string name="dialog_limit_reached_geofences_message2">Would you like to buy additional geofences and lots of other features?</string>
+    <string name="dialog_limit_reached_geofences_message3">This would also support the developer building this app in his spare time.</string>
+
 </resources>
