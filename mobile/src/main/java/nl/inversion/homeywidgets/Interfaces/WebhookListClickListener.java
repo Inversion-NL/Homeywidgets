@@ -1,6 +1,6 @@
 package nl.inversion.homeywidgets.Interfaces;
 
-import nl.inversion.homeywidgets.Containers.WebhookEvent;
+import nl.inversion.api.Containers.WebhookEvent;
 
 public interface WebhookListClickListener {
 

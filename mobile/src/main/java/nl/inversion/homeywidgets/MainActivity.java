@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -19,13 +20,22 @@ import com.fastaccess.permission.base.PermissionHelper;
 import com.fastaccess.permission.base.callback.OnPermissionCallback;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.wearable.DataClient;
+import com.google.android.gms.wearable.DataEventBuffer;
+import com.google.android.gms.wearable.DataItem;
+import com.google.android.gms.wearable.PutDataMapRequest;
+import com.google.android.gms.wearable.PutDataRequest;
+import com.google.android.gms.wearable.Wearable;
 
 import java.util.List;
+import java.util.Random;
 
+import nl.inversion.api.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.API.HomeyWebhookConnector;
 import nl.inversion.homeywidgets.API.HomeyWebhookErrorUtil;
 import nl.inversion.homeywidgets.Containers.LocationInfo;
-import nl.inversion.homeywidgets.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.Geofence.GeofenceListActivity;
 import nl.inversion.homeywidgets.Interfaces.SendTextWebhook;
 import nl.inversion.homeywidgets.Preference.SettingsActivity;
@@ -43,7 +53,7 @@ import nl.inversion.homeywidgets.Webhook.WebhookEventEditor;
 import nl.inversion.homeywidgets.Welcome.WelcomeActivity;
 import timber.log.Timber;
 
-public class MainActivity extends AppCompatActivity implements SendTextWebhook, OnPermissionCallback {
+public class MainActivity extends AppCompatActivity implements SendTextWebhook, OnPermissionCallback, DataClient.OnDataChangedListener {
 
     private SharedPrefHelper sharedPrefHelper;
     private List<WebhookEvent> webhookEvents;
@@ -54,6 +64,9 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
     private final int REQUEST_CODE_WELCOME = 777;
     private WebhookUtil webhookUtil;
     private GeoUtil geoUtil;
+    private final String TEST_KEY = "nl.inversion.homeywidgets.sendwatchmessage";
+    private final String WEBHOOK_KEY = "nl.inversion.homeywidgets.webhooks";
+    private DataClient dataClient;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,6 +80,9 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
         geoUtil = new GeoUtil(this);
 
         checkIfShouldShowAd();
+
+        dataClient = Wearable.getDataClient(this);
+        sendWebhooksToWear();
 
         //Fabric.with(this, new Crashlytics());
 
@@ -93,6 +109,26 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
             Intent i = new Intent(this, WelcomeActivity.class);
             startActivityForResult(i, REQUEST_CODE_WELCOME);
         }
+    }
+
+    private void sendWebhooksToWear() {
+
+        PutDataMapRequest putDataMapReq = PutDataMapRequest.create("/message").setUrgent();
+
+        //webhookEvents
+
+        putDataMapReq.getDataMap().putInt(TEST_KEY, new Random().nextInt(1200));
+        putDataMapReq.getDataMap().putString(WEBHOOK_KEY, webhookUtil.getAllWebhookEventsAsSerial());
+
+        PutDataRequest putDataReq = putDataMapReq.asPutDataRequest().setUrgent();
+        Task<DataItem> putDataTask = dataClient.putDataItem(putDataReq);
+
+        putDataTask.addOnSuccessListener(new OnSuccessListener<DataItem>() {
+            @Override
+            public void onSuccess(DataItem dataItem) {
+                Toast.makeText(getApplicationContext(), "sending :)", Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void checkIfShouldShowAd() {
@@ -167,9 +203,22 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
     @Override
     protected void onResume() {
         super.onResume();
+
+        dataClient.addListener(this);
+
         if (webhookEvents == null || webhookEvents.size() < 1) {
             showNoWebhooksLayout(true);
         }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+
+        dataClient.removeListener(this);
+
+        if (adapter.data != null)
+            webhookUtil.saveWebhookEvents(adapter.data);
     }
 
     private void removeWebhookEvent(final WebhookEvent webhookEvent) {
@@ -217,13 +266,6 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
         //noinspection HardCodedStringLiteral
         i.putExtra("webhookEventID", webhookEvent.getId());
         startActivityForResult(i, REQUEST_CODE_WEBHOOK_EDITOR);
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        if (adapter.data != null)
-            webhookUtil.saveWebhookEvents(adapter.data);
     }
 
     @Override
@@ -413,6 +455,11 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
 
     @Override
     public void onNoPermissionNeeded() {
+
+    }
+
+    @Override
+    public void onDataChanged(@NonNull DataEventBuffer dataEventBuffer) {
 
     }
 }

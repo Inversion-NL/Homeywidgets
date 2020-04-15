@@ -5,8 +5,8 @@ import android.content.Intent;
 
 import androidx.core.app.NotificationCompat;
 
+import nl.inversion.api.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.API.HomeyWebhookConnector;
-import nl.inversion.homeywidgets.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.Interfaces.SendTextWebhook;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.NotificationUtil;

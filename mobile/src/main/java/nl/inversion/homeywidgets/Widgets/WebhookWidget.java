@@ -12,7 +12,7 @@ import androidx.core.content.ContextCompat;
 
 import java.util.Random;
 
-import nl.inversion.homeywidgets.Containers.WebhookEvent;
+import nl.inversion.api.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.Containers.WidgetInfo;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Services.SendWebhookIntentService;

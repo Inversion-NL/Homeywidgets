@@ -12,7 +12,7 @@ import android.widget.TextView;
 
 import java.util.List;
 
-import nl.inversion.homeywidgets.Containers.WebhookEvent;
+import nl.inversion.api.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.Interfaces.WebhookListClickListener;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.SharedPrefHelper;

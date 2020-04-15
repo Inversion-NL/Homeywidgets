@@ -68,16 +68,17 @@ dependencies {
 
     wearApp project(':wear')
     implementation project(':gittyreporter')
+    implementation project(path: ':webhook_api')
 
-    testImplementation 'junit:junit:4.12'
+    testImplementation 'junit:junit:4.13'
     androidTestImplementation 'androidx.test:runner:1.2.0'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.2.0'
 
     implementation "android.arch.navigation:navigation-fragment:1.0.0"
     implementation "android.arch.navigation:navigation-ui:1.0.0"
 
-    implementation 'com.google.firebase:firebase-ads:18.3.0'
-    implementation 'com.google.firebase:firebase-core:17.2.2'
+    implementation 'com.google.firebase:firebase-ads:19.0.1'
+    implementation 'com.google.firebase:firebase-core:17.3.0'
     implementation 'com.crashlytics.sdk.android:crashlytics:2.10.1'
 
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
@@ -87,14 +88,14 @@ dependencies {
     implementation 'androidx.preference:preference:1.1.0'
     implementation 'com.android.support:multidex:1.0.3'
 
-    implementation 'com.google.android.material:material:1.0.0'
+    implementation 'com.google.android.material:material:1.1.0'
     implementation 'com.google.android.gms:play-services-wearable:17.0.0'
     implementation 'com.google.android.gms:play-services-location:17.0.0'
     implementation 'com.google.android.gms:play-services-maps:17.0.0'
 
     implementation 'com.infideap.atomic:atomic:0.0.8'
     implementation 'com.github.k0shk0sh:PermissionHelper:1.1.0'
-    implementation 'com.anjlab.android.iab.v3:library:1.0.44'
+    implementation 'com.anjlab.android.iab.v3:library:1.1.0'
     implementation 'com.github.paolorotolo:appintro:v5.1.0'
     implementation 'ca.mimic:oauth2library:2.4.2'
 }

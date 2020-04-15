@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import nl.inversion.homeywidgets.Containers.WebhookEvent;
+import nl.inversion.api.Containers.WebhookEvent;
 import timber.log.Timber;
 
 public class WebhookUtil {
@@ -19,15 +19,12 @@ public class WebhookUtil {
     @SuppressWarnings("HardCodedStringLiteral")
     private final String PREF_WEBHOOK_EVENTS = "pref_webhook_events";
 
-    //private final SharedPrefHelper sharedPrefs;
     private final SharedPreferences sharedPrefs;
     private final SharedPreferences.Editor editor;
 
     @SuppressWarnings("HardCodedStringLiteral")
     @SuppressLint("CommitPrefEdits")
     public WebhookUtil(Context context) {
-        //sharedPrefs = new SharedPrefHelper(context);
-
         sharedPrefs = PreferenceManager.getDefaultSharedPreferences(context);
         editor = sharedPrefs.edit();
     }
@@ -44,13 +41,12 @@ public class WebhookUtil {
         List<WebhookEvent> returnValue;
 
         if (sharedPrefs.contains(PREF_WEBHOOK_EVENTS)) {
-            String jsonLocations = sharedPrefs.getString(PREF_WEBHOOK_EVENTS, null);
-            if (jsonLocations == null || jsonLocations.equals("null")) return webhookEventList;
+            String jsonWebhooks = sharedPrefs.getString(PREF_WEBHOOK_EVENTS, null);
+            if (jsonWebhooks == null || jsonWebhooks.equals("null")) return webhookEventList;
 
             Gson gson = new Gson();
-            WebhookEvent[] locationItem = gson.fromJson(jsonLocations,
-                    WebhookEvent[].class);
-            webhookEventList = Arrays.asList(locationItem);
+            WebhookEvent[] webhookItem = gson.fromJson(jsonWebhooks, WebhookEvent[].class);
+            webhookEventList = Arrays.asList(webhookItem);
 
             returnValue = new ArrayList<>(webhookEventList);
 
@@ -58,6 +54,10 @@ public class WebhookUtil {
 
         Timber.d("Loaded %s webhook events", returnValue.size());
         return returnValue;
+    }
+
+    public String getAllWebhookEventsAsSerial() {
+        return new Gson().toJson(getWebhookEvents());
     }
 
     public void removeWebhookEvent(WebhookEvent webhookEvent) {

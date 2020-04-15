@@ -4,8 +4,7 @@ import android.content.Context;
 
 public class WearUtils {
 
-
-    public boolean isRound(Context context) {
+    public static boolean isRound(Context context) {
         return context.getResources().getConfiguration().isScreenRound();
     }
 

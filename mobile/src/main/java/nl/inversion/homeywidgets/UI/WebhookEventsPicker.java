@@ -7,7 +7,7 @@ import androidx.appcompat.app.AlertDialog;
 import java.util.ArrayList;
 import java.util.List;
 
-import nl.inversion.homeywidgets.Containers.WebhookEvent;
+import nl.inversion.api.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.R;
 
 public class WebhookEventsPicker {

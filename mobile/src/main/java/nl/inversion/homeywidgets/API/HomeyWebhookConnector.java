@@ -4,7 +4,7 @@ import android.content.Context;
 
 import com.infideap.atomic.Atom;
 
-import nl.inversion.homeywidgets.Containers.WebhookEvent;
+import nl.inversion.api.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.Interfaces.SendTextWebhook;
 import timber.log.Timber;
 

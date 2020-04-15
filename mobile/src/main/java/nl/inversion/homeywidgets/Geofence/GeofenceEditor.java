@@ -36,8 +36,8 @@ import com.google.android.gms.maps.model.MarkerOptions;
 import java.util.List;
 import java.util.UUID;
 
+import nl.inversion.api.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.Containers.LocationInfo;
-import nl.inversion.homeywidgets.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.UI.DialogUtil;
 import nl.inversion.homeywidgets.UI.WebhookEventsPicker;

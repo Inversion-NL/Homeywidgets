@@ -1,6 +1,6 @@
 package nl.inversion.homeywidgets.API;
 
-import nl.inversion.homeywidgets.Containers.WebhookEvent;
+import nl.inversion.api.Containers.WebhookEvent;
 import timber.log.Timber;
 
 @SuppressWarnings("HardCodedStringLiteral")

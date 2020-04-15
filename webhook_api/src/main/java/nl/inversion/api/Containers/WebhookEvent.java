@@ -1,6 +1,6 @@
-package nl.inversion.homeywidgets.Containers;
+package nl.inversion.api.Containers;
 
-@SuppressWarnings("unused")
+
 public class WebhookEvent {
 
     private String id;

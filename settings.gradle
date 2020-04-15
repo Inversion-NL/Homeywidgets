@@ -1,2 +1,2 @@
-include ':mobile', ':wear', ':gittyreporter'
+include ':mobile', ':wear', ':gittyreporter', ':webhook_api'
 project(':gittyreporter').projectDir = new File('libs/GittyReporter/library')
