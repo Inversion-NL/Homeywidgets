@@ -273,6 +273,9 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
 
     private boolean hitVersionLimits() {
 
+        return false;
+
+        /*
         List<String> ownedProducts = purchaseUtil.getListOfOwnedProducts();
         int numberOfGeofences = geoUtil.getNumberOfGeofences();
 
@@ -303,6 +306,8 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
                 return true;
         }
         return false;
+
+         */
     }
 
     @Override

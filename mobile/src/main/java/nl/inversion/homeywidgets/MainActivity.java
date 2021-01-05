@@ -311,6 +311,9 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
 
     private boolean hitVersionLimits() {
 
+        return false;
+
+        /*
         List<String> ownedProducts = new PurchaseUtil(this).getListOfOwnedProducts();
         int numberOfWebhooks = webhookUtil.getNumberOfWebhooks();
 
@@ -340,7 +343,9 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
             showAppUpSellDialog(PurchaseUtil.PRODUCT_ADFREE_MAX_WEBHOOKS);
             return true;
         }
+
         return false;
+         */
     }
 
     private void showAppUpSellDialog(int maxNumberOfWebhooks) {
