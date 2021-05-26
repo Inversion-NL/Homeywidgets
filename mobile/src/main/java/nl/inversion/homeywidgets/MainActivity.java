@@ -1,6 +1,5 @@
 package nl.inversion.homeywidgets;
 
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
@@ -9,7 +8,6 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -20,22 +18,15 @@ import com.fastaccess.permission.base.PermissionHelper;
 import com.fastaccess.permission.base.callback.OnPermissionCallback;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
-import com.google.android.gms.tasks.OnSuccessListener;
-import com.google.android.gms.tasks.Task;
-import com.google.android.gms.wearable.DataClient;
-import com.google.android.gms.wearable.DataEventBuffer;
-import com.google.android.gms.wearable.DataItem;
-import com.google.android.gms.wearable.PutDataMapRequest;
-import com.google.android.gms.wearable.PutDataRequest;
-import com.google.android.gms.wearable.Wearable;
+import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.RequestConfiguration;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 import nl.inversion.api.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.API.HomeyWebhookConnector;
 import nl.inversion.homeywidgets.API.HomeyWebhookErrorUtil;
-import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.Geofence.GeofenceListActivity;
 import nl.inversion.homeywidgets.Interfaces.SendTextWebhook;
 import nl.inversion.homeywidgets.Preference.SettingsActivity;
@@ -47,13 +38,23 @@ import nl.inversion.homeywidgets.Utils.GeoUtil;
 import nl.inversion.homeywidgets.Utils.PermissionUtil;
 import nl.inversion.homeywidgets.Utils.PurchaseUtil;
 import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
+import nl.inversion.homeywidgets.Utils.WearHelper;
 import nl.inversion.homeywidgets.Utils.WebhookUtil;
 import nl.inversion.homeywidgets.Webhook.WebhookEventAdapter;
 import nl.inversion.homeywidgets.Webhook.WebhookEventEditor;
 import nl.inversion.homeywidgets.Welcome.WelcomeActivity;
+import nl.inversion.homeywidgets.containers.LocationInfo;
 import timber.log.Timber;
 
-public class MainActivity extends AppCompatActivity implements SendTextWebhook, OnPermissionCallback, DataClient.OnDataChangedListener {
+import static nl.inversion.homeywidgets.Utils.PermissionUtil.INITIAL_LOCATION_PERMS;
+
+public class MainActivity extends AppCompatActivity implements
+        SendTextWebhook,
+        OnPermissionCallback {
+
+    private interface TEST_DEVICES {
+        String Pixel3XL = AnalyticsHelper.CONSTANTS.ADS.TEST_DEVICES.Pixel3XL;
+    }
 
     private SharedPrefHelper sharedPrefHelper;
     private List<WebhookEvent> webhookEvents;
@@ -64,9 +65,6 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
     private final int REQUEST_CODE_WELCOME = 777;
     private WebhookUtil webhookUtil;
     private GeoUtil geoUtil;
-    private final String TEST_KEY = "nl.inversion.homeywidgets.sendwatchmessage";
-    private final String WEBHOOK_KEY = "nl.inversion.homeywidgets.webhooks";
-    private DataClient dataClient;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,23 +74,25 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
         sharedPrefHelper = new SharedPrefHelper(MainActivity.this);
         webhookUtil = new WebhookUtil(this);
         webhookEvents = webhookUtil.getWebhookEvents();
-
         geoUtil = new GeoUtil(this);
-
         checkIfShouldShowAd();
-
-        dataClient = Wearable.getDataClient(this);
-        sendWebhooksToWear();
 
         //Fabric.with(this, new Crashlytics());
 
-        if (geoUtil.isGeofenceEnabled()){
-          if (PermissionUtil.canAccessLocation(this)) new GeoUtil(this).AddGeofences();
-          else showPermissionExplanationDialog();
-        }
-
-        // TODO move to the else of the isFirstStart?
-        createListView();
+        new PermissionUtil(this).checkLocationPermissions(
+                false,
+                (dialog, which) -> {
+                    // Positive button
+                    PermissionHelper permissionHelper = PermissionHelper.getInstance(this);
+                    permissionHelper.request(INITIAL_LOCATION_PERMS);
+                },
+                (dialog, which) -> {
+                    // Negative button
+                    GeoUtil geoUtil = new GeoUtil(this);
+                    geoUtil.setGeofenceEnabled(false);
+                    geoUtil.RemoveGeofences();
+                    new PermissionUtil(this).showNoLocationPermissionExplanationDialog();
+                });
 
         /*
         String username = "roady1979@gmail.com";
@@ -108,27 +108,13 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
         if (sharedPrefHelper.isFirstStart()) {
             Intent i = new Intent(this, WelcomeActivity.class);
             startActivityForResult(i, REQUEST_CODE_WELCOME);
-        }
-    }
-
-    private void sendWebhooksToWear() {
-
-        PutDataMapRequest putDataMapReq = PutDataMapRequest.create("/message").setUrgent();
-
-        //webhookEvents
-
-        putDataMapReq.getDataMap().putInt(TEST_KEY, new Random().nextInt(1200));
-        putDataMapReq.getDataMap().putString(WEBHOOK_KEY, webhookUtil.getAllWebhookEventsAsSerial());
-
-        PutDataRequest putDataReq = putDataMapReq.asPutDataRequest().setUrgent();
-        Task<DataItem> putDataTask = dataClient.putDataItem(putDataReq);
-
-        putDataTask.addOnSuccessListener(new OnSuccessListener<DataItem>() {
-            @Override
-            public void onSuccess(DataItem dataItem) {
-                Toast.makeText(getApplicationContext(), "sending :)", Toast.LENGTH_LONG).show();
+        } else {
+            createListView();
+            if (BuildConfig.DEBUG) {
+                setAdTestDevices();
+                Timber.plant(new Timber.DebugTree());
             }
-        });
+        }
     }
 
     private void checkIfShouldShowAd() {
@@ -138,27 +124,19 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
 
     private void showAd() {
         AdView mAdView = findViewById(R.id.adView);
-        AdRequest.Builder builder = new AdRequest.Builder();
-
-        if (BuildConfig.DEBUG) {
-            builder.addTestDevice(AdRequest.DEVICE_ID_EMULATOR);
-            //noinspection HardCodedStringLiteral
-            builder.addTestDevice("FBA2DC3F9FD5F7B5A90FE5DF52F23F14"); // Pixel 3XL
-            Timber.plant(new Timber.DebugTree());
-        }
-        mAdView.loadAd(builder.build());
+        mAdView.loadAd(new AdRequest.Builder().build());
     }
 
-    private void showPermissionExplanationDialog() {
-        DialogUtil.simpleAlertWithOkAndCancelDialog(this, getString(R.string.permission_location_dialog_title), getString(R.string.permission_location_dialog_message), (dialog, which) -> {
-            // Positive button
-            PermissionHelper permissionHelper = PermissionHelper.getInstance(MainActivity.this);
-            permissionHelper.request(PermissionUtil.INITIAL_LOCATION_PERMS);
-        }, (dialog, which) -> {
-            // Negative button
-            geoUtil.setGeofenceEnabled(false);
-            new GeoUtil(MainActivity.this).RemoveGeofences();
-        });
+    private void setAdTestDevices() {
+        List<String> testDevices = new ArrayList<>();
+        testDevices.add(AdRequest.DEVICE_ID_EMULATOR);
+        testDevices.add(MainActivity.TEST_DEVICES.Pixel3XL);
+
+        RequestConfiguration requestConfiguration
+                = new RequestConfiguration.Builder()
+                .setTestDeviceIds(testDevices)
+                .build();
+        MobileAds.setRequestConfiguration(requestConfiguration);
     }
 
     @SuppressWarnings("SameParameterValue")
@@ -188,24 +166,35 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
     }
 
     private void createListView() {
-        adapter = new WebhookEventAdapter(this, webhookEvents, webhookEvent -> HomeyWebhookConnector.sendTextWebhook(MainActivity.this, webhookEvent, MainActivity.this));
+        adapter = new WebhookEventAdapter(
+                this,
+                webhookEvents,
+                webhookEvent -> HomeyWebhookConnector.sendTextWebhook(
+                        MainActivity.this,
+                        webhookEvent,
+                        MainActivity.this));
 
-        ListView listView = findViewById(R.id.webhookListView);
-        listView.setAdapter(adapter);
-        listView.setOnItemLongClickListener((parent, view, position, id) -> {
+        ListView webhookListView = findViewById(R.id.webhookListView);
+        webhookListView.setAdapter(adapter);
+        webhookListView.setOnItemLongClickListener((parent, view, position, id) -> {
             removeWebhookEvent(adapter.data.get(position));
             return true;
         });
 
-        listView.setOnItemClickListener((parent, view, position, id) -> changeWebhookEvent(adapter.data.get(position)));
+        webhookListView.setOnItemClickListener((parent, view, position, id) -> changeWebhookEvent(adapter.data.get(position)));
     }
 
     @Override
     protected void onResume() {
         super.onResume();
 
-        dataClient.addListener(this);
-
+        if (!sharedPrefHelper.isFirstStart()) {
+            new WearHelper(this)
+                    .sendWebhooksToWear(
+                            true,
+                            webhookUtil.getAllWebhookEventsAsSerial()
+                    );
+        }
         if (webhookEvents == null || webhookEvents.size() < 1) {
             showNoWebhooksLayout(true);
         }
@@ -215,10 +204,10 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
     protected void onPause() {
         super.onPause();
 
-        dataClient.removeListener(this);
-
-        if (adapter.data != null)
+        // adapter == null on first start
+        try {
             webhookUtil.saveWebhookEvents(adapter.data);
+        } catch (Exception ignored) {}
     }
 
     private void removeWebhookEvent(final WebhookEvent webhookEvent) {
@@ -277,36 +266,36 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.action_settings:
-                Intent settings = new Intent(this, SettingsActivity.class);
-                startActivityForResult(settings, REQUEST_CODE_SETTINGS);
-                return true;
-
-            case R.id.action_purchase:
-                Intent purchase = new Intent(this, PurchaseActivity.class);
-                startActivity(purchase);
-                return true;
-
-            case R.id.action_add_geofence:
-                if (!hitVersionLimits()) startAddWebhookActivity();
-                return true;
-
-            case R.id.action_report:
-                Intent report = new Intent(this, ReportActivity.class);
-                startActivity(report);
-                return true;
-
-            case R.id.action_geofences:
-                if (webhookEvents != null)
-                    if (webhookEvents.size() > 0) startGeofenceActivity();
-                    else showNoGeofencesWarningDialog();
-                return true;
-
-            default:
-                return super.onOptionsItemSelected(item);
-
+        int itemId = item.getItemId();
+        if (itemId == R.id.action_settings) {
+            Intent settings = new Intent(this, SettingsActivity.class);
+            startActivityForResult(settings, REQUEST_CODE_SETTINGS);
+            return true;
+        } else if (itemId == R.id.action_purchase) {
+            Intent purchase = new Intent(this, PurchaseActivity.class);
+            startActivity(purchase);
+            return true;
+        } else if (itemId == R.id.action_sendToWear) {
+            new WearHelper(this)
+                    .sendWebhooksToWear(
+                            true,
+                            webhookUtil.getAllWebhookEventsAsSerial()
+                    );
+            return true;
+        } else if (itemId == R.id.action_add_geofence) {
+            if (!hitVersionLimits()) startAddWebhookActivity();
+            return true;
+        } else if (itemId == R.id.action_report) {
+            Intent report = new Intent(this, ReportActivity.class);
+            startActivity(report);
+            return true;
+        } else if (itemId == R.id.action_geofences) {
+            if (webhookEvents != null)
+                if (webhookEvents.size() > 0) startGeofenceListActivity();
+                else showNoGeofencesWarningDialog();
+            return true;
         }
+        return super.onOptionsItemSelected(item);
     }
 
     private boolean hitVersionLimits() {
@@ -348,6 +337,7 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
          */
     }
 
+    @SuppressWarnings({"unused", "RedundantSuppression"})
     private void showAppUpSellDialog(int maxNumberOfWebhooks) {
 
         String text1 = getString(R.string.dialog_limit_reached_webhooks_message1, maxNumberOfWebhooks);
@@ -359,23 +349,21 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
         new AlertDialog.Builder(this)
                 .setTitle(R.string.dialog_limit_reached_webhooks_title)
                 .setMessage(text)
-                .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-                        startActivity(new Intent(MainActivity.this, PurchaseActivity.class));
-                    }
-                })
-                .setNegativeButton(android.R.string.no, null)
-                //.setIcon(android.R.drawable.ic_dialog_alert)
+                .setPositiveButton(R.string.yes, (dialog, which) -> startActivity(new Intent(MainActivity.this, PurchaseActivity.class)))
+                .setNegativeButton(R.string.no, null)
                 .show();
     }
 
     private void showNoGeofencesWarningDialog() {
-        DialogUtil.simpleAlertWithOkDialog(this, getString(R.string.mainActivity_dialog_noWebhooks_title), getString(R.string.mainActivity_dialog_noWebhooks_message), (dialog, which) -> {
-
-        });
+        DialogUtil.simpleAlertWithOkDialog(
+                this,
+                getString(R.string.mainActivity_dialog_noWebhooks_title),
+                getString(R.string.mainActivity_dialog_noWebhooks_message),
+                (dialog, which) -> {}
+        );
     }
 
-    private void startGeofenceActivity() {
+    private void startGeofenceListActivity() {
         startActivity(new Intent(this, GeofenceListActivity.class));
     }
 
@@ -415,19 +403,33 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
         switch (requestCode) {
             case REQUEST_CODE_WEBHOOK_EDITOR:
                 webhookEvents = webhookUtil.getWebhookEvents();
-                adapter.notifyDataSetChanged();
-                adapter.notifyDataSetInvalidated();
-                createListView();
+                if (webhookEvents.size() > 0) {
+                    adapter.notifyDataSetChanged();
+                    adapter.notifyDataSetInvalidated();
+                    createListView();
+                }
                 break;
 
             case REQUEST_CODE_SETTINGS:
                 if (geoUtil.isGeofenceEnabled())
-                    new GeoUtil(this).AddGeofences();
+                    new GeoUtil(this).startGeofences();
                 break;
 
             case REQUEST_CODE_WELCOME:
                 sharedPrefHelper.setFirstStart(false);
-                startAddWebhookActivity();
+                // After first start, start add web hook activity
+                DialogUtil.simpleAlertWithOkAndCancelDialog(
+                        this,
+                        getString(R.string.notification_webhook_welcome_title),
+                        getString(R.string.notification_webhook_welcome_message1) + "\n\n" +
+                                getString(R.string.notification_webhook_welcome_message2),
+                        (dialog, which) -> {
+                            // Positive button
+                            startAddWebhookActivity();
+                        },
+                        (dialog, which) -> {
+                            // Negative button
+                        });
                 break;
         }
         super.onActivityResult(requestCode, resultCode, data);
@@ -435,36 +437,35 @@ public class MainActivity extends AppCompatActivity implements SendTextWebhook, 
 
     @Override
     public void onPermissionGranted(@NonNull String[] permissionName) {
-
+        Timber.d("onPermissionGranted");
+        geoUtil.setGeofenceEnabled(true);
     }
 
     @Override
     public void onPermissionDeclined(@NonNull String[] permissionName) {
-
+        Timber.d("onPermissionDeclined");
+        geoUtil.setGeofenceEnabled(false);
     }
 
     @Override
     public void onPermissionPreGranted(@NonNull String permissionsName) {
-
+        Timber.d("onPermissionPreGranted");
     }
 
     @Override
     public void onPermissionNeedExplanation(@NonNull String permissionName) {
-
+        Timber.d("onPermissionNeedExplanation");
     }
 
     @Override
     public void onPermissionReallyDeclined(@NonNull String permissionName) {
-
+        Timber.d("onPermissionReallyDeclined");
+        geoUtil.setGeofenceEnabled(false);
     }
 
     @Override
     public void onNoPermissionNeeded() {
-
-    }
-
-    @Override
-    public void onDataChanged(@NonNull DataEventBuffer dataEventBuffer) {
-
+        Timber.d("onNoPermissionNeeded");
+        geoUtil.setGeofenceEnabled(true);
     }
 }

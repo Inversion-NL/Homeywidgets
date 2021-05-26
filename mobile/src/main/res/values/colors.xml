@@ -8,5 +8,6 @@
 
     <color name="material_grey_300_">#E0E0E0</color>
     <color name="material_grey_500_">#9E9E9E</color>
+    <color name="material_grey_800_">#424242</color>
 
 </resources>

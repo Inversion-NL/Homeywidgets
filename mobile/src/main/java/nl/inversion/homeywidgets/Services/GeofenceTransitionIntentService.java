@@ -15,12 +15,12 @@ import java.util.List;
 
 import nl.inversion.api.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.API.HomeyWebhookConnector;
-import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.Interfaces.SendTextWebhook;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.GeoUtil;
 import nl.inversion.homeywidgets.Utils.NotificationUtil;
 import nl.inversion.homeywidgets.Utils.WebhookUtil;
+import nl.inversion.homeywidgets.containers.LocationInfo;
 import timber.log.Timber;
 
 public class GeofenceTransitionIntentService extends Service {
@@ -36,6 +36,8 @@ public class GeofenceTransitionIntentService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+
+        Timber.d("onStartCommand");
 
         context = getApplicationContext();
         geoUtil = new GeoUtil(context);

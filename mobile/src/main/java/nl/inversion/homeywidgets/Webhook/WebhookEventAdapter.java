@@ -19,20 +19,23 @@ import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
 
 public class WebhookEventAdapter extends BaseAdapter {
 
-    public List<WebhookEvent> data;
-    private Context context;
-    private WebhookListClickListener listener;
+    public final List<WebhookEvent> data;
+    private final Context context;
+    private final WebhookListClickListener listener;
 
-    private SharedPrefHelper mSharedPrefs;
+    private final SharedPrefHelper mSharedPrefs;
 
-    public WebhookEventAdapter(Context context, List<WebhookEvent> data, WebhookListClickListener l) {
+    public WebhookEventAdapter(
+            Context context,
+            List<WebhookEvent> data,
+            WebhookListClickListener listener
+    ) {
 
-        super();
-
-        this.context = context;
-        mSharedPrefs = new SharedPrefHelper(context);
-        this.data = data;
-        this.listener = l;
+            super();
+            this.context = context;
+            mSharedPrefs = new SharedPrefHelper(context);
+            this.data = data;
+            this.listener = listener;
 
     }
 
@@ -52,6 +55,7 @@ public class WebhookEventAdapter extends BaseAdapter {
         return 0;
     }
 
+    @SuppressWarnings("HardCodedStringLiteral")
     @SuppressLint("ViewHolder")
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {

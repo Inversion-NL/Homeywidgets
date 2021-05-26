@@ -20,8 +20,8 @@ public class WelcomeActivity extends AppIntro2 {
         super.onCreate(savedInstanceState);
 
         SliderPage sliderPage = new SliderPage();
-        sliderPage.setTitle("Welcome to Homey Widgets");
-        sliderPage.setDescription("Homey Widgets is an app developed by a third party developer which has no affiliation with Homey or Athom");
+        sliderPage.setTitle(getString(R.string.welcome1_welcome_message1));
+        sliderPage.setDescription(getString(R.string.welcome1_welcome_message2));
         sliderPage.setImageDrawable(R.drawable.homey);
         sliderPage.setBgColor(getResources().getColor(R.color.white));
         sliderPage.setTitleColor(getResources().getColor(android.R.color.tab_indicator_text));
@@ -38,7 +38,7 @@ public class WelcomeActivity extends AppIntro2 {
     public void onDonePressed(Fragment currentFragment) {
         super.onDonePressed(currentFragment);
         new SharedPrefHelper(this).setFirstStart(false);
-        finishWithResult(true);
+        finishWithResult();
     }
 
     @Override
@@ -50,17 +50,17 @@ public class WelcomeActivity extends AppIntro2 {
     public void onSkipPressed(Fragment currentFragment) {
         super.onSkipPressed(currentFragment);
         new SharedPrefHelper(this).setFirstStart(false);
-        finishWithResult(true);
+        finishWithResult();
     }
 
     @Override
     public void onBackPressed() {
         super.onBackPressed();
-        finishWithResult(true);
+        finishWithResult();
 
     }
 
-    public void finishWithResult(boolean success) {
+    public void finishWithResult() {
         Intent intent = new Intent();
         setResult(RESULT_OK, intent);
         super.finish();

@@ -1,4 +1,4 @@
-package nl.inversion.homeywidgets.Containers;
+package nl.inversion.homeywidgets.containers;
 
 import com.google.android.gms.location.Geofence;
 import com.google.android.gms.maps.model.LatLng;

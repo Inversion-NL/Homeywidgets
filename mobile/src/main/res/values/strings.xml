@@ -9,9 +9,6 @@
     <string name="HomeyWebhookErrorUtil_error_timeout">Timeout while connecting</string>
 
     <!-- Generic texts -->
-    <string name="geofencing_noPermission">No permission for geofencing</string>
-    <string name="permission_location_dialog_title">Need your permission</string>
-    <string name="permission_location_dialog_message">Geofences won\'t work without location permission. Please give the app the permission to be able to use geofences</string>
-    <string name="geofencing_noEnabledGeofences_text">No enabled geofences: disabling Geofencing</string>
-
+    <string name="yes">OK</string>
+    <string name="no">Cancel</string>
 </resources>

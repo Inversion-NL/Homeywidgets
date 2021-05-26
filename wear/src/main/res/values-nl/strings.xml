@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Homey widgets</string>
+    <string name="mainActivity_no_webhooks">Nog geen webhooks aangemaakt. Maak eerst webhooks aan op uw telefoon a.u.b.</string>
+    <string name="start_webhook_on_phone">Start webhook op telefoon</string>
+    <string name="failed_starting_webhook_on_phone">Starten van de  webhook op telefoon mislukt</string>
+    <string name="please_try_again_later">Probeer het later nog eens</string>
+</resources>

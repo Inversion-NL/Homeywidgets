@@ -16,8 +16,10 @@ import java.util.Set;
 
 import nl.inversion.homeywidgets.R;
 
+@SuppressWarnings({"unused", "RedundantSuppression"})
 public class PurchaseUtil {
 
+     @SuppressWarnings("HardCodedStringLiteral")
      public final static String PRODUCT_ID_FULL = "full";
     @SuppressWarnings("HardCodedStringLiteral")
      public final static String PRODUCT_ID_PRO = "pro";

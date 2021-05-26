@@ -42,6 +42,7 @@ public class WebhookUtil {
 
         if (sharedPrefs.contains(PREF_WEBHOOK_EVENTS)) {
             String jsonWebhooks = sharedPrefs.getString(PREF_WEBHOOK_EVENTS, null);
+            //noinspection HardCodedStringLiteral
             if (jsonWebhooks == null || jsonWebhooks.equals("null")) return webhookEventList;
 
             Gson gson = new Gson();
@@ -110,6 +111,7 @@ public class WebhookUtil {
         saveWebhookEvents(webhookEvents);
     }
 
+    @SuppressWarnings({"unused", "RedundantSuppression"})
     public int getNumberOfWebhooks() {
         return getWebhookEvents().size();
     }

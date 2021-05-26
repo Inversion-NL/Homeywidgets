@@ -10,7 +10,10 @@ import timber.log.Timber;
 
 public class HomeyWebhookConnector {
 
-    public static void sendTextWebhook(Context mContext, WebhookEvent webhookEvent, final SendTextWebhook mInterface) {
+    public static void sendTextWebhook(
+            Context mContext,
+            WebhookEvent webhookEvent,
+            final SendTextWebhook mInterface) {
         if (mInterface == null) {
             throw new IllegalArgumentException("HomeyWebHook-sendTextWebhook contained empty interface");
         }

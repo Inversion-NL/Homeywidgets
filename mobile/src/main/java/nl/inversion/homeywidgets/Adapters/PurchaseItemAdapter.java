@@ -21,10 +21,10 @@ import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
 public class PurchaseItemAdapter extends BaseAdapter {
 
     private final BillingProcessor bp;
-    public List<SkuDetails> data;
-    private Context context;
+    public final List<SkuDetails> data;
+    private final Context context;
 
-    private SharedPrefHelper mSharedPrefs;
+    private final SharedPrefHelper mSharedPrefs;
 
     public PurchaseItemAdapter(Context context, BillingProcessor bp) {
 

@@ -14,11 +14,11 @@ import java.util.List;
 
 import nl.inversion.api.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.Adapters.WidgetWebhookAdapter;
-import nl.inversion.homeywidgets.Containers.WidgetInfo;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.PurchaseUtil;
 import nl.inversion.homeywidgets.Utils.WebhookUtil;
 import nl.inversion.homeywidgets.Utils.WidgetUtil;
+import nl.inversion.homeywidgets.containers.WidgetInfo;
 import timber.log.Timber;
 
 public class WebhookWidgetConfigureActivity extends Activity {

@@ -17,10 +17,10 @@ import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
 
 public class WidgetWebhookAdapter extends BaseAdapter {
 
-    public List<WebhookEvent> data;
-    private Context context;
+    public final List<WebhookEvent> data;
+    private final Context context;
 
-    private SharedPrefHelper mSharedPrefs;
+    private final SharedPrefHelper mSharedPrefs;
 
     public WidgetWebhookAdapter(Context context, List<WebhookEvent> data) {
 
@@ -47,7 +47,7 @@ public class WidgetWebhookAdapter extends BaseAdapter {
         return 0;
     }
 
-    @SuppressLint("ViewHolder")
+    @SuppressLint("ViewHolder") //NON-NLS
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
 

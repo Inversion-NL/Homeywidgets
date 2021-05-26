@@ -22,19 +22,19 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="com.android.vending.BILLING" />
 
-    <!--suppress AndroidDomInspection -->
     <application
+        android:name="androidx.multidex.MultiDexApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:name="androidx.multidex.MultiDexApplication"
         android:theme="@style/AppTheme"
         tools:ignore="AllowBackup,GoogleAppIndexingWarning">
 
@@ -42,7 +42,6 @@
             android:name=".Welcome.WelcomeActivity"
             android:theme="@style/AppTheme.WelcomeActivity.NoToolbar"
             tools:ignore="InnerclassSeparator" />
-
         <activity
             android:name=".Report.ReportActivity"
             android:theme="@style/AppTheme.ReportActivity.NoToolbar"
@@ -105,9 +104,11 @@
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value="nl.inversion.homeywidgets.MainActivity" />
         </activity>
-        <activity android:name=".Geofence.GeofenceListActivity"
+        <activity
+            android:name=".Geofence.GeofenceListActivity"
             tools:ignore="InnerclassSeparator" />
-        <activity android:name=".Geofence.GeofenceEditor"
+        <activity
+            android:name=".Geofence.GeofenceEditor"
             tools:ignore="InnerclassSeparator" />
 
         <meta-data
@@ -133,8 +134,21 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
-        <activity android:name=".Purchase.PurchaseActivity"
+        <activity
+            android:name=".Purchase.PurchaseActivity"
             tools:ignore="InnerclassSeparator" />
+        <service
+            android:name=".Services.DataLayerListenerService"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <!-- listeners receive events that match the action and data filters -->
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data
+                    android:host="*"
+                    android:scheme="wear" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

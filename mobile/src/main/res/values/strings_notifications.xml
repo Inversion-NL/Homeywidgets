@@ -12,5 +12,8 @@
     <string name="notification_geofence_waitWhileSending_title">Please wait…</string>
     <string name="notification_geofence_action_stop">Stop</string>
     <string name="notification_group_name">Geofence</string>
+    <string name="notification_webhook_welcome_title">Welcome!</string>
+    <string name="notification_webhook_welcome_message1">Since your new here you can add your very first webhook.</string>
+    <string name="notification_webhook_welcome_message2">Would you like to add a new webhook now?</string>
 
 </resources>

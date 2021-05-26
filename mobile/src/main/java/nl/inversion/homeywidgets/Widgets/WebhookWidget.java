@@ -13,52 +13,51 @@ import androidx.core.content.ContextCompat;
 import java.util.Random;
 
 import nl.inversion.api.Containers.WebhookEvent;
-import nl.inversion.homeywidgets.Containers.WidgetInfo;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Services.SendWebhookIntentService;
 import nl.inversion.homeywidgets.Utils.WebhookUtil;
 import nl.inversion.homeywidgets.Utils.WidgetUtil;
+import nl.inversion.homeywidgets.containers.WidgetInfo;
 import timber.log.Timber;
 
-/**
- * Implementation of App Widget functionality.
- * App Widget Configuration implemented in {@link WebhookWidgetConfigureActivity WebhookWidgetConfigureActivity}
- */
 public class WebhookWidget extends AppWidgetProvider {
 
     @SuppressWarnings("HardCodedStringLiteral")
     private static final String ACTION_WIDGET_SEND_WEBHOOK = "nl.inversion.homeywidgets_sendWebhook";
-    @SuppressWarnings({"HardCodedStringLiteral", "FieldCanBeLocal"})
+    @SuppressWarnings("HardCodedStringLiteral")
     private static final String INTENT_EXTRA_WIDGET_ID = "appWidgetId";
 
-    public static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
+    public static void updateAppWidget(
+            Context context,
+            AppWidgetManager appWidgetManager,
+            int appWidgetId) {
 
         WidgetUtil widgetUtil = new WidgetUtil(context);
-
-        //noinspection HardCodedStringLiteral
-        String name = "Name";
-        //noinspection HardCodedStringLiteral
-        String description = "Description";
+        String name, description;
 
         WidgetInfo widgetInfo = widgetUtil.getWidgetById(appWidgetId);
         if (widgetInfo != null) {
-            WebhookEvent webhookEvent = new WebhookUtil(context).getWebhookEventById(widgetInfo.getWebhookId());
-            name = webhookEvent.getName();
-            description = webhookEvent.getDescription();
+
+            WebhookEvent webhookEvent =
+                    new WebhookUtil(context).getWebhookEventById(widgetInfo.getWebhookId());
+
+            if (webhookEvent != null) {
+                name = webhookEvent.getName();
+                description = webhookEvent.getDescription();
+
+                RemoteViews remoteViews =
+                        new RemoteViews(context.getPackageName(), R.layout.webhook_widget);
+                remoteViews.setTextViewText(R.id.widget_webhookEventName, name);
+                remoteViews.setTextViewText(R.id.widget_webhookEventDescription, description);
+
+                remoteViews.setOnClickPendingIntent(
+                        R.id.widget_button_sendWebhook,
+                        getPendingSelfIntent(context, ACTION_WIDGET_SEND_WEBHOOK, appWidgetId)
+                );
+
+                appWidgetManager.updateAppWidget(appWidgetId, remoteViews);
+            }
         }
-
-        // Construct the RemoteViews object
-        RemoteViews remoteViews = new RemoteViews(context.getPackageName(), R.layout.webhook_widget);
-        remoteViews.setTextViewText(R.id.widget_webhookEventName, name);
-        remoteViews.setTextViewText(R.id.widget_webhookEventDescription, description);
-
-        remoteViews.setOnClickPendingIntent(
-                R.id.widget_button_sendWebhook,
-                getPendingSelfIntent(context, ACTION_WIDGET_SEND_WEBHOOK, appWidgetId)
-        );
-
-        // Instruct the widget manager to update the widget
-        appWidgetManager.updateAppWidget(appWidgetId, remoteViews);
     }
 
     @Override
@@ -84,12 +83,21 @@ public class WebhookWidget extends AppWidgetProvider {
     }
 
     @SuppressWarnings("SameParameterValue")
-    protected static PendingIntent getPendingSelfIntent(Context context, String action, int appWidgetId) {
+    protected static PendingIntent getPendingSelfIntent(
+            Context context,
+            String action,
+            int appWidgetId) {
+
         Intent intent = new Intent(context, WebhookWidget.class);
         intent.setAction(action);
         intent.putExtra(INTENT_EXTRA_WIDGET_ID, appWidgetId);
         int requestCode = new Random().nextInt();
-        return PendingIntent.getBroadcast(context, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+        return PendingIntent.getBroadcast(
+                context,
+                requestCode,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT
+        );
     }
 
     private void startWebhookSendService(Context context, int appWidgetId) {

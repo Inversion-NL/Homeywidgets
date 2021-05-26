@@ -14,7 +14,7 @@ public class WebhookEventsPicker {
 
     private final List<WebhookEvent> webhookEvents;
     private DismissListener dismissListener;
-    private AlertDialog.Builder builder;
+    private final AlertDialog.Builder builder;
 
     public WebhookEventsPicker(final Context context, final List<WebhookEvent> webhookEvents, List<String> selectedWebhooksIds) {
 

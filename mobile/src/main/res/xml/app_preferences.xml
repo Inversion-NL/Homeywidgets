@@ -20,8 +20,8 @@
 
         <SwitchPreferenceCompat
             android:key="pref_geofenceNotification_vibrate"
-            android:title="Vibrate"
-            android:summary="Vibrate on notifications"
+            android:title="@string/settingsActivity_category_geofence_notificationsVibrate_title"
+            android:summary="@string/settingsActivity_category_geofence_notificationsVibrate_summary"
             android:dependency="pref_geofenceEnabled"
             android:defaultValue="true" />
 

@@ -8,6 +8,8 @@
     <string name="settingsActivity_category_geofence_enableGeofencingSwitch_summary">Enable or disable geofencing</string>
     <string name="settingsActivity_category_geofence_notificationsSwitch_title">Geofence notifications</string>
     <string name="settingsActivity_category_geofence_notificationsSwitch_summary">Receive an notification when entering or leaving an geofence</string>
+    <string name="settingsActivity_category_geofence_notificationsVibrate_title">Vibrate</string>
+    <string name="settingsActivity_category_geofence_notificationsVibrate_summary">Vibrate on notification</string>
     <string name="settingsActivity_category_geofence_notificationsSound_summary">Notification sound</string>
     <string name="settingsActivity_category_permissions_appPermission_title">App permissions</string>
     <string name="settingsActivity_category_app_title">App</string>

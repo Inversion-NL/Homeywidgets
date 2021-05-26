@@ -13,8 +13,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import nl.inversion.homeywidgets.Containers.WidgetInfo;
 import nl.inversion.homeywidgets.Widgets.WebhookWidget;
+import nl.inversion.homeywidgets.containers.WidgetInfo;
 import timber.log.Timber;
 
 public class WidgetUtil {
@@ -59,6 +59,8 @@ public class WidgetUtil {
             intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
 
             context.sendBroadcast(intent);
+        } else {
+            Timber.d("No widgets to update");
         }
     }
 
@@ -72,6 +74,7 @@ public class WidgetUtil {
 
         if (prefs.contains(PREF_WIDGETS_LIST)) {
             String jsonLocations = prefs.getString(PREF_WIDGETS_LIST, null);
+            //noinspection HardCodedStringLiteral
             if (jsonLocations == null || jsonLocations.equals("null")) return widgetList;
 
             Gson gson = new Gson();
@@ -105,6 +108,7 @@ public class WidgetUtil {
     }
 
     private void saveWidgets(List<WidgetInfo> widgetInfoList) {
+        Timber.d("Saving %d widgets", widgetInfoList.size());
         Gson gson = new Gson();
         String jsonWebhookEvents = gson.toJson(widgetInfoList);
         editor.putString(PREF_WIDGETS_LIST, jsonWebhookEvents);
@@ -112,6 +116,7 @@ public class WidgetUtil {
     }
 
     public void removeWidget(WidgetInfo widgetInfo) {
+        Timber.d("removing widget: %s", widgetInfo.getId());
         List<WidgetInfo> widgets = getWidgets();
 
         for (WidgetInfo w : widgets) {
@@ -124,6 +129,7 @@ public class WidgetUtil {
     }
 
     public void removeWidgetById(int id) {
+        Timber.d("removing widget: %s", id);
         List<WidgetInfo> widgets = getWidgets();
 
         for (WidgetInfo w : widgets) {
@@ -136,6 +142,7 @@ public class WidgetUtil {
     }
 
     public void addWidget(WidgetInfo widgetInfo){
+        Timber.d("Adding widget: %s", widgetInfo.getId());
         List<WidgetInfo> widgets = getWidgets();
         if (widgets == null) widgets = new ArrayList<>();
         widgets.add(widgetInfo);
@@ -144,6 +151,7 @@ public class WidgetUtil {
 
     public void removeAllWidgets() {
         List<WidgetInfo> widgets = new ArrayList<>();
+        Timber.d("Removing all widgets (%d)", widgets.size());
         saveWidgets(widgets);
     }
 }

@@ -1,6 +1,5 @@
 package nl.inversion.homeywidgets.Adapters;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.location.Address;
@@ -8,22 +7,23 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
-import android.widget.CheckBox;
-import android.widget.TextView;
+
+import androidx.appcompat.widget.AppCompatCheckBox;
+import androidx.appcompat.widget.AppCompatTextView;
 
 import java.io.IOException;
 import java.util.List;
 
-import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.LocationUtil;
 import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
+import nl.inversion.homeywidgets.containers.LocationInfo;
 
 public class GeofenceLocationAdapter extends BaseAdapter {
 
-    public List<LocationInfo> data;
-    private Context context;
-    private SharedPrefHelper mSharedPrefs;
+    public final List<LocationInfo> data;
+    private final Context context;
+    private final SharedPrefHelper mSharedPrefs;
 
     public GeofenceLocationAdapter(Context context, List<LocationInfo> data) {
 
@@ -50,7 +50,6 @@ public class GeofenceLocationAdapter extends BaseAdapter {
         return 0;
     }
 
-    @SuppressLint("ViewHolder")
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
 
@@ -106,10 +105,10 @@ public class GeofenceLocationAdapter extends BaseAdapter {
     }
 
     static class ViewHolder {
-        TextView geofenceName;
-        TextView geofenceAddress;
-        CheckBox enable;
-        CheckBox enter;
-        CheckBox exit;
+        AppCompatTextView geofenceName;
+        AppCompatTextView geofenceAddress;
+        AppCompatCheckBox enable;
+        AppCompatCheckBox enter;
+        AppCompatCheckBox exit;
     }
 }

@@ -1,84 +1,44 @@
 {
   "project_info": {
-    "project_number": "70153971729",
-    "firebase_url": "https://homeywidgets.firebaseio.com",
-    "project_id": "homeywidgets",
-    "storage_bucket": "homeywidgets.appspot.com"
+    "project_number": "751435145771",
+    "project_id": "homey-widgets-1547466238194",
+    "storage_bucket": "homey-widgets-1547466238194.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:70153971729:android:999d78a5c1557dc5",
-        "android_client_info": {
-          "package_name": "inversion.nl.homeywidgets"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "70153971729-jntol1haairmbkfof3kauda9sa723phl.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "inversion.nl.homeywidgets",
-            "certificate_hash": "b267833ef11173e62640897e4a59bb8bf1c6c75f"
-          }
-        },
-        {
-          "client_id": "70153971729-ocd4kfm85o654vp31egd9ft1egnl5tob.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyBsINygrgIja2cVn9XHd5P-d2fpb5DMVn4"
-        }
-      ],
-      "services": {
-        "analytics_service": {
-          "status": 1
-        },
-        "appinvite_service": {
-          "status": 2,
-          "other_platform_oauth_client": [
-            {
-              "client_id": "70153971729-ocd4kfm85o654vp31egd9ft1egnl5tob.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        },
-        "ads_service": {
-          "status": 2
-        }
-      },
-      "admob_app_id": "ca-app-pub-8022853989944660~3214002261"
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:70153971729:android:1bee096e21bd3339",
+        "mobilesdk_app_id": "1:751435145771:android:2bf6b8d56185304bcdc06e",
         "android_client_info": {
           "package_name": "nl.inversion.homeywidgets"
         }
       },
       "oauth_client": [
         {
-          "client_id": "70153971729-ocd4kfm85o654vp31egd9ft1egnl5tob.apps.googleusercontent.com",
+          "client_id": "751435145771-fd945joplrhasd81f0p90pd20vvpauv0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "nl.inversion.homeywidgets",
+            "certificate_hash": "7bee18a2b43be4ed794890858ee7cfc3275ecf57"
+          }
+        },
+        {
+          "client_id": "751435145771-helkafgr1as3c48e64kfbgajkggoddjk.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyBsINygrgIja2cVn9XHd5P-d2fpb5DMVn4"
+          "current_key": "AIzaSyBVP2ZcZ1J8IS-C_S5TY5jOqvczXux_ayc"
         }
       ],
       "services": {
-        "analytics_service": {
-          "status": 1
-        },
         "appinvite_service": {
-          "status": 1,
-          "other_platform_oauth_client": []
-        },
-        "ads_service": {
-          "status": 2
+          "other_platform_oauth_client": [
+            {
+              "client_id": "751435145771-helkafgr1as3c48e64kfbgajkggoddjk.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

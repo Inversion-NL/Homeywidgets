@@ -8,6 +8,7 @@
     <string name="mainActivity_toolbar_geofences">Geofences</string>
     <string name="mainActivity_toolbar_addWebhookEvent">Add webhook</string>
     <string name="mainActivity_toolbar_purchase">Purchase</string>
+    <string name="mainActivity_toolbar_sendToWear">Send to wear</string>
     <string name="mainActivity_image_addWebhook_description">Add webhook image</string>
     <string name="mainActivity_text_noWebhooks">It doesn\'t seem you have any webhooks configured yet!</string>
     <string name="mainActivity_dialog_webhookError_title">Error</string>

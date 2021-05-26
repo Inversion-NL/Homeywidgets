@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_webhook_welcome_title">Welkom!</string>
+    <string name="notification_webhook_welcome_message1">Aangezien u nieuw bent hier, kunt u hier uw eerste webhook maken.</string>
+    <string name="notification_webhook_welcome_message2">Wilt u er nu een toevoegen?</string>
+</resources>

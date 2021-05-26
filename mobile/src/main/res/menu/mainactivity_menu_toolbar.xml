@@ -13,14 +13,19 @@
         android:icon="@drawable/ic_map_white_24dp"
         android:orderInCategory="2"
         app:showAsAction="ifRoom"/>
+    <item android:id="@+id/action_sendToWear"
+        android:title="@string/mainActivity_toolbar_sendToWear"
+        android:icon="@drawable/ic_watch_white_24dp"
+        android:orderInCategory="3"
+        app:showAsAction="ifRoom"/>
     <item android:id="@+id/action_purchase"
         android:title="@string/mainActivity_toolbar_purchase"
         android:icon="@drawable/ic_money_white_24dp"
-        android:orderInCategory="3"
+        android:orderInCategory="4"
         app:showAsAction="ifRoom"/>
     <item android:id="@+id/action_report"
         android:title="@string/report"
-        android:orderInCategory="4"
+        android:orderInCategory="5"
         app:showAsAction="never"/>
 
     <!-- Settings should always be in the overflow -->

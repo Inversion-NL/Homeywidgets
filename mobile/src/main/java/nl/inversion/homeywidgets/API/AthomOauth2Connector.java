@@ -1,13 +1,12 @@
 package nl.inversion.homeywidgets.API;
 
 import ca.mimic.oauth2library.OAuth2Client;
-import ca.mimic.oauth2library.OAuthResponse;
-import ca.mimic.oauth2library.OAuthResponseCallback;
 import timber.log.Timber;
 
+@SuppressWarnings("unused")
 public class AthomOauth2Connector {
 
-    private OAuth2Client client;
+    private final OAuth2Client client;
     private String refreshAccessToken;
 
     public AthomOauth2Connector(String username, String password, String clientId, String clientSecret, String site) {
@@ -17,22 +16,14 @@ public class AthomOauth2Connector {
     }
 
     public void getAccessToken() {
-        client.requestAccessToken(new OAuthResponseCallback() {
-            @Override
-            public void onResponse(OAuthResponse response) {
-                Timber.d(response.toString());
-                refreshAccessToken = response.getRefreshToken();
-            }
+        client.requestAccessToken(response -> {
+            Timber.d(response.toString());
+            refreshAccessToken = response.getRefreshToken();
         });
     }
 
     public void getRefreshToken() {
-        client.refreshAccessToken(refreshAccessToken, new OAuthResponseCallback() {
-            @Override
-            public void onResponse(OAuthResponse response) {
-                Timber.d(response.toString());
-            }
-        });
+        client.refreshAccessToken(refreshAccessToken, response -> Timber.d(response.toString()));
     }
 
 }

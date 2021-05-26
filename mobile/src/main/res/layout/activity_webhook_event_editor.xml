@@ -7,219 +7,190 @@
     android:layout_height="match_parent"
     tools:context=".Webhook.WebhookEventEditor">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:layout_height="match_parent">
 
-        <TextView
-            android:id="@+id/geofence_name_header"
-            android:layout_width="wrap_content"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_firstTextViewRows"
-            android:text="@string/webhookEditor_header_name"
-            app:layout_constraintEnd_toStartOf="@+id/geofence_name_input"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <TextView
-            android:id="@+id/webhook_description_header"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenTextViewRows"
-            android:text="@string/webhookEditor_header_description"
-            app:layout_constraintEnd_toStartOf="@+id/webhook_description_input"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/geofence_name_header" />
+            <LinearLayout
+                android:id="@+id/ll_left"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                android:layout_marginStart="15dp"
+                android:layout_marginLeft="15dp">
+                <TextView
+                    android:id="@+id/geofence_name_header"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_firstTextViewRows"
+                    android:text="@string/webhookEditor_header_name" />
+                <TextView
+                    android:id="@+id/webhook_description_header"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenTextViewRows"
+                    android:text="@string/webhookEditor_header_description" />
+                <TextView
+                    android:id="@+id/webhook_id_header"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenTextViewRows"
+                    android:text="@string/webhookEditor_header_webhook_id" />
+                <TextView
+                    android:id="@+id/webhook_token_header"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenTextViewRows"
+                    android:text="@string/webhookEditor_header_token"/>
+                <TextView
+                    android:id="@+id/webhook_event_header"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenTextViewRows"
+                    android:text="@string/webhookEditor_header_event"/>
+                <TextView
+                    android:id="@+id/webhook_data1_header"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenTextViewRows"
+                    android:text="@string/webhookEditor_header_data1"/>
+                <TextView
+                    android:id="@+id/webhook_data2_header"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenTextViewRows"
+                    android:text="@string/webhookEditor_header_data2"/>
+                <TextView
+                    android:id="@+id/webhook_data3_header"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenTextViewRows"
+                    android:text="@string/webhookEditor_header_data3"/>
+            </LinearLayout>
 
-        <TextView
-            android:id="@+id/webhook_id_header"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenTextViewRows"
-            android:text="@string/webhookEditor_header_webhook_id"
-            app:layout_constraintEnd_toStartOf="@+id/webhook_id_input"
-            app:layout_constraintHorizontal_bias="0.555"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/webhook_description_header" />
+            <LinearLayout
+                android:id="@+id/ll_right"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:layout_marginEnd="15dp"
+                android:layout_marginRight="15dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginLeft="20dp"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@+id/ll_left"
+                >
 
-        <TextView
-            android:id="@+id/webhook_token_header"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenTextViewRows"
-            android:text="@string/webhookEditor_header_token"
-            app:layout_constraintEnd_toStartOf="@+id/webhook_token_input"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/webhook_id_header" />
+                <EditText
+                    android:id="@+id/geofence_name_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_firstEditTextRow"
+                    android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
+                    android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
+                    android:ems="10"
+                    android:hint="@string/webhookEditor_hint_name"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapSentences|textAutoCorrect"
+                    android:maxLines="1"
+                    />
+                <EditText
+                    android:id="@+id/webhook_description_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenEditTextRows"
+                    android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
+                    android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
+                    android:ems="10"
+                    android:hint="@string/webhookEditor_hint_description"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapSentences|textAutoCorrect"
+                    android:maxLines="1" />
+                <EditText
+                    android:id="@+id/webhook_id_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenEditTextRows"
+                    android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
+                    android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
+                    android:ems="10"
+                    android:hint="@string/webhookEditor_hint_id"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapCharacters|textNoSuggestions"
+                    android:maxLines="1" />
+                <EditText
+                    android:id="@+id/webhook_token_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenEditTextRows"
+                    android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
+                    android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
+                    android:ems="10"
+                    android:hint="@string/webhookEditor_hint_token"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapCharacters|textNoSuggestions"
+                    android:maxLines="1"/>
+                <EditText
+                    android:id="@+id/webhook_event_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenEditTextRows"
+                    android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
+                    android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
+                    android:ems="10"
+                    android:hint="@string/webhookEditor_hint_event"
+                    android:importantForAutofill="no"
+                    android:inputType="textNoSuggestions"
+                    android:maxLines="1"/>
+                <EditText
+                    android:id="@+id/webhook_data1_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenEditTextRows"
+                    android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
+                    android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
+                    android:importantForAutofill="no"
+                    android:ems="10"
+                    android:hint="@string/webhookEditor_hint_data1"
+                    android:inputType="textNoSuggestions"
+                    android:maxLines="1"/>
+                <EditText
+                    android:id="@+id/webhook_data2_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenEditTextRows"
+                    android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
+                    android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
+                    android:importantForAutofill="no"
+                    android:ems="10"
+                    android:hint="@string/webhookEditor_hint_data2"
+                    android:inputType="textNoSuggestions"
+                    android:maxLines="1"/>
+                <EditText
+                    android:id="@+id/webhook_data3_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenEditTextRows"
+                    android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
+                    android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
+                    android:importantForAutofill="no"
+                    android:ems="10"
+                    android:hint="@string/webhookEditor_hint_data3"
+                    android:inputType="textNoSuggestions"
+                    android:maxLines="1"/>
+            </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <TextView
-            android:id="@+id/webhook_event_header"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenTextViewRows"
-            android:text="@string/webhookEditor_header_event"
-            app:layout_constraintEnd_toStartOf="@+id/webhook_event_input"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/webhook_token_header" />
+    </ScrollView>
 
-        <TextView
-            android:id="@+id/webhook_data1_header"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenTextViewRows"
-            android:text="@string/webhookEditor_header_data1"
-            app:layout_constraintEnd_toStartOf="@+id/webhook_data1_input"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/webhook_event_header" />
-
-        <TextView
-            android:id="@+id/webhook_data2_header"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenTextViewRows"
-            android:text="@string/webhookEditor_header_data2"
-            app:layout_constraintEnd_toStartOf="@+id/webhook_data2_input"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/webhook_data1_header" />
-
-        <TextView
-            android:id="@+id/webhook_data3_header"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenTextViewRows"
-            android:text="@string/webhookEditor_header_data3"
-            app:layout_constraintEnd_toStartOf="@+id/webhook_data3_input"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/webhook_data2_header" />
-
-        <EditText
-            android:id="@+id/geofence_name_input"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_firstEditTextRow"
-            android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:ems="10"
-            android:hint="@string/webhookEditor_hint_name"
-            android:importantForAutofill="no"
-            android:inputType="textCapSentences|textAutoCorrect"
-            android:maxLines="1"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:ignore="UnusedAttribute" />
-
-        <EditText
-            android:id="@+id/webhook_description_input"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenEditTextRows"
-            android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:ems="10"
-            android:hint="@string/webhookEditor_hint_description"
-            android:importantForAutofill="no"
-            android:inputType="textCapSentences|textAutoCorrect"
-            android:maxLines="1"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/geofence_name_input"
-            tools:ignore="UnusedAttribute" />
-
-        <EditText
-            android:id="@+id/webhook_id_input"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenEditTextRows"
-            android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:ems="10"
-            android:hint="@string/webhookEditor_hint_id"
-            android:importantForAutofill="no"
-            android:inputType="textCapCharacters|textNoSuggestions"
-            android:maxLines="1"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/webhook_description_input"
-            tools:ignore="UnusedAttribute" />
-
-        <EditText
-            android:id="@+id/webhook_token_input"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenEditTextRows"
-            android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:ems="10"
-            android:hint="@string/webhookEditor_hint_token"
-            android:importantForAutofill="no"
-            android:inputType="textCapCharacters|textNoSuggestions"
-            android:maxLines="1"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/webhook_id_input"
-            tools:ignore="UnusedAttribute" />
-
-        <EditText
-            android:id="@+id/webhook_event_input"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenEditTextRows"
-            android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:ems="10"
-            android:hint="@string/webhookEditor_hint_event"
-            android:importantForAutofill="no"
-            android:inputType="textNoSuggestions"
-            android:maxLines="1"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/webhook_token_input"
-            tools:ignore="UnusedAttribute" />
-
-        <EditText
-            android:id="@+id/webhook_data1_input"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenEditTextRows"
-            android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:importantForAutofill="no"
-            android:ems="10"
-            android:hint="@string/webhookEditor_hint_data1"
-            android:inputType="textNoSuggestions"
-            android:maxLines="1"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/webhook_event_input"
-            tools:targetApi="o" />
-
-        <EditText
-            android:id="@+id/webhook_data2_input"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenEditTextRows"
-            android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:importantForAutofill="no"
-            android:ems="10"
-            android:hint="@string/webhookEditor_hint_data2"
-            android:inputType="textNoSuggestions"
-            android:maxLines="1"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/webhook_data1_input"
-            tools:targetApi="o" />
-
-        <EditText
-            android:id="@+id/webhook_data3_input"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/webhookEvent_editor_marginTop_betweenEditTextRows"
-            android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:importantForAutofill="no"
-            android:ems="10"
-            android:hint="@string/webhookEditor_hint_data3"
-            android:inputType="textNoSuggestions"
-            android:maxLines="1"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/webhook_data2_input"
-            tools:targetApi="o" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

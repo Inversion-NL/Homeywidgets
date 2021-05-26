@@ -9,7 +9,7 @@ import android.preference.PreferenceManager;
 
 import java.util.Map;
 
-@SuppressWarnings({"unused", "FieldCanBeLocal", "HardCodedStringLiteral"})
+@SuppressWarnings({"unused", "FieldCanBeLocal", "HardCodedStringLiteral", "RedundantSuppression"})
 public class SharedPrefHelper {
 
     private final SharedPreferences.Editor editor;

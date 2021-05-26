@@ -13,12 +13,12 @@ import java.util.List;
 import java.util.UUID;
 
 import nl.inversion.api.Containers.WebhookEvent;
-import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.UI.DialogUtil;
 import nl.inversion.homeywidgets.Utils.GeoUtil;
 import nl.inversion.homeywidgets.Utils.WebhookUtil;
 import nl.inversion.homeywidgets.Utils.WidgetUtil;
+import nl.inversion.homeywidgets.containers.LocationInfo;
 
 public class WebhookEventEditor extends AppCompatActivity {
 
@@ -121,17 +121,16 @@ public class WebhookEventEditor extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
 
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                if (checkDataFields()) {
-                    onBackPressed();
-                    return false;
-                } else return true;
-
-            case R.id.action_delete:
-                if (action == ACTION.ADD) showDiscardChangesDialog();
-                else checkLastWebhookEvent();
+        int itemId = item.getItemId();
+        if (itemId == android.R.id.home) {
+            if (checkDataFields()) {
+                onBackPressed();
                 return false;
+            } else return true;
+        } else if (itemId == R.id.action_delete) {
+            if (action == ACTION.ADD) showDiscardChangesDialog();
+            else checkLastWebhookEvent();
+            return false;
         }
         return super.onOptionsItemSelected(item);
     }

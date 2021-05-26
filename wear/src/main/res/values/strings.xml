@@ -1,8 +1,7 @@
 <resources>
     <string name="app_name">Homey widgets</string>
-    <!--
-    This string is used for square devices and overridden by hello_world in
-    values-round/strings.xml for round devices.
-    -->
-    <string name="hello_world">Hello Square World!</string>
+    <string name="mainActivity_no_webhooks">No webhooks created yet. Please create webhooks on your phone first.</string>
+    <string name="start_webhook_on_phone">Starting webhook on phone</string>
+    <string name="failed_starting_webhook_on_phone">Failed starting webhook on phone</string>
+    <string name="please_try_again_later">Please try again later</string>
 </resources>

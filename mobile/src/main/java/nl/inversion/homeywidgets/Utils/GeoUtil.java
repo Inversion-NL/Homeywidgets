@@ -23,9 +23,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import nl.inversion.homeywidgets.Containers.LocationInfo;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Services.GeofenceTransitionIntentService;
+import nl.inversion.homeywidgets.containers.LocationInfo;
 import timber.log.Timber;
 
 public class GeoUtil {
@@ -42,14 +42,13 @@ public class GeoUtil {
     private final String PREF_GEOFENCE_LOCATIONS = "pref_GeofenceLocations";
 
     public static boolean geofencesAlreadyRegistered = false;
-    private Context context;
-    @SuppressWarnings("FieldCanBeLocal")
+    private final Context context;
 
     private final SharedPreferences prefs;
     private final SharedPreferences.Editor editor;
 
-    private GeofencingClient mGeofencingClient;
-    private PendingIntent mGeofencePendingIntent;
+    private final GeofencingClient mGeofencingClient;
+    private final PendingIntent mGeofencePendingIntent;
 
     @SuppressWarnings("HardCodedStringLiteral")
     @SuppressLint("CommitPrefEdits")
@@ -73,24 +72,30 @@ public class GeoUtil {
     }
 
     /**
-     * Add the Geofences to the client
+     * Add the Geofences to the client and start them
      */
-    public void AddGeofences() {
+    public void startGeofences() {
         if (isGeofenceEnabled()) {
-            if (PermissionUtil.canAccessLocation(context)) {
-                final List<Geofence> mGeofenceList = getEnabledGeofences();
-                if (mGeofenceList != null && mGeofenceList.size() > 0) {
-                    if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
+            final List<Geofence> mGeofenceList = getEnabledGeofences();
+            if (mGeofenceList != null && mGeofenceList.size() > 0) {
+                if (ActivityCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
+                    return;
+                if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    // Access background location required for SDK29 and higher
+                    // https://developer.android.com/training/location/geofencing#RequestGeofences
+                    if (ActivityCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED)
                         return;
-                    Timber.i("Starting Geofences");
-                    if (mGeofencingClient != null) {
-                        RemoveGeofences(); //clear existing ones
-                        mGeofencingClient.addGeofences(getGeofencingRequest(mGeofenceList), getGeofencePendingIntent());
-                    }
                 }
-            } else {
-                setGeofenceEnabled(false);
-                Toast.makeText(context, R.string.geofencing_noPermission, Toast.LENGTH_SHORT).show();
+
+                Timber.i("Starting Geofences");
+                if (mGeofencingClient != null) {
+                    RemoveGeofences(); //clear existing ones
+                    mGeofencingClient.addGeofences(getGeofencingRequest(mGeofenceList), getGeofencePendingIntent());
+                }
             }
         }
     }
@@ -131,6 +136,7 @@ public class GeoUtil {
         return prefs.getBoolean(PREF_GEOFENCE_NOTIFICATIONS_ENABLED, false);
     }
 
+    @SuppressWarnings({"unused", "RedundantSuppression"})
     public void setGeofenceNotificationsEnabled(boolean enabled) {
         editor.putBoolean(PREF_GEOFENCE_NOTIFICATIONS_ENABLED, enabled);
         editor.apply();
@@ -244,6 +250,7 @@ public class GeoUtil {
         return prefs.getBoolean(PREF_GEOFENCE_NOTIFICATIONS_VIBRATE, true);
     }
 
+    @SuppressWarnings({"unused", "RedundantSuppression"})
     public int getNumberOfGeofences() {
         return getLocations().size();
     }

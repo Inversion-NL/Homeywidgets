@@ -23,12 +23,12 @@ import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
 @SuppressWarnings({"FieldCanBeLocal", "HardCodedStringLiteral"})
 public class PreferenceFragment extends PreferenceFragmentCompat {
 
-    private int REQUEST_CODE_ALERT_RINGTONE = 1;
-    private String PREF_NOTIFICATION_SOUND = SharedPrefHelper.PREF_NOTIFICATION_SOUND;
-    private String PREF_GEOFENCE_ENABLED = GeoUtil.PREF_GEOFENCE_ENABLED;
-    private String PREF_APP_PERMISSIONS = "pref_permissions";
-    private String PREF_PRIVACY_STATEMENT = "pref_privacy_statement";
-    private String PREF_APP_BUILD_VERSION = "pref_app_buildVersion";
+    private final int REQUEST_CODE_ALERT_RINGTONE = 1;
+    private final String PREF_NOTIFICATION_SOUND = SharedPrefHelper.PREF_NOTIFICATION_SOUND;
+    private final String PREF_GEOFENCE_ENABLED = GeoUtil.PREF_GEOFENCE_ENABLED;
+    private final String PREF_APP_PERMISSIONS = "pref_permissions";
+    private final String PREF_PRIVACY_STATEMENT = "pref_privacy_statement";
+    private final String PREF_APP_BUILD_VERSION = "pref_app_buildVersion";
 
     private SharedPrefHelper sharedPrefHelper;
     private PermissionHelper permissionHelper;
@@ -48,7 +48,9 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
 
     private void setAppVersion() {
         Preference buildVersion = findPreference(PREF_APP_BUILD_VERSION);
-        buildVersion.setSummary(appVersion());
+        if (buildVersion != null) {
+            buildVersion.setSummary(appVersion());
+        }
     }
 
     @Override
@@ -69,17 +71,16 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
 
     private void handleGeofenceEnable() {
         final SwitchPreferenceCompat geofenceEnabled = (SwitchPreferenceCompat) findPreference(PREF_GEOFENCE_ENABLED);
-        geofenceEnabled.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
-            @Override
-            public boolean onPreferenceChange(Preference preference, Object newValue) {
+        if (geofenceEnabled != null) {
+            geofenceEnabled.setOnPreferenceChangeListener((preference, newValue) -> {
                 boolean enabled = (boolean) newValue;
                 if (enabled) {
-                    if (!PermissionUtil.canAccessLocation(activity)) {
+                    if (!new PermissionUtil(getContext()).canAccessLocation()) {
                         // Request permission
                         permissionHelper.request(PermissionUtil.INITIAL_LOCATION_PERMS);
                     } else {
                         // We have permission!
-                        if (new GeoUtil(getContext()).getEnabledGeofences().size() > 0) new GeoUtil(activity).AddGeofences();
+                        if (new GeoUtil(getContext()).getEnabledGeofences().size() > 0) new GeoUtil(activity).startGeofences();
                         else {
                             // No enabled geofences
                             Toast.makeText(activity, R.string.geofencing_noEnabledGeofences_text, Toast.LENGTH_SHORT).show();
@@ -88,8 +89,8 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
                     }
                 } else new GeoUtil(activity).RemoveGeofences();
                 return true;
-            }
-        });
+            });
+        }
     }
 
     private boolean showNotificationSoundPicker() {

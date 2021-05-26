@@ -59,9 +59,12 @@
     <string name="settingsActivity_category_geofence_enableGeofencingSwitch_summary">"In- of uitschakelen geofencing"</string>
     <string name="settingsActivity_category_geofence_notificationsSwitch_title">"Geofence meldingen"</string>
     <string name="settingsActivity_category_geofence_notificationsSwitch_summary">"Ontvang een melding als je een geofence binnenkomt of verlaat"</string>
+    <string name="settingsActivity_category_geofence_notificationsVibrate_title">Trillen</string>
+    <string name="settingsActivity_category_geofence_notificationsVibrate_summary">Trillen bij melding</string>
     <string name="settingsActivity_category_geofence_notificationsSound_summary">"Meldingsgeluid"</string>
     <string name="purchase_price_text">Prijs</string>
     <string name="mainActivity_toolbar_purchase">Aanschaffen</string>
+    <string name="mainActivity_toolbar_sendToWear">Stuur naar horloge</string>
     <string name="notification_geofence_waitWhileSending_title">Moment aub…</string>
     <string name="webhookEditor_activity_title">Webhook bewerken</string>
     <string name="webhookEditor_header_name">Naam</string>
@@ -109,9 +112,9 @@
     <string name="settingsActivity_app_githubReport_title">Rapporteer probleem/nieuwe functie</string>
     <string name="settingsActivity_app_githubReport_summary">Rapporteer een probleem of doe een aanvraag voor een nieuwe functie</string>
     <string name="report">Rapporteer</string>
-    <string name="dialog_limit_reached_geofences_message1">The maximum of geofences this version %1$d</string>
-    <string name="dialog_limit_reached_geofences_message2">Would you like to buy additional geofences and lots of other features?</string>
-    <string name="dialog_limit_reached_geofences_message3">This would also support the developer building this app in his spare time.</string>
+    <string name="dialog_limit_reached_geofences_message1">Het maximum aantal geofences in deze versie is %1$d</string>
+    <string name="dialog_limit_reached_geofences_message2">Wil je extra geofences en eventueel extra functies kopen?</string>
+    <string name="dialog_limit_reached_geofences_message3">Dit ondersteund de ontwikkelaar ook het bouwen van de app in zijn vrije tijd.</string>
     <string name="purchase_header_purchaseHomeyWidgets">Koop Homey Widgets</string>
     <string name="purchase_Explanation">Door Homey Widgets te kopen ondersteun je niet alleen de ontwikkelaar, je krijgt ook extra functies.</string>
     <string name="purchase_Explanation2">Klik op een regel hieronder om de extra functies aan te schaffen</string>
@@ -123,7 +126,7 @@
     <string name="purchase_message_historyRestored">Aankoop historie is hersteld</string>
     <string name="purchase_message_pleaseWaitWhileConnecting">Wacht a.u.b. terwijl er verbinding word gemaakt naar Google</string>
     <string name="purchase_message_errorWhileConnecting">Fout bij het verbinden naar Google</string>
-    <string name="dialog_limit_reached_geofences_title">Limit reached</string>
+    <string name="dialog_limit_reached_geofences_title">Limiet bereikt</string>
     <string name="purchase_alReadyBought">AL GEKOCHT</string>
     <string name="configureWidgetActivity_dialog_limit_reached_widgets_message1">In deze versie van de app is %1$d widget beschikbaar</string>
     <string name="configureWidgetActivity_dialog_limit_reached_widgets_message2">Overweeg a.u.b. om de versie op te waarderen naar een pro of volledige versie.</string>
@@ -135,4 +138,7 @@
     <string name="dialog_limit_reached_webhooks_message2">Wilt u extra webhooks en nog meer andere features?</string>
     <string name="dialog_limit_reached_webhooks_message3">Dit ondersteunt ook de ontwikkelaar die deze app in zijn vrije tijd maakt.</string>
     <string name="dialog_limit_reached_webhooks_title">Limiet bereikt</string>
+    <string name="yes">OK</string>
+    <string name="no">Annuleren</string>
+    <string name="wear_send_failed">Versturen naar horloge mislukt</string>
 </resources>

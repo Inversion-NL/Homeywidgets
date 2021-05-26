@@ -17,11 +17,11 @@ import androidx.core.app.NotificationCompat;
 import nl.inversion.homeywidgets.MainActivity;
 import nl.inversion.homeywidgets.R;
 
-@SuppressWarnings("unused")
+@SuppressWarnings({"unused", "RedundantSuppression"})
 public class NotificationUtil {
 
     @SuppressWarnings({"FieldCanBeLocal", "HardCodedStringLiteral"})
-    private static String NOTIFICATION_CLOSE_ACTION = "close";
+    private static final String NOTIFICATION_CLOSE_ACTION = "close";
 
     public interface PRIORITY {
         int HIGH = 2;
@@ -32,10 +32,10 @@ public class NotificationUtil {
     }
 
     @SuppressWarnings("HardCodedStringLiteral")
-    private static String CHANNEL_ID = "Geofencing";
+    private static final String CHANNEL_ID = "Geofencing";
 
     @SuppressWarnings("FieldCanBeLocal")
-    private static int NOTIFICATION_ID = 12345;
+    private static final int NOTIFICATION_ID = 12345;
 
     @SuppressWarnings("SameParameterValue")
     private static void sendSimpleGeofenceNotification(int webhookId, String title, String text, int priority, final Context context) {

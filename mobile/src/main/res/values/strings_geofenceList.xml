@@ -10,5 +10,6 @@
     <string name="geofenceList_noGeofences_buttonAdd">Add geofence</string>
     <string name="geofenceList_message_addGeofencesFirst">Please add a geofences first</string>
     <string name="geofenceList_message_enableGeofencesFirst">Please enable a geofence first</string>
+    <string name="geofencing_noEnabledGeofences_text">No enabled geofences: disabling Geofencing</string>
 
 </resources>
