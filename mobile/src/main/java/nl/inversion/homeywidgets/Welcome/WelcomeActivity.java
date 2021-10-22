@@ -6,9 +6,9 @@ import android.os.Bundle;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import com.github.paolorotolo.appintro.AppIntro2;
-import com.github.paolorotolo.appintro.AppIntroFragment;
-import com.github.paolorotolo.appintro.model.SliderPage;
+import com.github.appintro.AppIntro2;
+import com.github.appintro.AppIntroFragment;
+import com.github.appintro.model.SliderPage;
 
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
@@ -23,9 +23,9 @@ public class WelcomeActivity extends AppIntro2 {
         sliderPage.setTitle(getString(R.string.welcome1_welcome_message1));
         sliderPage.setDescription(getString(R.string.welcome1_welcome_message2));
         sliderPage.setImageDrawable(R.drawable.homey);
-        sliderPage.setBgColor(getResources().getColor(R.color.white));
+        sliderPage.setBackgroundColor(getResources().getColor(R.color.white));
         sliderPage.setTitleColor(getResources().getColor(android.R.color.tab_indicator_text));
-        sliderPage.setDescColor(getResources().getColor(android.R.color.tab_indicator_text));
+        sliderPage.setDescriptionColor(getResources().getColor(android.R.color.tab_indicator_text));
         addSlide(AppIntroFragment.newInstance(sliderPage));
 
         addSlide(Welcome2.newInstance());

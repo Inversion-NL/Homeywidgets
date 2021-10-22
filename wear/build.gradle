@@ -13,6 +13,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
+            //noinspection HardCodedStringLiteral
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
@@ -23,18 +24,28 @@ android {
 }
 
 dependencies {
+    //noinspection HardCodedStringLiteral
     implementation fileTree(include: ['*.jar'], dir: 'libs')
 
+    //noinspection HardCodedStringLiteral
     implementation project(path: ':webhook_api')
 
+    //noinspection HardCodedStringLiteral
     implementation 'com.google.android.support:wearable:2.8.1'
+    //noinspection HardCodedStringLiteral
     implementation 'com.google.android.gms:play-services-wearable:17.1.0'
-    implementation 'com.google.code.gson:gson:2.8.6'
+    //noinspection HardCodedStringLiteral
+    implementation 'com.google.code.gson:gson:2.8.8'
 
+    //noinspection HardCodedStringLiteral
     implementation 'androidx.percentlayout:percentlayout:1.0.0'
+    //noinspection HardCodedStringLiteral
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
-    implementation 'androidx.recyclerview:recyclerview:1.2.0'
-    implementation 'androidx.wear:wear:1.1.0'
+    //noinspection HardCodedStringLiteral
+    implementation 'androidx.recyclerview:recyclerview:1.2.1'
+    //noinspection HardCodedStringLiteral
+    implementation 'androidx.wear:wear:1.2.0'
 
+    //noinspection HardCodedStringLiteral
     compileOnly 'com.google.android.wearable:wearable:2.8.1'
 }

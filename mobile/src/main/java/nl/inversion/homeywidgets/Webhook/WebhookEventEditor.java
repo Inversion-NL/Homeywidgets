@@ -30,6 +30,7 @@ public class WebhookEventEditor extends AppCompatActivity {
     public interface ACTION {
         int EDIT = 0;
         int ADD = 1;
+        int COPY = 2;
     }
 
     @Override
@@ -49,11 +50,12 @@ public class WebhookEventEditor extends AppCompatActivity {
             Bundle extras = getIntent().getExtras();
             if (extras != null) {
                 //noinspection HardCodedStringLiteral
-                action = extras.getInt("action", 1);
+                action = extras.getInt("action", ACTION.ADD);
                 @SuppressWarnings("HardCodedStringLiteral") String webhookEventID = extras.getString("webhookEventID");
 
                 switch (action) {
                     case ACTION.EDIT:
+                    case ACTION.COPY:
                         editWebhookEvent(webhookEventID);
                         break;
 
@@ -219,6 +221,7 @@ public class WebhookEventEditor extends AppCompatActivity {
                 break;
 
             case ACTION.EDIT:
+            case ACTION.COPY:
                 webhookEvent.setName(webhookNameText);
                 webhookEvent.setDescription(webhookDescriptionText);
                 webhookEvent.setEvent(webhookEventText);

@@ -8,6 +8,7 @@ import java.util.List;
 
 import timber.log.Timber;
 
+@SuppressWarnings("unused")
 public class LocationInfo {
 
     private String name;
@@ -19,7 +20,14 @@ public class LocationInfo {
     private boolean enabled;
     private List<String> webhookEventIds = new ArrayList<>();
 
-    public LocationInfo(String id, String name, LatLng latLng, int radius, boolean triggerEnter, boolean triggerExit) {
+    public LocationInfo(
+            String id,
+            String name,
+            LatLng latLng,
+            int radius,
+            boolean triggerEnter,
+            boolean triggerExit
+    ) {
         this.name = name;
         this.latLng = latLng;
         this.id = id;

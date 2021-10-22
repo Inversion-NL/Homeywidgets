@@ -1,10 +1,13 @@
 package nl.inversion.homeywidgets.Geofence;
 
+import static nl.inversion.homeywidgets.Utils.PermissionUtil.INITIAL_LOCATION_PERMS;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -28,6 +31,7 @@ import com.google.android.gms.common.GoogleApiAvailability;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import nl.inversion.homeywidgets.Adapters.GeofenceLocationAdapter;
 import nl.inversion.homeywidgets.BuildConfig;
@@ -41,13 +45,15 @@ import nl.inversion.homeywidgets.Utils.PurchaseUtil;
 import nl.inversion.homeywidgets.containers.LocationInfo;
 import timber.log.Timber;
 
-import static nl.inversion.homeywidgets.Utils.PermissionUtil.INITIAL_LOCATION_PERMS;
-
 public class GeofenceListActivity extends AppCompatActivity implements OnPermissionCallback {
 
     private interface TEST_DEVICES {
         String Pixel3XL = AnalyticsHelper.CONSTANTS.ADS.TEST_DEVICES.Pixel3XL;
     }
+
+    private final int CONTEXT_MENU_ITEM_EDIT = 1;
+    private final int CONTEXT_MENU_ITEM_COPY = 2;
+    private final int CONTEXT_MENU_ITEM_DELETE = 3;
 
     private List<LocationInfo> locations;
     private GeofenceLocationAdapter adapter;
@@ -147,7 +153,7 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
             listViewLayout.setVisibility(View.GONE);
 
             Button add = findViewById(R.id.button_addNewGeofence);
-            add.setOnClickListener(v -> startGeofenceEditor(GeofenceEditor.ACTION.ADD, null));
+            add.setOnClickListener(v -> startGeofenceEditor(null, GeofenceEditor.ACTION.ADD));
 
         } else {
             noWebhooksLayout.setVisibility(View.GONE);
@@ -158,7 +164,6 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
     @Override
     protected void onPause() {
         super.onPause();
-        Timber.d("OnPause called, saving geofences");
         saveGeofences();
     }
 
@@ -172,36 +177,91 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
     @Override
     public void onBackPressed() {
         if (geoUtil.getEnabledGeofences().size() < 1 && geoUtil.isGeofenceEnabled()) {
+
+            // Geofencing enabled but no enabled geofences...
             geoUtil.setGeofenceEnabled(false);
             geoUtil.RemoveGeofences();
             Toast.makeText(this, R.string.geofencing_noEnabledGeofences_text, Toast.LENGTH_SHORT).show();
-        }
-        super.onBackPressed();
+            super.onBackPressed();
+
+        } else if (geoUtil.getEnabledGeofences().size() > 0 && !geoUtil.isGeofenceEnabled()) {
+
+            // 1 or more enabled geofences but geofencing isn't enabled...
+
+            String message = getString(R.string.geofenceList_dialog_oneOrMoreEnabledGeofences_message1);
+            String message2 = getString(R.string.geofenceList_dialog_oneOrMoreEnabledGeofences_message2);
+
+            String text = message + "\n\n" + message2;
+
+            DialogUtil.simpleAlertWithOkAndCancelDialog(
+                this,
+                getString(R.string.geofenceList_dialog_oneOrMoreEnabledGeofences_title),
+                    text,
+                    (dialog, which) -> {
+                        // Ok
+                        geoUtil.setGeofenceEnabled(true);
+                        super.onBackPressed();
+                    }, (dialog, which) -> {
+                        // Cancel
+                        super.onBackPressed();
+                    }
+            );
+        } else super.onBackPressed();
     }
 
     private void createListView() {
         adapter = new GeofenceLocationAdapter(this, locations);
         ListView listView = findViewById(R.id.geofenceListView);
         listView.setAdapter(adapter);
+
+        /*
         listView.setOnItemLongClickListener((parent, view, position, id) -> {
             removeGeofence(adapter.data.get(position));
             return true;
         });
 
-        listView.setOnItemClickListener((parent, view, position, id) -> startGeofenceEditor(GeofenceEditor.ACTION.EDIT, adapter.data.get(position)));
+        listView.setOnItemClickListener((parent, view, position, id) ->
+                startGeofenceEditor(GeofenceEditor.ACTION.EDIT, adapter.data.get(position))
+                );
+         */
+
+        listView.setOnCreateContextMenuListener((menu, v, menuInfo) -> {
+            menu.setHeaderTitle(R.string.contextMenu_header);
+            menu.add(Menu.NONE, CONTEXT_MENU_ITEM_EDIT, 0, R.string.contextMenu_Edit);
+            menu.add(Menu.NONE, CONTEXT_MENU_ITEM_COPY, 1, R.string.contextMenu_Copy);
+            menu.add(Menu.NONE, CONTEXT_MENU_ITEM_DELETE, 2, R.string.contextMenu_Delete);
+        });
     }
 
-    private void startGeofenceEditor(int action, LocationInfo locationInfo) {
+    @Override
+    public boolean onContextItemSelected(@NonNull MenuItem item) {
+
+        AdapterView.AdapterContextMenuInfo info = (AdapterView.AdapterContextMenuInfo) item.getMenuInfo();
+
+        switch (item.getItemId()){
+            case CONTEXT_MENU_ITEM_EDIT:
+                startGeofenceEditor(adapter.data.get(info.position), GeofenceEditor.ACTION.EDIT);
+                break;
+
+            case CONTEXT_MENU_ITEM_COPY:
+                copyGeofence(adapter.data.get(info.position));
+                break;
+
+            case CONTEXT_MENU_ITEM_DELETE:
+                removeGeofence(adapter.data.get(info.position));
+                break;
+        }
+
+        return super.onContextItemSelected(item);
+    }
+
+    private void startGeofenceEditor(LocationInfo locationInfo, int action) {
         Intent i = new Intent(this, GeofenceEditor.class);
         //noinspection HardCodedStringLiteral
         i.putExtra("action", action);
         if (locationInfo != null) //noinspection HardCodedStringLiteral
             i.putExtra("locationInfoId", locationInfo.getId());
         startActivityForResult(i, geofenceEditor_requestCode);
-    }
-
-    private void saveGeofences() {
-        geoUtil.saveLocations(locations);
     }
 
     private void removeGeofence(final LocationInfo locationInfo) {
@@ -224,6 +284,50 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
             // Negative button
             // Do nothing
         });
+    }
+
+    private void copyGeofence(LocationInfo locationInfo) {
+
+        // Create a new instance of LocationInfo because otherwise
+        // Setting the new name and Id will also update the array
+        // in the Listview adapter (bug in Android?)
+        LocationInfo temp = new LocationInfo(
+                locationInfo.getId(),
+                locationInfo.getName(),
+                locationInfo.getLatLng(),
+                locationInfo.getRadius(),
+                locationInfo.isTriggerEnter(),
+                locationInfo.isTriggerExit()
+        );
+
+
+        // Add (copy) to name
+        String name = temp.getName();
+        //noinspection HardCodedStringLiteral
+        name = name + String.format(" (%s)", getString(R.string.copyWebhookEvent_copy_addendum).toLowerCase());
+        temp.setName(name);
+
+        // Generate new random ID
+        String id = UUID.randomUUID().toString();
+        temp.setId(id);
+
+        // Clear attached webhook event ID's
+        temp.setWebhookEventIds(new ArrayList<>());
+
+        // Disable the Geofence
+        temp.setEnabled(false);
+
+        // Disable the triggers
+        temp.setTriggerEnter(false);
+        temp.setTriggerExit(false);
+
+        locations.add(temp);
+
+        startGeofenceEditor(temp, GeofenceEditor.ACTION.COPY);
+    }
+
+    private void saveGeofences() {
+        geoUtil.saveLocations(locations);
     }
 
     @Override
@@ -326,7 +430,7 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
         if (itemId == android.R.id.home) {
             onBackPressed();
         } else if (itemId == R.id.action_add_geofence) {
-            if (!hitVersionLimits()) startGeofenceEditor(GeofenceEditor.ACTION.ADD, null);
+            if (!hitVersionLimits()) startGeofenceEditor(null, GeofenceEditor.ACTION.ADD);
             return true;
         }
         return super.onOptionsItemSelected(item);

@@ -1,6 +1,5 @@
 package nl.inversion.api.Containers;
 
-
 public class WebhookEvent {
 
     private String id;
@@ -20,7 +19,8 @@ public class WebhookEvent {
             String webhookId,
             String token,
             String event,
-            String data1) {
+            String data1
+    ) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -38,7 +38,8 @@ public class WebhookEvent {
             String token,
             String event,
             String data1,
-            String data2) {
+            String data2
+    ) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -58,7 +59,8 @@ public class WebhookEvent {
             String event,
             String data1,
             String data2,
-            String data3) {
+            String data3
+    ) {
         this.id = id;
         this.name = name;
         this.description = description;

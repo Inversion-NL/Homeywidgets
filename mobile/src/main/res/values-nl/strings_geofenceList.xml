@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="geofenceListActivity_title">"Geofences"</string>
+    <string name="geofenceList_toolbar_addGeofence">"Geofence toevoegen"</string>
+    <string name="geofenceList_row_checkbox_enter_text">"Binnenkomen"</string>
+    <string name="geofenceList_row_checkbox_exit_text">"Verlaten"</string>
+    <string name="geofenceList_dialog_oneOrMoreEnabledGeofences_title">Geofencing inschakelen?</string>
+    <string name="geofenceList_dialog_oneOrMoreEnabledGeofences_message1">U heeft 1 of meer ingeschakelde geofences maar geofencing is niet ingeschakeld</string>
+    <string name="geofenceList_dialog_oneOrMoreEnabledGeofences_message2">Wilt u geofencing nu inschakelen?</string>
+</resources>

@@ -11,5 +11,8 @@
     <string name="geofenceList_message_addGeofencesFirst">Please add a geofences first</string>
     <string name="geofenceList_message_enableGeofencesFirst">Please enable a geofence first</string>
     <string name="geofencing_noEnabledGeofences_text">No enabled geofences: disabling Geofencing</string>
+    <string name="geofenceList_dialog_oneOrMoreEnabledGeofences_title">Enable geofencing?</string>
+    <string name="geofenceList_dialog_oneOrMoreEnabledGeofences_message1">You have 1 or more enabled geofences but geofencing isn\'t enabled.</string>
+    <string name="geofenceList_dialog_oneOrMoreEnabledGeofences_message2">Would you like to enable geofencing?</string>
 
 </resources>

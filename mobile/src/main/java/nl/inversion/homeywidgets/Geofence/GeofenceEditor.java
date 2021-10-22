@@ -73,12 +73,11 @@ public class GeofenceEditor extends AppCompatActivity
     public interface ACTION {
         int EDIT = 0;
         int ADD = 1;
+        int COPY = 2;
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-
-        //TODO add landscape layout
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_geofence_editor);
@@ -126,11 +125,13 @@ public class GeofenceEditor extends AppCompatActivity
             Bundle extras = getIntent().getExtras();
             if (extras != null) {
                 //noinspection HardCodedStringLiteral
-                action = extras.getInt("action", 1);
+                action = extras.getInt("action", ACTION.ADD);
                 //noinspection HardCodedStringLiteral
                 String locationInfoId = extras.getString("locationInfoId");
 
                 switch (action) {
+
+                    case ACTION.COPY:
                     case ACTION.EDIT:
                         this.locationInfoId = locationInfoId;
                         editGeofence();
@@ -181,14 +182,10 @@ public class GeofenceEditor extends AppCompatActivity
 
         googleMap.setOnMarkerDragListener(new GoogleMap.OnMarkerDragListener() {
             @Override
-            public void onMarkerDragStart(@NonNull Marker marker) {
-
-            }
+            public void onMarkerDragStart(@NonNull Marker marker) {}
 
             @Override
-            public void onMarkerDrag(@NonNull Marker marker) {
-
-            }
+            public void onMarkerDrag(@NonNull Marker marker) {}
 
             @Override
             public void onMarkerDragEnd(@NonNull Marker marker) {
@@ -512,8 +509,6 @@ public class GeofenceEditor extends AppCompatActivity
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-
         Bundle mapViewBundle = outState.getBundle(MAP_VIEW_BUNDLE_KEY);
         if (mapViewBundle == null) {
             mapViewBundle = new Bundle();
@@ -521,18 +516,20 @@ public class GeofenceEditor extends AppCompatActivity
         }
 
         mapView.onSaveInstanceState(mapViewBundle);
+
+        super.onSaveInstanceState(outState);
     }
 
     @Override
     protected void onResume() {
-        super.onResume();
         mapView.onResume();
+        super.onResume();
     }
 
     @Override
     protected void onStart() {
-        super.onStart();
         mapView.onStart();
+        super.onStart();
     }
 
     @Override
@@ -543,8 +540,8 @@ public class GeofenceEditor extends AppCompatActivity
 
     @Override
     protected void onStop() {
-        super.onStop();
         mapView.onStop();
+        super.onStop();
     }
 
     @Override
@@ -555,7 +552,7 @@ public class GeofenceEditor extends AppCompatActivity
 
     @Override
     public void onLowMemory() {
-        super.onLowMemory();
         mapView.onLowMemory();
+        super.onLowMemory();
     }
 }

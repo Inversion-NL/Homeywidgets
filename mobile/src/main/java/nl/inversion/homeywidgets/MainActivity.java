@@ -1,10 +1,13 @@
 package nl.inversion.homeywidgets;
 
+import static nl.inversion.homeywidgets.Utils.PermissionUtil.INITIAL_LOCATION_PERMS;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -23,6 +26,7 @@ import com.google.android.gms.ads.RequestConfiguration;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import nl.inversion.api.Containers.WebhookEvent;
 import nl.inversion.homeywidgets.API.HomeyWebhookConnector;
@@ -46,11 +50,13 @@ import nl.inversion.homeywidgets.Welcome.WelcomeActivity;
 import nl.inversion.homeywidgets.containers.LocationInfo;
 import timber.log.Timber;
 
-import static nl.inversion.homeywidgets.Utils.PermissionUtil.INITIAL_LOCATION_PERMS;
-
 public class MainActivity extends AppCompatActivity implements
         SendTextWebhook,
         OnPermissionCallback {
+
+    private final int CONTEXT_MENU_ITEM_EDIT = 1;
+    private final int CONTEXT_MENU_ITEM_COPY = 2;
+    private final int CONTEXT_MENU_ITEM_DELETE = 3;
 
     private interface TEST_DEVICES {
         String Pixel3XL = AnalyticsHelper.CONSTANTS.ADS.TEST_DEVICES.Pixel3XL;
@@ -93,17 +99,6 @@ public class MainActivity extends AppCompatActivity implements
                     geoUtil.RemoveGeofences();
                     new PermissionUtil(this).showNoLocationPermissionExplanationDialog();
                 });
-
-        /*
-        String username = "roady1979@gmail.com";
-        String password = "Vortex1279";
-        String clientId = "5cbb504da1fc782009f52e46";
-        String clientSecret = "e3ace394af9f615857ceaa61b053f966ddcfb12a";
-        String site = "http://localhost/oauth2/callback";
-
-        AthomOauth2Connector connector = new AthomOauth2Connector(username, password, clientId, clientSecret, site);
-        connector.getAccessToken();
-        */
 
         if (sharedPrefHelper.isFirstStart()) {
             Intent i = new Intent(this, WelcomeActivity.class);
@@ -176,12 +171,35 @@ public class MainActivity extends AppCompatActivity implements
 
         ListView webhookListView = findViewById(R.id.webhookListView);
         webhookListView.setAdapter(adapter);
-        webhookListView.setOnItemLongClickListener((parent, view, position, id) -> {
-            removeWebhookEvent(adapter.data.get(position));
-            return true;
-        });
 
-        webhookListView.setOnItemClickListener((parent, view, position, id) -> changeWebhookEvent(adapter.data.get(position)));
+        webhookListView.setOnCreateContextMenuListener((menu, v, menuInfo) -> {
+            menu.setHeaderTitle(R.string.contextMenu_header);
+            menu.add(Menu.NONE, CONTEXT_MENU_ITEM_EDIT, 0, R.string.contextMenu_Edit);
+            menu.add(Menu.NONE, CONTEXT_MENU_ITEM_COPY, 1, R.string.contextMenu_Copy);
+            menu.add(Menu.NONE, CONTEXT_MENU_ITEM_DELETE, 2, R.string.contextMenu_Delete);
+        });
+    }
+
+    @Override
+    public boolean onContextItemSelected(@NonNull MenuItem item) {
+
+        AdapterView.AdapterContextMenuInfo info = (AdapterView.AdapterContextMenuInfo) item.getMenuInfo();
+        WebhookEvent webhookEvent = adapter.data.get(info.position);
+
+        switch (item.getItemId()) {
+            case CONTEXT_MENU_ITEM_EDIT:
+                startWebhookEventEditor(webhookEvent, WebhookEventEditor.ACTION.EDIT);
+                break;
+
+            case CONTEXT_MENU_ITEM_COPY:
+                copyWebhookEvent(webhookEvent);
+                break;
+
+            case CONTEXT_MENU_ITEM_DELETE:
+                removeWebhookEvent(webhookEvent);
+                break;
+        }
+        return super.onContextItemSelected(item);
     }
 
     @Override
@@ -200,14 +218,22 @@ public class MainActivity extends AppCompatActivity implements
         }
     }
 
-    @Override
-    protected void onPause() {
-        super.onPause();
+    private void copyWebhookEvent(final WebhookEvent webhookEvent) {
 
-        // adapter == null on first start
-        try {
-            webhookUtil.saveWebhookEvents(adapter.data);
-        } catch (Exception ignored) {}
+        // Add (copy) to name
+        String name = webhookEvent.getName();
+        //noinspection HardCodedStringLiteral
+        name = name + String.format(" (%s)", getString(R.string.copyWebhookEvent_copy_addendum).toLowerCase());
+        webhookEvent.setName(name);
+
+        // Generate new random ID
+        String id = UUID.randomUUID().toString();
+        webhookEvent.setId(id);
+
+        // Save new webhook event
+        webhookUtil.addWebhookEvent(webhookEvent);
+
+        startWebhookEventEditor(webhookEvent, WebhookEventEditor.ACTION.COPY);
     }
 
     private void removeWebhookEvent(final WebhookEvent webhookEvent) {
@@ -248,10 +274,10 @@ public class MainActivity extends AppCompatActivity implements
                 });
     }
 
-    private void changeWebhookEvent(WebhookEvent webhookEvent) {
+    private void startWebhookEventEditor(WebhookEvent webhookEvent, int action) {
         Intent i = new Intent(this, WebhookEventEditor.class);
         //noinspection HardCodedStringLiteral
-        i.putExtra("action", WebhookEventEditor.ACTION.EDIT);
+        i.putExtra("action", action);
         //noinspection HardCodedStringLiteral
         i.putExtra("webhookEventID", webhookEvent.getId());
         startActivityForResult(i, REQUEST_CODE_WEBHOOK_EDITOR);

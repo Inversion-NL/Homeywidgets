@@ -25,4 +25,9 @@
     <string name="dialog_limit_reached_webhooks_message1">The maximum of webhooks in this version is %1$d</string>
     <string name="dialog_limit_reached_webhooks_message2">Would you like to buy additional webhooks and lots of other features?</string>
     <string name="dialog_limit_reached_webhooks_message3">This would also support the developer building this app in his spare time.</string>
+    <string name="contextMenu_header">Choose action</string>
+    <string name="contextMenu_Edit">Edit</string>
+    <string name="contextMenu_Copy">Copy</string>
+    <string name="contextMenu_Delete">Delete</string>
+    <string name="copyWebhookEvent_copy_addendum">copy</string>
 </resources>

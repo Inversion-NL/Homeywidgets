@@ -19,10 +19,6 @@
     <string name="geofenceEditor_checkboxEnter_text">"Start bij binnenkomen"</string>
     <string name="geofenceEditor_checkboxExit_text">"Start bij verlaten"</string>
     <string name="geofenceEditor_button_selectWebhook_text">"Selecteer webhooks"</string>
-    <string name="geofenceListActivity_title">"Geofences"</string>
-    <string name="geofenceList_toolbar_addGeofence">"Geofence toevoegen"</string>
-    <string name="geofenceList_row_checkbox_enter_text">"Binnenkomen"</string>
-    <string name="geofenceList_row_checkbox_exit_text">"Verlaten"</string>
     <string name="mainActivity_button_sendWebhook_short">"STUUR"</string>
     <string name="mainActivity_button_addWebhook">"Webhook toevoegen"</string>
     <string name="mainActivity_toolbar_settings">"Instellingen"</string>
