@@ -1,0 +1,3 @@
+[submodule "libs/GittyReporter"]
+	path = libs/GittyReporter
+	url = https://github.com/Inversion-NL/GittyReporter.git

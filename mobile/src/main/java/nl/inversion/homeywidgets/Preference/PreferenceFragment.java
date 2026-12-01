@@ -1,8 +1,10 @@
 package nl.inversion.homeywidgets.Preference;
 
 import android.app.Activity;
+import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
@@ -10,6 +12,9 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.ContextCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
@@ -20,6 +25,7 @@ import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.GeoUtil;
 import nl.inversion.homeywidgets.Utils.PermissionUtil;
 import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
+import timber.log.Timber;
 
 @SuppressWarnings({"FieldCanBeLocal", "HardCodedStringLiteral"})
 public class PreferenceFragment extends PreferenceFragmentCompat {
@@ -35,6 +41,11 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
     private SharedPrefHelper sharedPrefHelper;
     private PermissionHelper permissionHelper;
     private Activity activity;
+
+    // Android 13+ runtime permission for notifications (needed for the geofence foreground service notification)
+    private final ActivityResultLauncher<String> notificationPermissionLauncher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            granted -> Timber.d("POST_NOTIFICATIONS granted: %s", granted));
 
     @Override
     public void onCreatePreferences(Bundle bundle, String s) {
@@ -81,6 +92,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
             geofenceEnabled.setOnPreferenceChangeListener((preference, newValue) -> {
                 boolean enabled = (Boolean) newValue;
                 if (enabled) {
+                    requestNotificationPermissionIfNeeded();
                     if (!new PermissionUtil(getContext()).canAccessLocation()) {
                         // Request permission
                         permissionHelper.request(PermissionUtil.INITIAL_LOCATION_PERMS);
@@ -96,6 +108,14 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
                 } else new GeoUtil(activity).RemoveGeofences();
                 return true;
             });
+        }
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
         }
     }
 
