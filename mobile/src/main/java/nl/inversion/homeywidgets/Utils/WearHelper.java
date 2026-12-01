@@ -29,7 +29,7 @@ public class WearHelper {
 
         PutDataMapRequest putDataMapReq =
                 PutDataMapRequest.create(Constants.WEAR.PATH.WEBHOOK_EVENTS).setUrgent();
-        // Add changing data so message will be send
+        // Add changed data so message will be send
         putDataMapReq.getDataMap().putInt(Constants.WEAR.DATA.ID, new Random().nextInt(1200));
         putDataMapReq.getDataMap().putLong(Constants.WEAR.DATA.TIME, System.currentTimeMillis());
         putDataMapReq.getDataMap().putString(Constants.WEAR.DATA.WEBHOOK_LIST, webHookEventsAsSerial);

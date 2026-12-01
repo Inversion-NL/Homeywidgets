@@ -18,8 +18,8 @@ public  class LocationUtil {
         geocoder = new Geocoder(context, Locale.getDefault());
 
         addresses = geocoder.getFromLocation(latLng.latitude, latLng.longitude, 1);
-        if (addresses.size() > 0) return addresses.get(0);
-        else return null;
+        if (addresses != null && !addresses.isEmpty()) return addresses.get(0);
+        else throw new IOException();
     }
 
 }

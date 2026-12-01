@@ -107,7 +107,7 @@ public class MainActivity extends AppCompatActivity implements
             createListView();
             if (BuildConfig.DEBUG) {
                 setAdTestDevices();
-                Timber.plant(new Timber.DebugTree());
+                //Timber.plant(new Timber.DebugTree());
             }
         }
     }
@@ -213,7 +213,7 @@ public class MainActivity extends AppCompatActivity implements
                             webhookUtil.getAllWebhookEventsAsSerial()
                     );
         }
-        if (webhookEvents == null || webhookEvents.size() < 1) {
+        if (webhookEvents == null || webhookEvents.isEmpty()) {
             showNoWebhooksLayout(true);
         }
     }
@@ -240,7 +240,7 @@ public class MainActivity extends AppCompatActivity implements
 
         List<LocationInfo> locations = new GeoUtil(this).getLocations();
 
-        if (webhookEvents.size() == 1 && locations.size() > 0) showLastWebhookEventWarningDialog();
+        if (webhookEvents.size() == 1 && !locations.isEmpty()) showLastWebhookEventWarningDialog();
         else showDeleteWarningDialog(webhookEvent);
     }
 
@@ -255,7 +255,7 @@ public class MainActivity extends AppCompatActivity implements
                             adapter.data.remove(w);
                             adapter.notifyDataSetChanged();
                             webhookUtil.removeWebhookEvent(w);
-                            if (webhookEvents.size() < 1) showNoWebhooksLayout(true);
+                            if (webhookEvents.isEmpty()) showNoWebhooksLayout(true);
                             return;
                         }
                     }
@@ -281,47 +281,6 @@ public class MainActivity extends AppCompatActivity implements
         //noinspection HardCodedStringLiteral
         i.putExtra("webhookEventID", webhookEvent.getId());
         startActivityForResult(i, REQUEST_CODE_WEBHOOK_EDITOR);
-    }
-
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        // Inflate the menu; this adds items to the action bar if it is present.
-        getMenuInflater().inflate(R.menu.mainactivity_menu_toolbar, menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        int itemId = item.getItemId();
-        if (itemId == R.id.action_settings) {
-            Intent settings = new Intent(this, SettingsActivity.class);
-            startActivityForResult(settings, REQUEST_CODE_SETTINGS);
-            return true;
-        } else if (itemId == R.id.action_purchase) {
-            Intent purchase = new Intent(this, PurchaseActivity.class);
-            startActivity(purchase);
-            return true;
-        } else if (itemId == R.id.action_sendToWear) {
-            new WearHelper(this)
-                    .sendWebhooksToWear(
-                            true,
-                            webhookUtil.getAllWebhookEventsAsSerial()
-                    );
-            return true;
-        } else if (itemId == R.id.action_add_geofence) {
-            if (!hitVersionLimits()) startAddWebhookActivity();
-            return true;
-        } else if (itemId == R.id.action_report) {
-            Intent report = new Intent(this, ReportActivity.class);
-            startActivity(report);
-            return true;
-        } else if (itemId == R.id.action_geofences) {
-            if (webhookEvents != null)
-                if (webhookEvents.size() > 0) startGeofenceListActivity();
-                else showNoGeofencesWarningDialog();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     private boolean hitVersionLimits() {
@@ -400,6 +359,48 @@ public class MainActivity extends AppCompatActivity implements
         startActivityForResult(i, REQUEST_CODE_WEBHOOK_EDITOR);
     }
 
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        // Inflate the menu; this adds items to the action bar if it is present.
+        getMenuInflater().inflate(R.menu.mainactivity_menu_toolbar, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        int itemId = item.getItemId();
+        if (itemId == R.id.action_settings) {
+            Intent settings = new Intent(this, SettingsActivity.class);
+            startActivityForResult(settings, REQUEST_CODE_SETTINGS);
+            return true;
+        } else if (itemId == R.id.action_purchase) {
+            Intent purchase = new Intent(this, PurchaseActivity.class);
+            startActivity(purchase);
+            return true;
+        } else if (itemId == R.id.action_sendToWear) {
+            new WearHelper(this)
+                    .sendWebhooksToWear(
+                            true,
+                            webhookUtil.getAllWebhookEventsAsSerial()
+                    );
+            return true;
+        } else if (itemId == R.id.action_add_geofence) {
+            if (!hitVersionLimits()) startAddWebhookActivity();
+            return true;
+        } else if (itemId == R.id.action_report) {
+            Intent report = new Intent(this, ReportActivity.class);
+            startActivity(report);
+            return true;
+        } else if (itemId == R.id.action_geofences) {
+            if (webhookEvents != null)
+                if (webhookEvents.size() > 0) startGeofenceListActivity();
+                else showNoGeofencesWarningDialog();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
     @Override
     public void result(String result) {
         String message = HomeyWebhookErrorUtil.getHumanReadableResult(this, result);
@@ -463,35 +464,35 @@ public class MainActivity extends AppCompatActivity implements
 
     @Override
     public void onPermissionGranted(@NonNull String[] permissionName) {
-        Timber.d("onPermissionGranted");
+        //Timber.d("onPermissionGranted");
         geoUtil.setGeofenceEnabled(true);
     }
 
     @Override
     public void onPermissionDeclined(@NonNull String[] permissionName) {
-        Timber.d("onPermissionDeclined");
+        //Timber.d("onPermissionDeclined");
         geoUtil.setGeofenceEnabled(false);
     }
 
     @Override
     public void onPermissionPreGranted(@NonNull String permissionsName) {
-        Timber.d("onPermissionPreGranted");
+        //Timber.d("onPermissionPreGranted");
     }
 
     @Override
     public void onPermissionNeedExplanation(@NonNull String permissionName) {
-        Timber.d("onPermissionNeedExplanation");
+        //Timber.d("onPermissionNeedExplanation");
     }
 
     @Override
     public void onPermissionReallyDeclined(@NonNull String permissionName) {
-        Timber.d("onPermissionReallyDeclined");
+        //Timber.d("onPermissionReallyDeclined");
         geoUtil.setGeofenceEnabled(false);
     }
 
     @Override
     public void onNoPermissionNeeded() {
-        Timber.d("onNoPermissionNeeded");
+        //Timber.d("onNoPermissionNeeded");
         geoUtil.setGeofenceEnabled(true);
     }
 }

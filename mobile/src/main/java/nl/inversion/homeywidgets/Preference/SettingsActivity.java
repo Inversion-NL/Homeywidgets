@@ -30,7 +30,7 @@ public class SettingsActivity extends AppCompatActivity implements OnPermissionC
 
         GeoUtil geoUtil = new GeoUtil(this);
 
-        if (geoUtil.getEnabledGeofences().size() < 1) {
+        if (geoUtil.getEnabledGeofences().isEmpty()) {
             geoUtil.setGeofenceEnabled(false);
             Toast.makeText(this, R.string.geofencing_noEnabledGeofences_text, Toast.LENGTH_SHORT).show();
         }

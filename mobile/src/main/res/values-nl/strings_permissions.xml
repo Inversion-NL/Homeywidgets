@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_permission_locationPermisionDenied_title">Geen  probleem</string>
+    <string name="notification_permission_locationPermisionDenied_message1">Oke, geen probleem. Ik heb de geofences uitgeschakeld.</string>
+    <string name="notification_permission_locationPermisionDenied_message2">U kunt deze app nog steeds gebruiken om handmatig webhooks te starten vanuit de app of widgets</string>
+    <string name="notification_permission_locationPermisionDenied_message3">U kunt later eventueel nog de geofences activeren in de geofences editor.</string>
+    <string name="notification_permission_backgroundLocationPermisionDenied_permissionText">Altijd toestaan</string>
+    <string name="notification_permission_backgroundLocationPermisionDenied_message1">Voor geofences is uw toestemming nodig voor achtergrond locatie.</string>
+    <string name="notification_permission_backgroundLocationPermisionDenied_message2"><![CDATA[Ga naar <Rechten> en <Locatie> en verander de instelling naar: %s]]></string>
+</resources>

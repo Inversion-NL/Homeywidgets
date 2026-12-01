@@ -45,7 +45,7 @@ public class WidgetUtil {
     }
 
     private void updateWidgets(List<WidgetInfo> widgets) {
-        if (widgets.size() > 0) {
+        if (!widgets.isEmpty()) {
             int[] ids = new int[widgets.size()];
             int i = 0;
 

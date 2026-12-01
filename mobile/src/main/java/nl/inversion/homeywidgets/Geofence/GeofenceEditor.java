@@ -2,12 +2,9 @@ package nl.inversion.homeywidgets.Geofence;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
-import android.location.Criteria;
 import android.location.Location;
 import android.location.LocationManager;
-import android.net.Uri;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Button;
@@ -17,6 +14,10 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -32,15 +33,19 @@ import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.libraries.places.api.Places;
+import com.google.android.libraries.places.api.model.AutocompletePrediction;
 import com.google.android.libraries.places.api.model.Place;
-import com.google.android.libraries.places.api.model.TypeFilter;
-import com.google.android.libraries.places.widget.Autocomplete;
-import com.google.android.libraries.places.widget.AutocompleteActivity;
-import com.google.android.libraries.places.widget.model.AutocompleteActivityMode;
+import com.google.android.libraries.places.api.net.FetchPlaceRequest;
+import com.google.android.libraries.places.api.net.PlacesClient;
+import com.google.android.libraries.places.widget.PlaceAutocomplete;
+import com.google.android.libraries.places.widget.PlaceAutocompleteActivity;
 
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.UUID;
 
 import nl.inversion.api.Containers.WebhookEvent;
@@ -58,17 +63,18 @@ public class GeofenceEditor extends AppCompatActivity
     private LocationInfo locationInfo;
     private int action;
 
-    @SuppressWarnings("HardCodedStringLiteral")
     private static final String MAP_VIEW_BUNDLE_KEY = "MapViewBundleKey";
     private MapView mapView;
     private GoogleMap googleMap;
     private Marker mMarker;
-    private final int AUTOCOMPLETE_REQUEST_CODE = 1;
+    private final ActivityResultLauncher<Intent> autocompleteLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), this::onAutocompleteResult);
 
     private final int maxRadius = 500;
     private final int minRadius = 100;
     private String locationInfoId;
     private GeoUtil geoUtil;
+    private PlacesClient placesClient;
 
     public interface ACTION {
         int EDIT = 0;
@@ -89,17 +95,27 @@ public class GeofenceEditor extends AppCompatActivity
 
         geoUtil = new GeoUtil(this);
 
-        Bundle mapViewBundle = null;
-        if (savedInstanceState != null) {
-            mapViewBundle = savedInstanceState.getBundle(MAP_VIEW_BUNDLE_KEY);
-        }
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (checkDataFields()) {
+                    saveGeofence();
+                    finish();
+                }
+            }
+        });
+
+        Bundle mapViewBundle = savedInstanceState != null
+                ? savedInstanceState.getBundle(MAP_VIEW_BUNDLE_KEY)
+                : null;
 
         mapView = findViewById(R.id.mapView);
         mapView.onCreate(mapViewBundle);
 
         if (!Places.isInitialized()) {
-            Places.initialize(getApplicationContext(), getString(R.string.googleapikey), Locale.getDefault());
+            Places.initializeWithNewPlacesApiEnabled(getApplicationContext(), getString(R.string.googleapikey), Locale.getDefault());
         }
+        placesClient = Places.createClient(this);
 
         Button selectWebhooks = findViewById(R.id.selectWebhooks);
         selectWebhooks.setOnClickListener(v -> {
@@ -110,15 +126,11 @@ public class GeofenceEditor extends AppCompatActivity
         AppCompatImageView search = findViewById(R.id.search);
         search.setOnClickListener(view -> {
 
-            // Set the fields to specify which types of place data to
-            // return after the user has made a selection.
-            List<Place.Field> fields = Arrays.asList(Place.Field.ID, Place.Field.NAME, Place.Field.LAT_LNG);
-
-            Intent intent = new Autocomplete.IntentBuilder(
-                    AutocompleteActivityMode.OVERLAY, fields)
-                    .setTypeFilter(TypeFilter.GEOCODE)
+            Intent intent = new PlaceAutocomplete.IntentBuilder()
+                    //noinspection HardCodedStringLiteral
+                    .setTypesFilter(Collections.singletonList("geocode"))
                     .build(this);
-            startActivityForResult(intent, AUTOCOMPLETE_REQUEST_CODE);
+            autocompleteLauncher.launch(intent);
         });
 
         if (savedInstanceState == null) {
@@ -126,7 +138,6 @@ public class GeofenceEditor extends AppCompatActivity
             if (extras != null) {
                 //noinspection HardCodedStringLiteral
                 action = extras.getInt("action", ACTION.ADD);
-                //noinspection HardCodedStringLiteral
                 String locationInfoId = extras.getString("locationInfoId");
 
                 switch (action) {
@@ -216,25 +227,29 @@ public class GeofenceEditor extends AppCompatActivity
     private void getMyLocation() {
         googleMap.setMyLocationEnabled(true);
         LocationManager locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
-        Criteria criteria = new Criteria();
         if (locationManager != null) {
-            String provider = locationManager.getBestProvider(criteria, true);
-            if (provider != null) {
-                Location location = locationManager.getLastKnownLocation(provider);
-                if (location != null) {
-                    double latitude = location.getLatitude();
-                    double longitude = location.getLongitude();
+            Location location = getMostAccurateLastKnownLocation(locationManager);
+            if (location != null) {
+                LatLng latLng = new LatLng(location.getLatitude(), location.getLongitude());
 
-                    LatLng latLng = new LatLng(latitude, longitude);
+                MarkerOptions markerOptions = new MarkerOptions();
+                markerOptions.position(latLng);
 
-                    MarkerOptions markerOptions = new MarkerOptions();
-                    markerOptions.position(latLng);
-
-                    mMarker = googleMap.addMarker(markerOptions);
-                    googleMap.moveCamera(CameraUpdateFactory.newLatLng(latLng));
-                }
+                mMarker = googleMap.addMarker(markerOptions);
+                googleMap.moveCamera(CameraUpdateFactory.newLatLng(latLng));
             }
         }
+    }
+
+    // Returns the most accurate last known location from all enabled providers, or null
+    @Nullable
+    @SuppressLint("MissingPermission")
+    private Location getMostAccurateLastKnownLocation(LocationManager locationManager) {
+        return locationManager.getProviders(true).stream()
+                .map(locationManager::getLastKnownLocation)
+                .filter(Objects::nonNull)
+                .min(Comparator.comparingDouble(Location::getAccuracy))
+                .orElse(null);
     }
 
     private void editGeofence() {
@@ -277,20 +292,17 @@ public class GeofenceEditor extends AppCompatActivity
         CheckBox enabled = findViewById(R.id.enabled);
         enabled.setChecked(locationInfo.isEnabled());
 
-        int radius = locationInfo.getRadius();
-        if (radius > maxRadius) radius = maxRadius;
-        else if (radius < minRadius) radius = minRadius;
-        radius-=minRadius;
+        int clampedRadius = Math.max(minRadius, Math.min(maxRadius, locationInfo.getRadius()));
 
         EditText geofenceName = findViewById(R.id.geofence_name_input);
         geofenceName.setText(locationInfo.getName());
 
         final TextView radiusText = findViewById(R.id.geofence_radius_value);
-        radiusText.setText(String.valueOf(radius + minRadius));
+        radiusText.setText(String.valueOf(clampedRadius));
 
         SeekBar radiusSeekbar = findViewById(R.id.seekBar);
         radiusSeekbar.setMax(maxRadius - minRadius);
-        radiusSeekbar.setProgress(radius);
+        radiusSeekbar.setProgress(clampedRadius - minRadius);
         radiusSeekbar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -337,10 +349,7 @@ public class GeofenceEditor extends AppCompatActivity
         EditText geofenceName = findViewById(R.id.geofence_name_input);
 
         SeekBar radiusSeekbar = findViewById(R.id.seekBar);
-        int radius = radiusSeekbar.getProgress();
-        radius+= minRadius;
-        if (radius > maxRadius) radius = maxRadius;
-        else if (radius < minRadius) radius = minRadius;
+        int radius = Math.max(minRadius, Math.min(maxRadius, radiusSeekbar.getProgress() + minRadius));
 
         CheckBox triggerEnter = findViewById(R.id.geofence_triggerEnter_checkbox);
         CheckBox triggerExit = findViewById(R.id.geofence_triggerExit_checkbox);
@@ -391,7 +400,7 @@ public class GeofenceEditor extends AppCompatActivity
             return false;
         }
         if (webhookEventIds != null)
-            if (webhookEventIds.size() < 1 && enabled.isChecked()) {
+            if (webhookEventIds.isEmpty() && enabled.isChecked()) {
                 sendToast(getString(R.string.geofenceEditor_message_noWebhookEvents));
                 return false;
             }
@@ -431,48 +440,33 @@ public class GeofenceEditor extends AppCompatActivity
         );
     }
 
-    private void showNoLocationPermissionDialog() {
-
-        DialogUtil.simpleAlertWithOkAndCancelDialog(
-            this,
-            getString(R.string.permission_location_dialog_title),
-            getString(R.string.permission_location_dialog_message),
-                (dialog, which) -> {
-                    @SuppressWarnings("HardCodedStringLiteral") Intent myAppSettings = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
-                    myAppSettings.addCategory(Intent.CATEGORY_DEFAULT);
-                    myAppSettings.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(myAppSettings);
-                }, (dialog, which) -> {
-                    // Do nothing
-                });
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-
+    // Result of the Google Places autocomplete. The widget returns a prediction only,
+    // so the place location is fetched with the PlacesClient.
+    private void onAutocompleteResult(ActivityResult result) {
+        Intent data = result.getData();
         if (data == null) return;
 
-        // Result of the Google Geo auto complete
-        if (requestCode == AUTOCOMPLETE_REQUEST_CODE) {
-            if (resultCode == RESULT_OK) {
-                Place place = Autocomplete.getPlaceFromIntent(data);
-                if (place.getLatLng() == null) return;
+        if (result.getResultCode() == RESULT_OK) {
+            AutocompletePrediction prediction = PlaceAutocomplete.getPredictionFromIntent(data);
+            if (prediction == null) return;
 
-                MarkerOptions markerOptions = new MarkerOptions();
-                markerOptions.position(place.getLatLng());
-                if (mMarker != null) mMarker.remove();
-                mMarker = googleMap.addMarker(markerOptions);
-                googleMap.moveCamera(CameraUpdateFactory.newLatLng(place.getLatLng()));
+            List<Place.Field> fields = Arrays.asList(Place.Field.ID, Place.Field.DISPLAY_NAME, Place.Field.LOCATION);
+            placesClient.fetchPlace(FetchPlaceRequest.newInstance(prediction.getPlaceId(), fields))
+                    .addOnSuccessListener(response -> {
+                        LatLng latLng = response.getPlace().getLocation();
+                        if (latLng == null) return;
 
-
-            } else if (resultCode == AutocompleteActivity.RESULT_ERROR) {
-                // TODO: Handle the error.
-                Status status = Autocomplete.getStatusFromIntent(data);
-                Timber.i(status.getStatusMessage());
-            }
-            return;
+                        MarkerOptions markerOptions = new MarkerOptions();
+                        markerOptions.position(latLng);
+                        if (mMarker != null) mMarker.remove();
+                        mMarker = googleMap.addMarker(markerOptions);
+                        googleMap.moveCamera(CameraUpdateFactory.newLatLng(latLng));
+                    })
+                    .addOnFailureListener(e -> Timber.w(e, "Could not fetch place details"));
+        } else if (result.getResultCode() == PlaceAutocompleteActivity.RESULT_ERROR) {
+            Status status = PlaceAutocomplete.getResultStatusFromIntent(data);
+            if (status != null) Timber.i(status.getStatusMessage());
         }
-        super.onActivityResult(requestCode, resultCode, data);
     }
 
     @Override
@@ -488,7 +482,7 @@ public class GeofenceEditor extends AppCompatActivity
         int itemId = item.getItemId();
         if (itemId == android.R.id.home) {
             if (checkDataFields()) {
-                onBackPressed();
+                getOnBackPressedDispatcher().onBackPressed();
                 return false;
             } else return true;
         } else if (itemId == R.id.action_delete) {
@@ -500,20 +494,10 @@ public class GeofenceEditor extends AppCompatActivity
     }
 
     @Override
-    public void onBackPressed() {
-        if (checkDataFields()) {
-            saveGeofence();
-            super.onBackPressed();
-        }
-    }
-
-    @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
-        Bundle mapViewBundle = outState.getBundle(MAP_VIEW_BUNDLE_KEY);
-        if (mapViewBundle == null) {
-            mapViewBundle = new Bundle();
-            outState.putBundle(MAP_VIEW_BUNDLE_KEY, mapViewBundle);
-        }
+        Bundle existingBundle = outState.getBundle(MAP_VIEW_BUNDLE_KEY);
+        Bundle mapViewBundle = existingBundle != null ? existingBundle : new Bundle();
+        outState.putBundle(MAP_VIEW_BUNDLE_KEY, mapViewBundle);
 
         mapView.onSaveInstanceState(mapViewBundle);
 

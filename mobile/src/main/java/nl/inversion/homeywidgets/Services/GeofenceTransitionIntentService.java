@@ -51,14 +51,16 @@ public class GeofenceTransitionIntentService extends Service {
 
         try {
             GeofencingEvent geoFenceEvent = GeofencingEvent.fromIntent(intent);
-            if (geoFenceEvent.hasError()) {
+            if (geoFenceEvent == null) {
+                Timber.w("Intent does not contain a geofence event.");
+            } else if (geoFenceEvent.hasError()) {
                 Timber.e("Error: %s", geoFenceEvent.getErrorCode());
             } else {
                 Timber.d("Received geofence event.");
                 handleEnterExit(geoFenceEvent);
             }
         } finally {
-            stopForeground(true);
+            stopForeground(STOP_FOREGROUND_REMOVE);
         }
 
         stopSelf();
@@ -99,14 +101,14 @@ public class GeofenceTransitionIntentService extends Service {
                         if (locationFound.isTriggerExit()) {
                             List<String> id = locationFound.getWebhookEventIds();
                             List<WebhookEvent> webhookEvents = new WebhookUtil(this).getAllWebhookEventsById(id);
-                            if (webhookEvents.size() > 0 ) sendWebhookEvents(webhookEvents, locationFound, transitionType);
+                            if (!webhookEvents.isEmpty()) sendWebhookEvents(webhookEvents, locationFound, transitionType);
                         }
                     }
                 }
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            Timber.e(e, "Error handling geofence transition");
         }
     }
 

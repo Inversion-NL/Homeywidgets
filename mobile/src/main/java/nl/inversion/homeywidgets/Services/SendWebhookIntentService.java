@@ -29,22 +29,25 @@ public class SendWebhookIntentService extends IntentService {
     @Override
     protected void onHandleIntent(Intent intent) {
 
-        final String action = intent.getAction();
-        if (ACTION_SEND_WEBHOOK.equals(action)) {
+        final String action;
+        if (intent != null) {
+            action = intent.getAction();
+            if (ACTION_SEND_WEBHOOK.equals(action)) {
 
-            NotificationCompat.Builder builder = NotificationUtil.sendSimplePermanentNotification(
-                    getString(R.string.notification_geofence_waitWhileSending_title),
-                    getString(R.string.notification_geofence_waitWhileSending_message),
-                    getApplicationContext());
+                NotificationCompat.Builder builder = NotificationUtil.sendSimplePermanentNotification(
+                        getString(R.string.notification_geofence_waitWhileSending_title),
+                        getString(R.string.notification_geofence_waitWhileSending_message),
+                        getApplicationContext());
 
-            startForeground(2, builder.build());
+                startForeground(2, builder.build());
 
-            String webhookId = intent.getStringExtra(PARAM_WEBHOOK_ID);
-            if (!webhookId.isEmpty()) {
-                Timber.d("Send webhook request for webhook: %s", webhookId);
-                sendWebhookRequest(webhookId);
+                String webhookId = intent.getStringExtra(PARAM_WEBHOOK_ID);
+                if (webhookId != null && !webhookId.isEmpty()) {
+                    Timber.d("Send webhook request for webhook: %s", webhookId);
+                    sendWebhookRequest(webhookId);
+                }
+
             }
-
         }
     }
 
@@ -57,13 +60,13 @@ public class SendWebhookIntentService extends IntentService {
             @Override
             public void result(String result) {
                 // TODO Do something with result
-                stopForeground(true);
+                stopForeground(STOP_FOREGROUND_REMOVE);
             }
 
             @Override
             public void error(Exception e) {
                 // TODO Do something with result
-                stopForeground(true);
+                stopForeground(STOP_FOREGROUND_REMOVE);
             }
         });
     }

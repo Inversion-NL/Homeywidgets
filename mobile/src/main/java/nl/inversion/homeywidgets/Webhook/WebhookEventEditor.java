@@ -6,6 +6,7 @@ import android.view.MenuItem;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -40,6 +41,13 @@ public class WebhookEventEditor extends AppCompatActivity {
 
         webhookUtil = new WebhookUtil(this);
 
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                handleBack();
+            }
+        });
+
         // add back arrow to toolbar
         if (getSupportActionBar() != null){
             toolbar = getSupportActionBar();
@@ -51,7 +59,7 @@ public class WebhookEventEditor extends AppCompatActivity {
             if (extras != null) {
                 //noinspection HardCodedStringLiteral
                 action = extras.getInt("action", ACTION.ADD);
-                @SuppressWarnings("HardCodedStringLiteral") String webhookEventID = extras.getString("webhookEventID");
+                String webhookEventID = extras.getString("webhookEventID");
 
                 switch (action) {
                     case ACTION.EDIT:
@@ -67,12 +75,11 @@ public class WebhookEventEditor extends AppCompatActivity {
         }
     }
 
-    @Override
-    public void onBackPressed() {
+    private void handleBack() {
         if (checkDataFields()) {
             saveWebhookEvent();
             updateWidgets();
-            super.onBackPressed();
+            finish();
         }
     }
 
@@ -126,7 +133,7 @@ public class WebhookEventEditor extends AppCompatActivity {
         int itemId = item.getItemId();
         if (itemId == android.R.id.home) {
             if (checkDataFields()) {
-                onBackPressed();
+                getOnBackPressedDispatcher().onBackPressed();
                 return false;
             } else return true;
         } else if (itemId == R.id.action_delete) {
@@ -147,7 +154,7 @@ public class WebhookEventEditor extends AppCompatActivity {
     private void checkLastWebhookEvent() {
         List<LocationInfo> locations = new GeoUtil(this).getLocations();
         List<WebhookEvent> webhookEvents = webhookUtil.getWebhookEvents();
-        if (locations.size() > 0 && webhookEvents.size() == 1) showLastWebhookEventWarningDialog();
+        if (!locations.isEmpty() && webhookEvents.size() == 1) showLastWebhookEventWarningDialog();
         else showDeleteDialog();
     }
 

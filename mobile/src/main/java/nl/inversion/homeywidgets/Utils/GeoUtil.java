@@ -50,7 +50,6 @@ public class GeoUtil {
     private final GeofencingClient mGeofencingClient;
     private final PendingIntent mGeofencePendingIntent;
 
-    @SuppressWarnings("HardCodedStringLiteral")
     @SuppressLint("CommitPrefEdits")
     public GeoUtil(Context context) {
         this.context = context;
@@ -77,7 +76,7 @@ public class GeoUtil {
     public void startGeofences() {
         if (isGeofenceEnabled()) {
             final List<Geofence> mGeofenceList = getEnabledGeofences();
-            if (mGeofenceList != null && mGeofenceList.size() > 0) {
+            if (mGeofenceList != null && !mGeofenceList.isEmpty()) {
                 if (ActivityCompat.checkSelfPermission(
                         context,
                         Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
@@ -114,11 +113,8 @@ public class GeoUtil {
         }
 
         Intent intent = new Intent(context, GeofenceTransitionIntentService.class);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            return PendingIntent.getForegroundService(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT);
-        } else {
-            return PendingIntent.getService(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT);
-        }
+        // Mutable: Play services adds the geofence transition extras to this intent
+        return PendingIntent.getForegroundService(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
     }
 
     /**

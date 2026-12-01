@@ -12,23 +12,7 @@ public class BatteryUtil {
 
     public static int getBatteryPercentage(Context context) {
 
-        if (Build.VERSION.SDK_INT >= 21) {
-
-            BatteryManager bm = (BatteryManager) context.getSystemService(BATTERY_SERVICE);
-            return bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
-
-        } else {
-
-            IntentFilter iFilter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
-            Intent batteryStatus = context.registerReceiver(null, iFilter);
-
-            int level = batteryStatus != null ? batteryStatus.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) : -1;
-            int scale = batteryStatus != null ? batteryStatus.getIntExtra(BatteryManager.EXTRA_SCALE, -1) : -1;
-
-            double batteryPct = level / (double) scale;
-
-            return (int) (batteryPct * 100);
-        }
+        BatteryManager bm = (BatteryManager) context.getSystemService(BATTERY_SERVICE);
+        return bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
     }
-
 }

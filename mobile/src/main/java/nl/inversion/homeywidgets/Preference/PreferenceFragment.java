@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.media.RingtoneManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.widget.Toast;
@@ -24,11 +25,12 @@ import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
 public class PreferenceFragment extends PreferenceFragmentCompat {
 
     private final int REQUEST_CODE_ALERT_RINGTONE = 1;
-    private final String PREF_NOTIFICATION_SOUND = SharedPrefHelper.PREF_NOTIFICATION_SOUND;
-    private final String PREF_GEOFENCE_ENABLED = GeoUtil.PREF_GEOFENCE_ENABLED;
-    private final String PREF_APP_PERMISSIONS = "pref_permissions";
-    private final String PREF_PRIVACY_STATEMENT = "pref_privacy_statement";
-    private final String PREF_APP_BUILD_VERSION = "pref_app_buildVersion";
+    // Compile-time constants so they can be used as switch case labels
+    private static final String PREF_NOTIFICATION_SOUND = SharedPrefHelper.PREF_NOTIFICATION_SOUND;
+    private static final String PREF_GEOFENCE_ENABLED = GeoUtil.PREF_GEOFENCE_ENABLED;
+    private static final String PREF_APP_PERMISSIONS = "pref_permissions";
+    private static final String PREF_PRIVACY_STATEMENT = "pref_privacy_statement";
+    private static final String PREF_APP_BUILD_VERSION = "pref_app_buildVersion";
 
     private SharedPrefHelper sharedPrefHelper;
     private PermissionHelper permissionHelper;
@@ -55,32 +57,36 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
 
     @Override
     public boolean onPreferenceTreeClick(Preference preference) {
-        if (preference.getKey().equals(PREF_NOTIFICATION_SOUND)) {
-            return showNotificationSoundPicker();
-        } else if (preference.getKey().equals(PREF_APP_PERMISSIONS)) {
-            permissionHelper.openSettingsScreen();
-            return true;
-        } else if (preference.getKey().equals(PREF_PRIVACY_STATEMENT)) {
-            @SuppressWarnings("HardCodedStringLiteral") String url = "https://github.com/Inversion-NL/PrivacyPolicy/blob/master/README.md";
-            Intent i = new Intent(Intent.ACTION_VIEW);
-            i.setData(Uri.parse(url));
-            startActivity(i);
-            return true;
-        } else return super.onPreferenceTreeClick(preference);
+        switch (preference.getKey()) {
+            case PREF_NOTIFICATION_SOUND:
+                return showNotificationSoundPicker();
+            case PREF_APP_PERMISSIONS:
+                permissionHelper.openSettingsScreen();
+                return true;
+            case PREF_PRIVACY_STATEMENT: {
+                String url = "https://github.com/Inversion-NL/PrivacyPolicy/blob/master/README.md";
+                Intent i = new Intent(Intent.ACTION_VIEW);
+                i.setData(Uri.parse(url));
+                startActivity(i);
+                return true;
+            }
+            default:
+                return super.onPreferenceTreeClick(preference);
+        }
     }
 
     private void handleGeofenceEnable() {
-        final SwitchPreferenceCompat geofenceEnabled = (SwitchPreferenceCompat) findPreference(PREF_GEOFENCE_ENABLED);
+        final SwitchPreferenceCompat geofenceEnabled = findPreference(PREF_GEOFENCE_ENABLED);
         if (geofenceEnabled != null) {
             geofenceEnabled.setOnPreferenceChangeListener((preference, newValue) -> {
-                boolean enabled = (boolean) newValue;
+                boolean enabled = (Boolean) newValue;
                 if (enabled) {
                     if (!new PermissionUtil(getContext()).canAccessLocation()) {
                         // Request permission
                         permissionHelper.request(PermissionUtil.INITIAL_LOCATION_PERMS);
                     } else {
                         // We have permission!
-                        if (new GeoUtil(getContext()).getEnabledGeofences().size() > 0) new GeoUtil(activity).startGeofences();
+                        if (!new GeoUtil(getContext()).getEnabledGeofences().isEmpty()) new GeoUtil(activity).startGeofences();
                         else {
                             // No enabled geofences
                             Toast.makeText(activity, R.string.geofencing_noEnabledGeofences_text, Toast.LENGTH_SHORT).show();
@@ -102,7 +108,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
 
         String existingValue = sharedPrefHelper.getNotificationSound();
         if (existingValue != null) {
-            if (existingValue.length() == 0) {
+            if (existingValue.isEmpty()) {
                 // Select "Silent"
                 intent.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, (Uri) null);
             } else {
@@ -120,7 +126,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == REQUEST_CODE_ALERT_RINGTONE && data != null) {
-            Uri ringtone = data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
+            Uri ringtone = getPickedRingtone(data);
             if (ringtone != null) {
                 sharedPrefHelper.setNotificationSound(ringtone);
             } else {
@@ -132,14 +138,22 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         }
     }
 
+    @SuppressWarnings("deprecation")
+    private static Uri getPickedRingtone(Intent data) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri.class);
+        }
+        return data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
+    }
+
     @SuppressWarnings("ConstantConditions")
     private String appVersion() {
-        String version = "v0.0.0";
         try {
             PackageInfo pInfo = getActivity().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
-            version = pInfo.versionName;
-        } catch (Exception ignored){}
-        return version;
+            return pInfo.versionName;
+        } catch (Exception ignored) {
+            return "v0.0.0";
+        }
     }
 
 }

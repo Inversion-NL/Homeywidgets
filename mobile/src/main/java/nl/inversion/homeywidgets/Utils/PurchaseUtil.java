@@ -127,7 +127,7 @@ public class PurchaseUtil {
         if (!prefs.contains(PREF_OWNED_PRODUCTS)) return list;
 
         Set<String> set = prefs.getStringSet(PREF_OWNED_PRODUCTS, new HashSet<>());
-        if (set != null) list.addAll(set);
+        list.addAll(set);
         return list;
     }
 

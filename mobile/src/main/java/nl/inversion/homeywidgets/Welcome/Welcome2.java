@@ -47,13 +47,8 @@ public class Welcome2 extends Fragment {
 
         //noinspection HardCodedStringLiteral
         String link = "<a href=https://apps.athom.com/app/webhook.manager>Homey webhook manager app</a>";
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            ((TextView) view.findViewById(R.id.welcome_link)).setMovementMethod(LinkMovementMethod.getInstance());
-            ((TextView) view.findViewById(R.id.welcome_link)).setText(Html.fromHtml(link, Html.FROM_HTML_MODE_LEGACY));
-        } else {
-            ((TextView) view.findViewById(R.id.welcome_link)).setMovementMethod(LinkMovementMethod.getInstance());
-            ((TextView) view.findViewById(R.id.welcome_link)).setText(Html.fromHtml(link));
-        }
+        ((TextView) view.findViewById(R.id.welcome_link)).setMovementMethod(LinkMovementMethod.getInstance());
+        ((TextView) view.findViewById(R.id.welcome_link)).setText(Html.fromHtml(link, Html.FROM_HTML_MODE_LEGACY));
 
         return view;
     }

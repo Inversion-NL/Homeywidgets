@@ -13,8 +13,10 @@ import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
@@ -22,6 +24,7 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.fastaccess.permission.base.PermissionHelper;
 import com.fastaccess.permission.base.callback.OnPermissionCallback;
+
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.MobileAds;
@@ -57,12 +60,19 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
 
     private List<LocationInfo> locations;
     private GeofenceLocationAdapter adapter;
-    private final int geofenceEditor_requestCode = 777;
     @SuppressWarnings("FieldCanBeLocal")
     private final int PLAY_SERVICES_RESOLUTION_REQUEST = 12;
     private boolean googleApiAvailable;
     private GeoUtil geoUtil;
     private PurchaseUtil purchaseUtil;
+    private final ActivityResultLauncher<Intent> geofenceEditorLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                locations = geoUtil.getLocations();
+                adapter.notifyDataSetChanged();
+                adapter.notifyDataSetInvalidated();
+                createListView();
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,6 +81,12 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
 
         geoUtil = new GeoUtil(this);
         purchaseUtil = new PurchaseUtil(this);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                handleBack();
+            }
+        });
         PermissionHelper permissionHelper = PermissionHelper.getInstance(this);
 
         GoogleApiAvailability googleApi = GoogleApiAvailability.getInstance();
@@ -171,20 +187,19 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
     protected void onResume() {
         super.onResume();
 
-        showNoGeofenceLayout(locations == null || locations.size() < 1);
+        showNoGeofenceLayout(locations == null || locations.isEmpty());
     }
 
-    @Override
-    public void onBackPressed() {
-        if (geoUtil.getEnabledGeofences().size() < 1 && geoUtil.isGeofenceEnabled()) {
+    private void handleBack() {
+        if (geoUtil.getEnabledGeofences().isEmpty() && geoUtil.isGeofenceEnabled()) {
 
             // Geofencing enabled but no enabled geofences...
             geoUtil.setGeofenceEnabled(false);
             geoUtil.RemoveGeofences();
             Toast.makeText(this, R.string.geofencing_noEnabledGeofences_text, Toast.LENGTH_SHORT).show();
-            super.onBackPressed();
+            finish();
 
-        } else if (geoUtil.getEnabledGeofences().size() > 0 && !geoUtil.isGeofenceEnabled()) {
+        } else if (!geoUtil.getEnabledGeofences().isEmpty() && !geoUtil.isGeofenceEnabled()) {
 
             // 1 or more enabled geofences but geofencing isn't enabled...
 
@@ -200,13 +215,13 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
                     (dialog, which) -> {
                         // Ok
                         geoUtil.setGeofenceEnabled(true);
-                        super.onBackPressed();
+                        finish();
                     }, (dialog, which) -> {
                         // Cancel
-                        super.onBackPressed();
+                        finish();
                     }
             );
-        } else super.onBackPressed();
+        } else finish();
     }
 
     private void createListView() {
@@ -261,7 +276,7 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
         i.putExtra("action", action);
         if (locationInfo != null) //noinspection HardCodedStringLiteral
             i.putExtra("locationInfoId", locationInfo.getId());
-        startActivityForResult(i, geofenceEditor_requestCode);
+        geofenceEditorLauncher.launch(i);
     }
 
     private void removeGeofence(final LocationInfo locationInfo) {
@@ -302,9 +317,8 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
 
 
         // Add (copy) to name
-        String name = temp.getName();
         //noinspection HardCodedStringLiteral
-        name = name + String.format(" (%s)", getString(R.string.copyWebhookEvent_copy_addendum).toLowerCase());
+        String name = temp.getName() + String.format(" (%s)", getString(R.string.copyWebhookEvent_copy_addendum).toLowerCase());
         temp.setName(name);
 
         // Generate new random ID
@@ -343,12 +357,12 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
         enableGeofences.setChecked(geoUtil.isGeofenceEnabled());
         enableGeofences.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (isChecked) {
-                if (adapter.data.size() < 1) {
+                if (adapter.data.isEmpty()) {
                     // When there are no geofences made
                     Toast.makeText(GeofenceListActivity.this, R.string.geofenceList_message_addGeofencesFirst, Toast.LENGTH_SHORT).show();
                     enableGeofences.setChecked(false);
                     geoUtil.RemoveGeofences();
-                } else if (geoUtil.getEnabledGeofences().size() < 1) {
+                } else if (geoUtil.getEnabledGeofences().isEmpty()) {
                     // When there are geofences made but non enabled
                     Toast.makeText(GeofenceListActivity.this, R.string.geofenceList_message_enableGeofencesFirst, Toast.LENGTH_SHORT).show();
                     enableGeofences.setChecked(false);
@@ -428,23 +442,12 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
         if (itemId == android.R.id.home) {
-            onBackPressed();
+            getOnBackPressedDispatcher().onBackPressed();
         } else if (itemId == R.id.action_add_geofence) {
             if (!hitVersionLimits()) startGeofenceEditor(null, GeofenceEditor.ACTION.ADD);
             return true;
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        if (requestCode == geofenceEditor_requestCode) {
-            locations = geoUtil.getLocations();
-            adapter.notifyDataSetChanged();
-            adapter.notifyDataSetInvalidated();
-            createListView();
-        }
-        super.onActivityResult(requestCode, resultCode, data);
     }
 
     @Override

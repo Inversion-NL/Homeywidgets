@@ -68,10 +68,8 @@ public class SharedPrefHelper {
     Uri getNotificationSoundUri() {
         Uri defaultNotificationSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
         String sound = prefs.getString(PREF_NOTIFICATION_SOUND, "");
-        if (sound != null) {
-            if (sound.isEmpty()) return defaultNotificationSound;
-            else return Uri.parse(sound);
-        } else return defaultNotificationSound;
+        if (sound.isEmpty()) return defaultNotificationSound;
+        else return Uri.parse(sound);
     }
 
     public void setNotificationSound(Uri uri) {

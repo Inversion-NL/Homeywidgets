@@ -22,7 +22,6 @@ public class WebhookUtil {
     private final SharedPreferences sharedPrefs;
     private final SharedPreferences.Editor editor;
 
-    @SuppressWarnings("HardCodedStringLiteral")
     @SuppressLint("CommitPrefEdits")
     public WebhookUtil(Context context) {
         sharedPrefs = PreferenceManager.getDefaultSharedPreferences(context);

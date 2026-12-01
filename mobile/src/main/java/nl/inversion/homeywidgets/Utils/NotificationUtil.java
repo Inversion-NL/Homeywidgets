@@ -8,16 +8,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
-import android.os.Build;
 import android.service.notification.StatusBarNotification;
 
-import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
 
 import nl.inversion.homeywidgets.MainActivity;
 import nl.inversion.homeywidgets.R;
 
-@SuppressWarnings({"unused", "RedundantSuppression"})
+@SuppressWarnings({"RedundantSuppression"})
 public class NotificationUtil {
 
     @SuppressWarnings({"FieldCanBeLocal", "HardCodedStringLiteral"})
@@ -49,9 +47,7 @@ public class NotificationUtil {
 
         try {
             NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                CreateChannel(CHANNEL_ID, priority, false, context);
-            }
+            CreateChannel(CHANNEL_ID, priority, false, context);
 
             NotificationCompat.Builder builder =
                 new NotificationCompat.Builder(context, CHANNEL_ID)
@@ -64,24 +60,22 @@ public class NotificationUtil {
                     .setGroup(notificationGroup)
                     .setAutoCancel(true);
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                int nrOfNotifications = 1;
-                StatusBarNotification[] activeNotifications = new StatusBarNotification[0];
-                if (mNotificationManager != null) {
-                    activeNotifications = mNotificationManager.getActiveNotifications();
-                }
-                if (activeNotifications != null) {
-                    nrOfNotifications = activeNotifications.length;
-                }
-                builder.setNumber(nrOfNotifications);
+            int nrOfNotifications = 1;
+            StatusBarNotification[] activeNotifications = new StatusBarNotification[0];
+            if (mNotificationManager != null) {
+                activeNotifications = mNotificationManager.getActiveNotifications();
             }
+            if (activeNotifications != null) {
+                nrOfNotifications = activeNotifications.length;
+            }
+            builder.setNumber(nrOfNotifications);
 
             builder.setSound(sharedPrefHelper.getNotificationSoundUri());
 
             Intent targetIntent = new Intent(context, MainActivity.class);
             if (webhookId > -1) //noinspection HardCodedStringLiteral
                 targetIntent.putExtra("TARGET_WEBHOOK", webhookId);
-            PendingIntent contentIntent = PendingIntent.getActivity(context, 0, targetIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+            PendingIntent contentIntent = PendingIntent.getActivity(context, 0, targetIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             builder.setContentIntent(contentIntent);
 
             if (mNotificationManager != null) {
@@ -98,20 +92,18 @@ public class NotificationUtil {
     public static NotificationCompat.Builder sendSimplePermanentNotification(String title, String text, final Context context) {
         NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            CreateChannel(CHANNEL_ID, NotificationUtil.PRIORITY.DEFAuLT, true, context);
-        }
+        CreateChannel(CHANNEL_ID, PRIORITY.DEFAuLT, true, context);
 
         PendingIntent pendingIntent = PendingIntent.getActivity(context, 0,
                 new Intent(context, MainActivity.class)
                         .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                0);
+                PendingIntent.FLAG_IMMUTABLE);
 
         PendingIntent pendingCloseIntent = PendingIntent.getActivity(context, 0,
                 new Intent(context, MainActivity.class)
                         .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
                         .setAction(NOTIFICATION_CLOSE_ACTION),
-                0);
+                PendingIntent.FLAG_IMMUTABLE);
 
         return new NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.widgets_black_24x24)
@@ -127,7 +119,6 @@ public class NotificationUtil {
     }
 
     @SuppressWarnings("SameParameterValue")
-    @RequiresApi(api = Build.VERSION_CODES.O)
     private static void CreateChannel(String channelId, int priority, boolean backgroundProcess, Context context) {
 
         GeoUtil geoUtil = new GeoUtil(context);
@@ -154,23 +145,21 @@ public class NotificationUtil {
     }
 
     private static int GetPriority(int priority) {
-        int prio = 0;
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
-            prio = NotificationManager.IMPORTANCE_DEFAULT;
-            switch (priority) {
-                case 1:
-                    prio = NotificationManager.IMPORTANCE_HIGH;
-                    break;
-                case 2:
-                    prio = NotificationManager.IMPORTANCE_MAX;
-                    break;
-                case -1:
-                    prio = NotificationManager.IMPORTANCE_LOW;
-                    break;
-                case -2:
-                    prio = NotificationManager.IMPORTANCE_MIN;
-                    break;
-            }
+        int prio;
+        prio = NotificationManager.IMPORTANCE_DEFAULT;
+        switch (priority) {
+            case 1:
+                prio = NotificationManager.IMPORTANCE_HIGH;
+                break;
+            case 2:
+                prio = NotificationManager.IMPORTANCE_MAX;
+                break;
+            case -1:
+                prio = NotificationManager.IMPORTANCE_LOW;
+                break;
+            case -2:
+                prio = NotificationManager.IMPORTANCE_MIN;
+                break;
         }
         return prio;
     }

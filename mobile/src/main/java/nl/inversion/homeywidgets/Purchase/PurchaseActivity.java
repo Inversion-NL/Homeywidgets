@@ -69,24 +69,21 @@ public class PurchaseActivity extends AppCompatActivity implements BillingProces
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.action_restore:
-                if (readyToPurchase) bp.loadOwnedPurchasesFromGoogle();
-                else {
-                    showListView(false);
-                    showWaitLayout(false);
-                    showErrorLayout(true, getString(R.string.purchase_GoogleConnection_notReady));
-                }
-                return true;
-
-            case android.R.id.home:
-                super.onBackPressed();
-                return true;
-
-            default:
-                return super.onOptionsItemSelected(item);
-
+        // if-else instead of switch: R.id values are not compile-time constants (nonFinalResIds)
+        int itemId = item.getItemId();
+        if (itemId == R.id.action_restore) {
+            if (readyToPurchase) bp.loadOwnedPurchasesFromGoogle();
+            else {
+                showListView(false);
+                showWaitLayout(false);
+                showErrorLayout(true, getString(R.string.purchase_GoogleConnection_notReady));
+            }
+            return true;
+        } else if (itemId == android.R.id.home) {
+            super.onBackPressed();
+            return true;
         }
+        return super.onOptionsItemSelected(item);
     }
 
     private void showWaitLayout(boolean show) {
