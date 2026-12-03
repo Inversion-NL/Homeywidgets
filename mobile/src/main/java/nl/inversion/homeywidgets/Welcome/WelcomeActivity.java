@@ -12,6 +12,7 @@ import com.github.appintro.model.SliderPage;
 
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
+import nl.inversion.homeywidgets.Utils.WindowInsetsUtil;
 
 public class WelcomeActivity extends AppIntro2 {
 
@@ -23,15 +24,18 @@ public class WelcomeActivity extends AppIntro2 {
         sliderPage.setTitle(getString(R.string.welcome1_welcome_message1));
         sliderPage.setDescription(getString(R.string.welcome1_welcome_message2));
         sliderPage.setImageDrawable(R.drawable.homey);
-        sliderPage.setBackgroundColor(getResources().getColor(R.color.white));
-        sliderPage.setTitleColor(getResources().getColor(android.R.color.tab_indicator_text));
-        sliderPage.setDescriptionColor(getResources().getColor(android.R.color.tab_indicator_text));
+        sliderPage.setBackgroundColor(getResources().getColor(R.color.surface_background));
+        sliderPage.setTitleColor(getResources().getColor(R.color.color_on_surface));
+        sliderPage.setDescriptionColor(getResources().getColor(R.color.color_on_surface));
         addSlide(AppIntroFragment.newInstance(sliderPage));
 
         addSlide(Welcome2.newInstance());
         addSlide(Welcome3.newInstance());
 
-        setIndicatorColor(getResources().getColor(android.R.color.tab_indicator_text),getResources().getColor(android.R.color.tab_indicator_text));
+        setIndicatorColor(
+                getResources().getColor(R.color.colorPrimary),
+                getResources().getColor(R.color.colorPrimary));
+        WindowInsetsUtil.applySystemBarInsets(this);
     }
 
     @Override

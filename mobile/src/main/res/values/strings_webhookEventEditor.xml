@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Webhook Event Editor activity -->
+    <string name="webhookEventEditor_activity_title">Webhook Event Editor</string>
+    <string name="webhookEventEditor_header_name">Name</string>
+    <string name="webhookEventEditor_header_description">Description</string>
+    <string name="webhookEventEditor_hint_name">Webhook event</string>
+    <string name="webhookEventEditor_hint_description">Description of the webhook event</string>
+    <string name="webhookEventEditor_header_event">Event</string>
+    <string name="webhookEventEditor_header_data1">Data1</string>
+    <string name="webhookEventEditor_header_data2">Data2</string>
+    <string name="webhookEventEditor_header_data3">Data3</string>
+    <string name="webhookEventEditor_hint_event">lights</string>
+    <string name="webhookEventEditor_hint_data1">living room</string>
+    <string name="webhookEventEditor_hint_data2">on</string>
+    <string name="webhookEventEditor_hint_data3">tv</string>
+    <string name="webhookEventEditor_webhook_noName">Webhook event should have a name</string>
+    <string name="webhookEventEditor_webhook_noEvent">Webhook event should have an event</string>
+    <string name="webhookEventEditor_webhook_noData1">Webhook event should at least have data1</string>
+    <string name="webhookEventEditor_dialog_discard_title">Discard changes?</string>
+    <string name="webhookEventEditor_dialog_discard_message">Are you sure you\'d like to discard the changes?</string>
+    <string name="webhookEventEditor_dialog_delete_title">Delete webhook event?</string>
+    <string name="webhookEventEditor_dialog_delete_message">Are you sure you want to delete this webhook event?</string>
+    <string name="webhookEventEditor_toolbar_title">Add webhook event</string>
+    <string name="webhookEventEditor_add_webhook">Add webhook event</string>
+    <string name="webhookEventEditor_noWebhooks">Webhook events use webhooks. There are no webhooks events created yet. \nCreate one?</string>
+</resources>

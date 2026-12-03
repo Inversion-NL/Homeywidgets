@@ -1,5 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="notification_geofence_channel_description">"Geofence meldingen"</string>
+    <string name="notification_geofence_errorSendingWebhook_title">"Er ging iets fout"</string>
+    <string name="notification_geofence_errorSendingWebhook_text">"Er ging iets fout bij het versturen van webhook %s"</string>
+    <string name="notification_geofence_enter_title">"Betreed %s"</string>
+    <string name="notification_geofence_enter_and_exit_text">"Verstuur webhook naar de volgende webhooks: %s"</string>
+    <string name="notification_geofence_exit_title">"Verlaat %s"</string>
+    <string name="notification_geofence_waitWhileSending_message">"Wacht a.u.b. terwijl Homey Widgets uw webhook verstuurd"</string>
+    <string name="notification_geofence_waitWhileSending_title">Moment aub…</string>
+    <string name="notification_geofence_action_stop">"Stop"</string>
+    <string name="notification_group_name">Geofence</string>
     <string name="notification_webhook_welcome_title">Welkom!</string>
     <string name="notification_webhook_welcome_message1">Aangezien u nieuw bent hier, kunt u hier uw eerste webhook maken.</string>
     <string name="notification_webhook_welcome_message2">Wilt u er nu een toevoegen?</string>

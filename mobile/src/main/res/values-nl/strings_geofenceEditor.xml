@@ -1,0 +1,28 @@
+<resources>
+    <string name="geofenceEditor_title_addLocation">"Locatie toevoegen"</string>
+    <string name="geofenceEditor_webhookEventPicker_title">"Selecteer webhook event(s)"</string>
+    <string name="geofenceEditor_message_noWebhookEvents">"Selecteer een webhook voor elke ingeschakelde trigger"</string>
+    <string name="geofenceEditor_message_geofence_noName">"Deze goefence moet een naam hebben"</string>
+    <string name="geofenceEditor_message_geofence_noTrigger">"Tenminste een actie moet ingeschakeld zijn als de geofence ingeschakeld is"</string>
+    <string name="geofenceEditor_dialog_deleteLocation_title">"Verwijder locatie?"</string>
+    <string name="geofenceEditor_dialog_deleteLocation_message">"Weet je zeker dat je deze locatie wilt verwijderen?"</string>
+    <string name="geofenceEditor_dialog_discard_title">"Wijzigingen verwijderen?"</string>
+    <string name="geofenceEditor_dialog_discard_message">"Weet je zeker dat je de wijzigingen niet wilt opslaan?"</string>
+    <string name="geofenceEditor_dialog_locationAccess_title">"Toegang tot locatie nodig"</string>
+    <string name="geofenceEditor_dialog_locationAccess_message">"Om geofences te gebruiken heeft deze applicatie toegang tot uw locatie nodig"</string>
+    <string name="geofenceEditor_checkboxEnabled_text">"Ingeschakeld"</string>
+    <string name="geofenceEditor_name_header_text">"Naam"</string>
+    <string name="geofenceEditor_nameInput_hint">"Thuis"</string>
+    <string name="geofenceEditor_radiusText_text">"Radius"</string>
+    <string name="geofenceEditor_checkboxEnter_text">"Start bij binnenkomen"</string>
+    <string name="geofenceEditor_checkboxExit_text">"Start bij verlaten"</string>
+    <string name="geofenceEditor_button_selectEnterWebhooks_text">"Bij binnenkomst"</string>
+    <string name="geofenceEditor_button_selectExitWebhooks_text">"Bij verlaten"</string>
+    <string name="geofenceEditor_enterWebhookPicker_title">"Webhooks bij binnenkomst"</string>
+    <string name="geofenceEditor_exitWebhookPicker_title">"Webhooks bij verlaten"</string>
+    <string name="geofenceEditor_multipleWebhooks">"Meerdere webhooks"</string>
+    <string name="dialog_limit_reached_geofences_title">Limiet bereikt</string>
+    <string name="dialog_limit_reached_geofences_message1">Het maximum aantal geofences in deze versie is %1$d</string>
+    <string name="dialog_limit_reached_geofences_message2">Wil je extra geofences en eventueel extra functies kopen?</string>
+    <string name="dialog_limit_reached_geofences_message3">Dit ondersteund de ontwikkelaar ook het bouwen van de app in zijn vrije tijd.</string>
+</resources>

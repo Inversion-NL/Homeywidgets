@@ -10,6 +10,7 @@ import com.fastaccess.permission.base.callback.OnPermissionCallback;
 
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.GeoUtil;
+import nl.inversion.homeywidgets.Utils.WindowInsetsUtil;
 
 public class SettingsActivity extends AppCompatActivity implements OnPermissionCallback {
 
@@ -17,6 +18,7 @@ public class SettingsActivity extends AppCompatActivity implements OnPermissionC
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
+        WindowInsetsUtil.applySystemBarInsets(this);
 
         getSupportFragmentManager()
                 .beginTransaction()

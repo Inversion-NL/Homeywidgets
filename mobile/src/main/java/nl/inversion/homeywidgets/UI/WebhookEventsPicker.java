@@ -2,13 +2,13 @@ package nl.inversion.homeywidgets.UI;
 
 import android.content.Context;
 
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import nl.inversion.api.Containers.WebhookEvent;
-import nl.inversion.homeywidgets.R;
 
 public class WebhookEventsPicker {
 
@@ -16,51 +16,40 @@ public class WebhookEventsPicker {
     private DismissListener dismissListener;
     private final AlertDialog.Builder builder;
 
-    public WebhookEventsPicker(final Context context, final List<WebhookEvent> webhookEvents, List<String> selectedWebhooksIds) {
-
+    public WebhookEventsPicker(
+            final Context context,
+            final List<WebhookEvent> webhookEvents,
+            List<String> selectedWebhookIds,
+            @StringRes int titleResource
+    ) {
         this.webhookEvents = webhookEvents;
 
-        final String[] webhookNames = new String[webhookEvents.size()];
-        final List<String> selectedWebhookNames= new ArrayList<>();
-
-        // Create a list of which checkbox should be checked in the list
-        boolean[] checkedItems = getSelectedWebhooks(selectedWebhooksIds);
+        String[] webhookNames = new String[webhookEvents.size()];
+        List<String> selectedIds = selectedWebhookIds == null
+                ? new ArrayList<>()
+                : new ArrayList<>(selectedWebhookIds);
+        boolean[] checkedItems = getSelectedWebhooks(selectedWebhookIds);
 
         for (int i = 0; i < webhookEvents.size(); i++) {
-            // Create a list of webhook names
             webhookNames[i] = webhookEvents.get(i).getName();
-
-            // Also create a list of ID's which were selected
-            if (checkedItems != null) {
-                if (checkedItems[i]) selectedWebhookNames.add(webhookEvents.get(i).getName());
-            } // checkedItems should be null when there are no checked items
         }
 
         builder = new AlertDialog.Builder(context);
-        builder.setTitle(R.string.geofenceEditor_webhookEventPicker_title);
+        builder.setTitle(titleResource);
         builder.setMultiChoiceItems(webhookNames, checkedItems, (dialog, which, isChecked) -> {
-            if (isChecked) selectedWebhookNames.add(webhookNames[which]);
-            else selectedWebhookNames.remove(webhookNames[which]);
-        });
-        builder.setPositiveButton(android.R.string.ok, (dialog, which) -> {
-            // This is handled by the dismiss listener
-        });
-        builder.setOnDismissListener(dialog -> {
-            if (dismissListener != null) {
-                List<String> ids = getIdsFromNames(selectedWebhookNames);
-                dismissListener.onDismiss(ids);
+            String webhookId = webhookEvents.get(which).getId();
+            if (isChecked) {
+                if (!selectedIds.contains(webhookId)) selectedIds.add(webhookId);
+            } else {
+                selectedIds.remove(webhookId);
             }
         });
-    }
-
-    private List<String> getIdsFromNames(List<String> selectedWebhookNames){
-        List<String> selectedWebhookIds = new ArrayList<>();
-
-        for (WebhookEvent w : webhookEvents) {
-            if (selectedWebhookNames.contains(w.getName())) selectedWebhookIds.add(w.getId());
-        }
-
-        return selectedWebhookIds;
+        builder.setPositiveButton(android.R.string.ok, (dialog, which) -> {
+            // The final selection is delivered by the dismiss listener.
+        });
+        builder.setOnDismissListener(dialog -> {
+            if (dismissListener != null) dismissListener.onDismiss(new ArrayList<>(selectedIds));
+        });
     }
 
     private boolean[] getSelectedWebhooks(List<String> selectedWebhooksIds) {

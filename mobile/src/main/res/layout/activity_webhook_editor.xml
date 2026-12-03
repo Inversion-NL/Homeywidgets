@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".Webhook.WebhookEditor">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="16dp"
+        android:layout_marginTop="20dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="15dp"
+            android:layout_marginEnd="15dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/webhook_name_header"
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:text="@string/webhookEditor_header_name" />
+
+            <EditText
+                android:id="@+id/webhook_name_input"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_weight="1"
+                android:ems="10"
+                android:hint="@string/webhookEditor_hint_name"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences|textAutoCorrect" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginStart="15dp"
+            android:layout_marginEnd="15dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/webhook_description_header"
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:text="@string/webhookEditor_header_description" />
+
+            <EditText
+                android:id="@+id/webhook_description_input"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_weight="1"
+                android:ems="10"
+                android:gravity="top|start"
+                android:hint="@string/webhookEditor_hint_description"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences|textAutoCorrect|textMultiLine" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginStart="15dp"
+            android:layout_marginEnd="15dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/webhook_id_header"
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:text="@string/webhookEditor_header_webhook_id" />
+
+            <EditText
+                android:id="@+id/webhook_id_input"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_weight="1"
+                android:ems="10"
+                android:hint="@string/webhookEditor_hint_id"
+                android:importantForAutofill="no"
+                android:inputType="textCapCharacters|textNoSuggestions" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginStart="15dp"
+            android:layout_marginEnd="15dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/webhook_token_header"
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:text="@string/webhookEditor_header_token" />
+
+            <EditText
+                android:id="@+id/webhook_token_input"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_weight="1"
+                android:ems="10"
+                android:hint="@string/webhookEditor_hint_token"
+                android:importantForAutofill="no"
+                android:inputType="textCapCharacters|textNoSuggestions" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/button_test_webhook"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="15dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginEnd="15dp"
+            android:text="@string/webhookEditor_test" />
+
+    </LinearLayout>
+</ScrollView>

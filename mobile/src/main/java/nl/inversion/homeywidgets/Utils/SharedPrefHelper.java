@@ -17,10 +17,10 @@ public class SharedPrefHelper {
     private final SharedPreferences prefs;
 
     public static final String PREF_NOTIFICATION_SOUND = "pref_notification_sound";
-    private final String PREF_THEME_DARK_ENABLED = "pref_themeDarkEnabled";
     private final String PREF_FIRST_START = "pref_isFirstStart";
 
     private final String PREF_PRIVACY_ANALYTICS_DISABLED = "pref_privacy_disableAnalytics";
+    private final String PREF_WEBHOOK_EVENT_GEOFENCE_NOTICE_SHOWN = "pref_webhook_event_geofence_notice_shown";
 
     @SuppressLint("CommitPrefEdits")
     public SharedPrefHelper(Context context) {
@@ -35,15 +35,6 @@ public class SharedPrefHelper {
 
     public void setFirstStart(boolean isFirstStart) {
         editor.putBoolean(PREF_FIRST_START, isFirstStart);
-        editor.apply();
-    }
-
-    public boolean isDarkThemeEnabled() {
-        return prefs.getBoolean(PREF_THEME_DARK_ENABLED, false);
-    }
-
-    public void setDarkThemeEnabled(boolean enabled) {
-        editor.putBoolean(PREF_THEME_DARK_ENABLED, enabled);
         editor.apply();
     }
 
@@ -79,6 +70,15 @@ public class SharedPrefHelper {
 
     public void setNotificationSound(String uri) {
         editor.putString(PREF_NOTIFICATION_SOUND, uri);
+        editor.apply();
+    }
+
+    public boolean isWebhookEventGeofenceNoticeShown() {
+        return prefs.getBoolean(PREF_WEBHOOK_EVENT_GEOFENCE_NOTICE_SHOWN, false);
+    }
+
+    public void setWebhookEventGeofenceNoticeShown(boolean shown) {
+        editor.putBoolean(PREF_WEBHOOK_EVENT_GEOFENCE_NOTICE_SHOWN, shown);
         editor.apply();
     }
 

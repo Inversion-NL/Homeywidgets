@@ -1,5 +1,32 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="mainActivity_ad_banner" translatable="false">ca-app-pub-8022853989944660/4686333209</string>
+    <string name="mainActivity_button_sendWebhook_short">"STUUR"</string>
+    <string name="mainActivity_button_addWebhook">"Webhook event toevoegen"</string>
+    <string name="mainActivity_toolbar_settings">"Instellingen"</string>
+    <string name="mainActivity_toolbar_delete_title">"Verwijder"</string>
+    <string name="mainActivity_toolbar_geofences">"Geofences"</string>
+    <string name="mainActivity_toolbar_addWebhookEvent">"Webhook event toevoegen"</string>
+    <string name="mainActivity_toolbar_purchase">Aanschaffen</string>
+    <string name="mainActivity_toolbar_sendToWear">Stuur naar horloge</string>
+    <string name="mainActivity_image_addWebhook_description">"Webhook event toevoegen plaatje"</string>
+    <string name="mainActivity_text_noWebhooks">"Het lijkt er op dat je nog geen webhook events ingesteld hebt!"</string>
+    <string name="mainActivity_dialog_firstWebhookEvent_title">Webhook events en geofences</string>
+    <string name="mainActivity_dialog_firstWebhookEvent_message">Webhook events kunnen aan geofences worden gekoppeld. Ze worden dan automatisch verstuurd wanneer je een locatie binnenkomt of verlaat.</string>
+    <string name="mainActivity_dialog_webhookError_title">"Fout"</string>
+    <string name="mainActivity_dialog_webhookError_message">"Fout bij het versturen: %s"</string>
+    <string name="mainActivity_dialog_deleteEntry_title">"Verwijderen?"</string>
+    <string name="mainActivity_dialog_deleteEntry_message">"Weet je zeker dat je deze wilt verwijderen?"</string>
+    <string name="mainActivity_dialog_noWebhooks_title">"Geen webhook events"</string>
+    <string name="mainActivity_dialog_noWebhooks_message">"Voeg eerst een webhook event toe voordat je geofences toevoegd"</string>
+    <string name="mainActivity_dialog_removeLastWebhook_title">"Laatste webhoo event"</string>
+    <string name="mainActivity_dialog_removeLastWebhook_message">"Je kunt de laatste webhook event niet verwijderen als er nog goefences zijn"</string>
+    <string name="mainActivity_webhookUsedBy_one">Geofence: %1$s</string>
+    <string name="mainActivity_webhookUsedBy_multiple">Geofence: %1$d geofences</string>
+    <string name="report">Rapporteer</string>
+    <string name="dialog_limit_reached_webhooks_title">Limiet bereikt</string>
+    <string name="dialog_limit_reached_webhooks_message1">Het maximum aantal webhook events in deze versie is %1$d</string>
+    <string name="dialog_limit_reached_webhooks_message2">Wilt u extra webhook events en nog meer andere features?</string>
+    <string name="dialog_limit_reached_webhooks_message3">Dit ondersteunt ook de ontwikkelaar die deze app in zijn vrije tijd maakt.</string>
     <string name="contextMenu_header">Kies actie</string>
     <string name="contextMenu_Edit">Bewerk</string>
     <string name="contextMenu_Copy">Kopieer</string>

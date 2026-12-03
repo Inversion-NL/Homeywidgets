@@ -88,8 +88,8 @@ public class GeofenceTransitionIntentService extends Service {
 
                         if (locationFound.isTriggerEnter()) {
 
-                            List<WebhookEvent> webhookEvents = new WebhookUtil(this).getAllWebhookEventsById(locationFound.getWebhookEventIds());
-                            sendWebhookEvents(webhookEvents, locationFound, transitionType);
+                            List<WebhookEvent> webhookEvents = new WebhookUtil(this).getAllWebhookEventsById(locationFound.getWebhookEventEnterIds());
+                            if (!webhookEvents.isEmpty()) sendWebhookEvents(webhookEvents, locationFound, transitionType);
                         }
                     }
                 } else if (Geofence.GEOFENCE_TRANSITION_EXIT == transitionType) {
@@ -99,8 +99,7 @@ public class GeofenceTransitionIntentService extends Service {
                         Timber.d("Triggered exiting a geofence location: %s", locationFound.getName());
 
                         if (locationFound.isTriggerExit()) {
-                            List<String> id = locationFound.getWebhookEventIds();
-                            List<WebhookEvent> webhookEvents = new WebhookUtil(this).getAllWebhookEventsById(id);
+                            List<WebhookEvent> webhookEvents = new WebhookUtil(this).getAllWebhookEventsById(locationFound.getWebhookEventExitIds());
                             if (!webhookEvents.isEmpty()) sendWebhookEvents(webhookEvents, locationFound, transitionType);
                         }
                     }

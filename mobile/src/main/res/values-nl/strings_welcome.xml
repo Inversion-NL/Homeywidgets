@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="welcome2_explanation_message1">Deze app communiceerd met Homey door middel van webhooks.</string>
     <string name="welcome2_explanation_message2">De Homey Webhook manager is een app welke het mogelijk maakt om te verbinden naar je Homey en het opdrachten te geven.</string>

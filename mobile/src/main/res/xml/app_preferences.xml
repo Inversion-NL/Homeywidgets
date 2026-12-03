@@ -45,12 +45,12 @@
                 android:targetClass="nl.inversion.homeywidgets.Report.ReportActivity" />
         </Preference>
 
-        <SwitchPreferenceCompat
-            android:key="pref_themeDarkEnabled"
+        <ListPreference
+            android:key="pref_themeMode"
             android:title="@string/settingsActivity_app_darkTheme_title"
-            android:summary="@string/settingsActivity_app_darkTheme_summary"
-            android:defaultValue="false"
-            android:enabled="false"/>
+            android:entries="@array/theme_mode_entries"
+            android:entryValues="@array/theme_mode_values"
+            android:defaultValue="system" />
 
         <Preference
             android:key="pref_permissions"

@@ -11,13 +11,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import nl.inversion.api.Containers.Webhook;
 import nl.inversion.api.Containers.WebhookEvent;
 import timber.log.Timber;
 
 public class WebhookUtil {
 
-    @SuppressWarnings("HardCodedStringLiteral")
-    private final String PREF_WEBHOOK_EVENTS = "pref_webhook_events";
+    private static final String PREF_WEBHOOKS = "pref_webhooks";
+    private static final String PREF_WEBHOOK_EVENTS = "pref_webhook_events_v2";
 
     private final SharedPreferences sharedPrefs;
     private final SharedPreferences.Editor editor;
@@ -28,79 +29,54 @@ public class WebhookUtil {
         editor = sharedPrefs.edit();
     }
 
-    public void addWebhookEvent(WebhookEvent webhookEvent){
-        List<WebhookEvent> webhookEvents = getWebhookEvents();
-        if (webhookEvents == null) webhookEvents = new ArrayList<>();
-        webhookEvents.add(webhookEvent);
-        saveWebhookEvents(webhookEvents);
+    public List<Webhook> getWebhooks() {
+        return readList(PREF_WEBHOOKS, Webhook[].class);
     }
 
-    public List<WebhookEvent> getWebhookEvents() {
-        List<WebhookEvent> webhookEventList = new ArrayList<>();
-        List<WebhookEvent> returnValue;
-
-        if (sharedPrefs.contains(PREF_WEBHOOK_EVENTS)) {
-            String jsonWebhooks = sharedPrefs.getString(PREF_WEBHOOK_EVENTS, null);
-            //noinspection HardCodedStringLiteral
-            if (jsonWebhooks == null || jsonWebhooks.equals("null")) return webhookEventList;
-
-            Gson gson = new Gson();
-            WebhookEvent[] webhookItem = gson.fromJson(jsonWebhooks, WebhookEvent[].class);
-            webhookEventList = Arrays.asList(webhookItem);
-
-            returnValue = new ArrayList<>(webhookEventList);
-
-        } else return webhookEventList;
-
-        Timber.d("Loaded %s webhook events", returnValue.size());
-        return returnValue;
-    }
-
-    public String getAllWebhookEventsAsSerial() {
-        return new Gson().toJson(getWebhookEvents());
-    }
-
-    public void removeWebhookEvent(WebhookEvent webhookEvent) {
-        List<WebhookEvent> webhookEvents = getWebhookEvents();
-
-        for (WebhookEvent w : webhookEvents) {
-            if (w.getId().equals(webhookEvent.getId())) {
-                webhookEvents.remove(w);
-                break;
-            }
-        }
-        saveWebhookEvents(webhookEvents);
-    }
-
-    public List<WebhookEvent> getAllWebhookEventsById(List<String> webhookEventIds) {
-        List<WebhookEvent> webhookEvents = new ArrayList<>();
-
-        for (String w : webhookEventIds) {
-            webhookEvents.add(getWebhookEventById(w));
-        }
-        return webhookEvents;
-    }
-
-    public WebhookEvent getWebhookEventById(String id) {
-        List<WebhookEvent> webhookEvents = getWebhookEvents();
-        for (WebhookEvent w : webhookEvents) {
-            if (w.getId().equals(id)) {
-                return w;
-            }
+    public Webhook getWebhookById(String id) {
+        for (Webhook webhook : getWebhooks()) {
+            if (webhook.getId() != null && webhook.getId().equals(id)) return webhook;
         }
         return null;
     }
 
-    public void saveWebhookEvents(List<WebhookEvent> webhookEvents) {
-        Gson gson = new Gson();
-        String jsonWebhookEvents = gson.toJson(webhookEvents);
-        editor.putString(PREF_WEBHOOK_EVENTS, jsonWebhookEvents);
-        editor.apply();
+    public void addWebhook(Webhook webhook) {
+        List<Webhook> webhooks = getWebhooks();
+        webhooks.add(webhook);
+        saveWebhooks(webhooks);
+    }
+
+    public void changeWebhook(Webhook webhook) {
+        List<Webhook> webhooks = getWebhooks();
+        for (int i = 0; i < webhooks.size(); i++) {
+            if (webhooks.get(i).getId().equals(webhook.getId())) {
+                webhooks.set(i, webhook);
+                break;
+            }
+        }
+        saveWebhooks(webhooks);
+    }
+
+    public boolean removeWebhook(Webhook webhook) {
+        if (!getWebhookEventsByWebhookId(webhook.getId()).isEmpty()) return false;
+        List<Webhook> webhooks = getWebhooks();
+        webhooks.removeIf(item -> webhook.getId().equals(item.getId()));
+        saveWebhooks(webhooks);
+        return true;
+    }
+
+    public List<WebhookEvent> getWebhookEvents() {
+        return readList(PREF_WEBHOOK_EVENTS, WebhookEvent[].class);
+    }
+
+    public void addWebhookEvent(WebhookEvent webhookEvent) {
+        List<WebhookEvent> webhookEvents = getWebhookEvents();
+        webhookEvents.add(webhookEvent);
+        saveWebhookEvents(webhookEvents);
     }
 
     public void changeWebhookEvent(WebhookEvent webhookEvent) {
         List<WebhookEvent> webhookEvents = getWebhookEvents();
-
         for (int i = 0; i < webhookEvents.size(); i++) {
             if (webhookEvents.get(i).getId().equals(webhookEvent.getId())) {
                 webhookEvents.set(i, webhookEvent);
@@ -110,8 +86,61 @@ public class WebhookUtil {
         saveWebhookEvents(webhookEvents);
     }
 
-    @SuppressWarnings({"unused", "RedundantSuppression"})
+    public void removeWebhookEvent(WebhookEvent webhookEvent) {
+        List<WebhookEvent> webhookEvents = getWebhookEvents();
+        webhookEvents.removeIf(item -> webhookEvent.getId().equals(item.getId()));
+        saveWebhookEvents(webhookEvents);
+    }
+
+    public WebhookEvent getWebhookEventById(String id) {
+        for (WebhookEvent event : getWebhookEvents()) {
+            if (event.getId() != null && event.getId().equals(id)) return event;
+        }
+        return null;
+    }
+
+    public List<WebhookEvent> getAllWebhookEventsById(List<String> ids) {
+        List<WebhookEvent> result = new ArrayList<>();
+        for (String id : ids) {
+            WebhookEvent event = getWebhookEventById(id);
+            if (event != null) result.add(event);
+        }
+        return result;
+    }
+
+    public List<WebhookEvent> getWebhookEventsByWebhookId(String webhookId) {
+        List<WebhookEvent> result = new ArrayList<>();
+        for (WebhookEvent event : getWebhookEvents()) {
+            if (webhookId != null && webhookId.equals(event.getWebhookId())) result.add(event);
+        }
+        return result;
+    }
+
+    public String getAllWebhookEventsAsSerial() {
+        return new Gson().toJson(getWebhookEvents());
+    }
+
+    public void saveWebhooks(List<Webhook> webhooks) {
+        editor.putString(PREF_WEBHOOKS, new Gson().toJson(webhooks)).apply();
+    }
+
+    public void saveWebhookEvents(List<WebhookEvent> webhookEvents) {
+        editor.putString(PREF_WEBHOOK_EVENTS, new Gson().toJson(webhookEvents)).apply();
+    }
+
     public int getNumberOfWebhooks() {
-        return getWebhookEvents().size();
+        return getWebhooks().size();
+    }
+
+    private <T> List<T> readList(String key, Class<T[]> type) {
+        String json = sharedPrefs.getString(key, null);
+        if (json == null || json.equals("null") || json.isEmpty()) return new ArrayList<>();
+        try {
+            T[] values = new Gson().fromJson(json, type);
+            return values == null ? new ArrayList<>() : new ArrayList<>(Arrays.asList(values));
+        } catch (RuntimeException exception) {
+            Timber.e(exception, "Could not read webhook data");
+            return new ArrayList<>();
+        }
     }
 }

@@ -1,0 +1,15 @@
+<resources>
+    <string name="purchase_price_text">Prijs</string>
+    <string name="purchase_header_purchaseHomeyWidgets">Koop Homey Widgets</string>
+    <string name="purchase_Explanation">Door Homey Widgets te kopen ondersteun je niet alleen de ontwikkelaar, je krijgt ook extra functies.</string>
+    <string name="purchase_Explanation2">Klik op een regel hieronder om de extra functies aan te schaffen</string>
+    <string name="purchase_IAP_unavailable_explanation">In-app aankopen niet beschikbaar, update Android Play naar versie 3.9.16 of nieuwer</string>
+    <string name="purchase_errorOnBilling">Fout tijdens aankoop: %s</string>
+    <string name="purchase_menu_restore">Herstel aankopen</string>
+    <string name="purchase_GoogleConnection_notReady">Verbinden naar Google niet gelukt, wacht a.u.b. een paar minuten en probeer het opnieuw</string>
+    <string name="purchase_message_thankYouForBuying">Bedankt voor het kopen van Homey Widgets, %s</string>
+    <string name="purchase_message_historyRestored">Aankoop historie is hersteld</string>
+    <string name="purchase_message_pleaseWaitWhileConnecting">Wacht a.u.b. terwijl er verbinding word gemaakt naar Google</string>
+    <string name="purchase_message_errorWhileConnecting">Fout bij het verbinden naar Google</string>
+    <string name="purchase_alReadyBought">AL GEKOCHT</string>
+</resources>

@@ -4,7 +4,7 @@
     <!-- Geofence Editor -->
     <string name="geofenceEditor_title_addLocation">Add location</string>
     <string name="geofenceEditor_webhookEventPicker_title">Select webhook event(s)</string>
-    <string name="geofenceEditor_message_noWebhookEvents">There should be at least one webhook selected if the geofence is enabled</string>
+    <string name="geofenceEditor_message_noWebhookEvents">Select a webhook for each enabled transition.</string>
     <string name="geofenceEditor_message_geofence_noName">This geofence should have a name</string>
     <string name="geofenceEditor_message_geofence_noTrigger">At least one trigger should be enabled if the geofence is enabled</string>
     <string name="geofenceEditor_dialog_deleteLocation_title">Delete location?</string>
@@ -19,7 +19,11 @@
     <string name="geofenceEditor_radiusText_text">Radius</string>
     <string name="geofenceEditor_checkboxEnter_text">Trigger when entering radius</string>
     <string name="geofenceEditor_checkboxExit_text">Trigger when exiting radius</string>
-    <string name="geofenceEditor_button_selectWebhook_text">Select webhooks</string>
+    <string name="geofenceEditor_button_selectEnterWebhooks_text">On enter</string>
+    <string name="geofenceEditor_button_selectExitWebhooks_text">On exit</string>
+    <string name="geofenceEditor_enterWebhookPicker_title">Webhooks on enter</string>
+    <string name="geofenceEditor_exitWebhookPicker_title">Webhooks on exit</string>
+    <string name="geofenceEditor_multipleWebhooks">Multiple webhooks</string>
 
     <string name="dialog_limit_reached_geofences_title">Limit reached</string>
     <string name="dialog_limit_reached_geofences_message1">The maximum of geofences in this version is %1$d</string>

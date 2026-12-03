@@ -16,7 +16,6 @@ import java.util.List;
 
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.PurchaseUtil;
-import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
 
 public class PurchaseItemAdapter extends BaseAdapter {
 
@@ -24,14 +23,12 @@ public class PurchaseItemAdapter extends BaseAdapter {
     public final List<SkuDetails> data;
     private final Context context;
 
-    private final SharedPrefHelper mSharedPrefs;
 
     public PurchaseItemAdapter(Context context, BillingProcessor bp) {
 
         super();
 
         this.context = context;
-        mSharedPrefs = new SharedPrefHelper(context);
         this.bp = bp;
         this.data = bp.getPurchaseListingDetails(new PurchaseUtil(context).getProductList());
     }
@@ -63,18 +60,6 @@ public class PurchaseItemAdapter extends BaseAdapter {
         layoutResourceId = R.layout.row_purchase_item;
         LayoutInflater inflater = ((Activity) context).getLayoutInflater();
         convertView = inflater.inflate(layoutResourceId, parent, false);
-
-        //noinspection StatementWithEmptyBody
-        if (mSharedPrefs.isDarkThemeEnabled()) {
-            //TODO Create drawables for dark theme
-            /*
-            (convertView.findViewById(R.id.row_wrapper)).setBackground(ContextCompat.getDrawable(context, R.drawable.bordershadowdark));
-            (convertView.findViewById(R.id.row_global_wrapper)).setBackgroundColor(ContextCompat.getColor(context, R.color.background_dark));
-
-            if ((convertView.findViewById(R.id.remove_button)) != null)
-                (convertView.findViewById(R.id.remove_button)).setBackground(ContextCompat.getDrawable(context, R.drawable.button_status_dark));
-        */
-        }
 
         holder.itemName = convertView.findViewById(R.id.purchaseItemName);
         holder.itemDescription = convertView.findViewById(R.id.purchaseItemDescription);

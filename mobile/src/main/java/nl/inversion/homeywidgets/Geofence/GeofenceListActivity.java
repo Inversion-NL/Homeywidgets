@@ -45,6 +45,7 @@ import nl.inversion.homeywidgets.Utils.AnalyticsHelper;
 import nl.inversion.homeywidgets.Utils.GeoUtil;
 import nl.inversion.homeywidgets.Utils.PermissionUtil;
 import nl.inversion.homeywidgets.Utils.PurchaseUtil;
+import nl.inversion.homeywidgets.Utils.WindowInsetsUtil;
 import nl.inversion.homeywidgets.containers.LocationInfo;
 import timber.log.Timber;
 
@@ -52,6 +53,7 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
 
     private interface TEST_DEVICES {
         String Pixel3XL = AnalyticsHelper.CONSTANTS.ADS.TEST_DEVICES.Pixel3XL;
+        String Fold7 = AnalyticsHelper.CONSTANTS.ADS.TEST_DEVICES.Fold7;
     }
 
     private final int CONTEXT_MENU_ITEM_EDIT = 1;
@@ -78,6 +80,7 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_geofence_list);
+        WindowInsetsUtil.applySystemBarInsets(this);
 
         geoUtil = new GeoUtil(this);
         purchaseUtil = new PurchaseUtil(this);
@@ -152,6 +155,7 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
         List<String> testDevices = new ArrayList<>();
         testDevices.add(AdRequest.DEVICE_ID_EMULATOR);
         testDevices.add(GeofenceListActivity.TEST_DEVICES.Pixel3XL);
+        testDevices.add(GeofenceListActivity.TEST_DEVICES.Fold7);
 
         RequestConfiguration requestConfiguration
                 = new RequestConfiguration.Builder()
@@ -325,8 +329,9 @@ public class GeofenceListActivity extends AppCompatActivity implements OnPermiss
         String id = UUID.randomUUID().toString();
         temp.setId(id);
 
-        // Clear attached webhook event ID's
-        temp.setWebhookEventIds(new ArrayList<>());
+        // Clear the separately assigned webhook events.
+        temp.setWebhookEventEnterIds(new ArrayList<>());
+        temp.setWebhookEventExitIds(new ArrayList<>());
 
         // Disable the Geofence
         temp.setEnabled(false);

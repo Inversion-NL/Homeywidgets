@@ -43,12 +43,12 @@ import nl.inversion.homeywidgets.Utils.PermissionUtil;
 import nl.inversion.homeywidgets.Utils.PurchaseUtil;
 import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
 import nl.inversion.homeywidgets.Utils.WearHelper;
+import nl.inversion.homeywidgets.Utils.WindowInsetsUtil;
 import nl.inversion.homeywidgets.Utils.WebhookUtil;
 import nl.inversion.homeywidgets.Webhook.WebhookEventAdapter;
 import nl.inversion.homeywidgets.Webhook.WebhookEventEditor;
 import nl.inversion.homeywidgets.Welcome.WelcomeActivity;
 import nl.inversion.homeywidgets.containers.LocationInfo;
-import timber.log.Timber;
 
 public class MainActivity extends AppCompatActivity implements
         SendTextWebhook,
@@ -60,6 +60,7 @@ public class MainActivity extends AppCompatActivity implements
 
     private interface TEST_DEVICES {
         String Pixel3XL = AnalyticsHelper.CONSTANTS.ADS.TEST_DEVICES.Pixel3XL;
+        String Fold7 = AnalyticsHelper.CONSTANTS.ADS.TEST_DEVICES.Fold7;
     }
 
     private SharedPrefHelper sharedPrefHelper;
@@ -76,11 +77,13 @@ public class MainActivity extends AppCompatActivity implements
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        WindowInsetsUtil.applySystemBarInsets(this);
 
         sharedPrefHelper = new SharedPrefHelper(MainActivity.this);
         webhookUtil = new WebhookUtil(this);
         webhookEvents = webhookUtil.getWebhookEvents();
         geoUtil = new GeoUtil(this);
+        if (BuildConfig.DEBUG) setAdTestDevices();
         checkIfShouldShowAd();
 
         //Fabric.with(this, new Crashlytics());
@@ -105,10 +108,6 @@ public class MainActivity extends AppCompatActivity implements
             startActivityForResult(i, REQUEST_CODE_WELCOME);
         } else {
             createListView();
-            if (BuildConfig.DEBUG) {
-                setAdTestDevices();
-                //Timber.plant(new Timber.DebugTree());
-            }
         }
     }
 
@@ -126,6 +125,7 @@ public class MainActivity extends AppCompatActivity implements
         List<String> testDevices = new ArrayList<>();
         testDevices.add(AdRequest.DEVICE_ID_EMULATOR);
         testDevices.add(MainActivity.TEST_DEVICES.Pixel3XL);
+        testDevices.add(TEST_DEVICES.Fold7);
 
         RequestConfiguration requestConfiguration
                 = new RequestConfiguration.Builder()
@@ -184,27 +184,37 @@ public class MainActivity extends AppCompatActivity implements
     public boolean onContextItemSelected(@NonNull MenuItem item) {
 
         AdapterView.AdapterContextMenuInfo info = (AdapterView.AdapterContextMenuInfo) item.getMenuInfo();
-        WebhookEvent webhookEvent = adapter.data.get(info.position);
-
-        switch (item.getItemId()) {
-            case CONTEXT_MENU_ITEM_EDIT:
-                startWebhookEventEditor(webhookEvent, WebhookEventEditor.ACTION.EDIT);
-                break;
-
-            case CONTEXT_MENU_ITEM_COPY:
-                copyWebhookEvent(webhookEvent);
-                break;
-
-            case CONTEXT_MENU_ITEM_DELETE:
-                removeWebhookEvent(webhookEvent);
-                break;
+        WebhookEvent webhookEvent = null;
+        if (info != null) {
+            webhookEvent = adapter.data.get(info.position);
         }
-        return super.onContextItemSelected(item);
+        if (webhookEvent != null){
+            switch (item.getItemId()) {
+                case CONTEXT_MENU_ITEM_EDIT:
+                    startWebhookEventEditor(webhookEvent, WebhookEventEditor.ACTION.EDIT);
+                    break;
+
+                case CONTEXT_MENU_ITEM_COPY:
+                    copyWebhookEvent(webhookEvent);
+                    break;
+
+                case CONTEXT_MENU_ITEM_DELETE:
+                    removeWebhookEvent(webhookEvent);
+                    break;
+            }
+            return super.onContextItemSelected(item);
+        }
+        return false;
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+
+        if (adapter != null) {
+            adapter.refreshGeofenceUsage();
+            adapter.notifyDataSetChanged();
+        }
 
         if (!sharedPrefHelper.isFirstStart()) {
             new WearHelper(this)
@@ -394,7 +404,7 @@ public class MainActivity extends AppCompatActivity implements
             return true;
         } else if (itemId == R.id.action_geofences) {
             if (webhookEvents != null)
-                if (webhookEvents.size() > 0) startGeofenceListActivity();
+                if (!webhookEvents.isEmpty()) startGeofenceListActivity();
                 else showNoGeofencesWarningDialog();
             return true;
         }
@@ -429,11 +439,28 @@ public class MainActivity extends AppCompatActivity implements
 
         switch (requestCode) {
             case REQUEST_CODE_WEBHOOK_EDITOR:
+                boolean hadWebhookEvents = webhookEvents != null && !webhookEvents.isEmpty();
                 webhookEvents = webhookUtil.getWebhookEvents();
-                if (webhookEvents.size() > 0) {
+                if (!webhookEvents.isEmpty()) {
+                    showNoWebhooksLayout(false);
                     adapter.notifyDataSetChanged();
                     adapter.notifyDataSetInvalidated();
                     createListView();
+
+                    if (!hadWebhookEvents
+                            && !sharedPrefHelper.isWebhookEventGeofenceNoticeShown()) {
+                        sharedPrefHelper.setWebhookEventGeofenceNoticeShown(true);
+                        DialogUtil.simpleAlertWithOkDialog(
+                                this,
+                                getString(R.string.mainActivity_dialog_firstWebhookEvent_title),
+                                getString(R.string.mainActivity_dialog_firstWebhookEvent_message),
+                                (dialog, which) -> {
+                                    // Informational message only.
+                                }
+                        );
+                    }
+                } else {
+                    showNoWebhooksLayout(true);
                 }
                 break;
 

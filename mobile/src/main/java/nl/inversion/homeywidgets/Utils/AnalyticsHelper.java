@@ -11,6 +11,7 @@ public class AnalyticsHelper {
         interface ADS {
             interface TEST_DEVICES {
                 String Pixel3XL = "FBA2DC3F9FD5F7B5A90FE5DF52F23F14";
+                String Fold7 = "53F781BAE2182718817E274DE9A1B1EC";
             }
         }
     }

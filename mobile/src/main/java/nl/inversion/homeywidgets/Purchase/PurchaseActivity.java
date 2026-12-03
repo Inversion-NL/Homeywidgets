@@ -21,6 +21,7 @@ import com.anjlab.android.iab.v3.TransactionDetails;
 import nl.inversion.homeywidgets.Adapters.PurchaseItemAdapter;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.PurchaseUtil;
+import nl.inversion.homeywidgets.Utils.WindowInsetsUtil;
 
 public class PurchaseActivity extends AppCompatActivity implements BillingProcessor.IBillingHandler {
 
@@ -35,6 +36,7 @@ public class PurchaseActivity extends AppCompatActivity implements BillingProces
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_purchase);
+        WindowInsetsUtil.applySystemBarInsets(this);
 
         // add back arrow to toolbar
         if (getSupportActionBar() != null)

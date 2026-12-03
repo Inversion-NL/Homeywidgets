@@ -1,0 +1,3 @@
+<resources>
+    <string name="sharedPrefHelper_error_errorCreatingGeofences">Fout tijdens aanmaken geofence. Controleer uw geofences a.u.b.</string>
+</resources>

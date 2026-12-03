@@ -8,6 +8,12 @@ def localProperties = new Properties()
 def localPropertiesFile = rootProject.file('local.properties')
 if (localPropertiesFile.exists()) localPropertiesFile.withInputStream { localProperties.load(it) }
 def gittyGuestToken = localProperties.getProperty('gittyGuestToken', '')
+def googleMapViewApiKey = (
+        localProperties.getProperty('HomeyWidgets_GoogleMapViewApiKey')
+                ?: project.findProperty('HomeyWidgets_GoogleMapViewApiKey')
+                ?: ''
+).toString().replaceAll('^"|"$', '')
+def iapKey = project.findProperty('HomeyWidgets_IapKey') ?: '""'
 
 repositories {
     maven { url 'https://jitpack.io' }
@@ -30,22 +36,22 @@ android {
     buildTypes {
         debug {
             //noinspection HardCodedStringLiteral
-            buildConfigField 'String', "googleapikey", HomeyWidgets_GoogleMapViewApiKey
+            buildConfigField 'String', 'googleapikey', "\"${googleMapViewApiKey}\""
             //noinspection HardCodedStringLiteral
-            resValue 'string', "googleapikey", HomeyWidgets_GoogleMapViewApiKey
+            resValue 'string', "googleapikey", googleMapViewApiKey
             //noinspection HardCodedStringLiteral
-            resValue 'string', "iapkey", HomeyWidgets_IapKey
+            resValue 'string', "iapkey", iapKey
         }
         release {
             minifyEnabled false
             //noinspection HardCodedStringLiteral
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             //noinspection HardCodedStringLiteral
-            buildConfigField 'String', "googleapikey", HomeyWidgets_GoogleMapViewApiKey
+            buildConfigField 'String', 'googleapikey', "\"${googleMapViewApiKey}\""
             //noinspection HardCodedStringLiteral
-            resValue 'string', "googleapikey", HomeyWidgets_GoogleMapViewApiKey
+            resValue 'string', "googleapikey", googleMapViewApiKey
             //noinspection HardCodedStringLiteral
-            resValue 'string', "iapkey", HomeyWidgets_IapKey
+            resValue 'string', "iapkey", iapKey
         }
     }
     packagingOptions {

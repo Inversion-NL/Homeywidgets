@@ -1,6 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="notification_permission_locationPermisionDenied_title">Geen  probleem</string>
+    <string name="geofencing_noPermission">"Geen toegang voor geofencing"</string>
+    <string name="permission_location_dialog_title">"Uw machtiging is vereist"</string>
+    <string name="permission_location_dialog_message">"Geofences werkt niet zonder uw machtiging. Geeft a.u.b. de locatie rechten om geofences te gebruiken"</string>
+    <string name="notification_permission_locationPermisionDenied_title">Geen probleem</string>
     <string name="notification_permission_locationPermisionDenied_message1">Oke, geen probleem. Ik heb de geofences uitgeschakeld.</string>
     <string name="notification_permission_locationPermisionDenied_message2">U kunt deze app nog steeds gebruiken om handmatig webhooks te starten vanuit de app of widgets</string>
     <string name="notification_permission_locationPermisionDenied_message3">U kunt later eventueel nog de geofences activeren in de geofences editor.</string>

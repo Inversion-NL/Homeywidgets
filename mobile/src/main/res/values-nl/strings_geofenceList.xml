@@ -1,9 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="geofenceListActivity_ad_banner" translatable="false">ca-app-pub-8022853989944660/4892031541</string>
     <string name="geofenceListActivity_title">"Geofences"</string>
     <string name="geofenceList_toolbar_addGeofence">"Geofence toevoegen"</string>
     <string name="geofenceList_row_checkbox_enter_text">"Binnenkomen"</string>
     <string name="geofenceList_row_checkbox_exit_text">"Verlaten"</string>
+    <string name="geofenceList_noGeofences_explanation">Het lijkt er op dat je geen Geofences hebt toegevoegd!</string>
+    <string name="geofenceList_noGeofences_buttonAdd">Geofence toevoegen</string>
+    <string name="geofenceList_message_addGeofencesFirst">Voeg eerst een geofences toe</string>
+    <string name="geofenceList_message_enableGeofencesFirst">Schakel eerst een geofence in</string>
+    <string name="geofencing_noEnabledGeofences_text">Geen ingeschakelde geofences: Geofencing word uitgeschakeld</string>
     <string name="geofenceList_dialog_oneOrMoreEnabledGeofences_title">Geofencing inschakelen?</string>
     <string name="geofenceList_dialog_oneOrMoreEnabledGeofences_message1">U heeft 1 of meer ingeschakelde geofences maar geofencing is niet ingeschakeld</string>
     <string name="geofenceList_dialog_oneOrMoreEnabledGeofences_message2">Wilt u geofencing nu inschakelen?</string>

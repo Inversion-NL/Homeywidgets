@@ -13,8 +13,8 @@
     <string name="settingsActivity_category_geofence_notificationsSound_summary">Notification sound</string>
     <string name="settingsActivity_category_permissions_appPermission_title">App permissions</string>
     <string name="settingsActivity_category_app_title">App</string>
-    <string name="settingsActivity_app_darkTheme_title">Dark theme</string>
-    <string name="settingsActivity_app_darkTheme_summary">Enable dark theme (not yet available)</string>
+    <string name="settingsActivity_app_darkTheme_title">Theme</string>
+    <string name="settingsActivity_app_darkTheme_summary">Choose how the app appearance is determined</string>
     <string name="settingsActivity_app_disableAnalytics_title">Disable analytics</string>
     <string name="settingsActivity_app_disableAnalytics_summary">You can disable analytics however these are only used to solve issues</string>
     <string name="settingsActivity_app_privacyStatement_title">Privacy statement</string>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="webhookEditor_activity_title">Webhook bewerken</string>
+    <string name="webhookEditor_header_name">Naam</string>
+    <string name="webhookEditor_header_description">Beschrijving</string>
+    <string name="webhookEditor_header_webhook_id">Webhook ID</string>
+    <string name="webhookEditor_header_token">Token</string>
+    <string name="webhookEditor_hint_name">Webhook aanwezigheid</string>
+    <string name="webhookEditor_hint_description">Webhook gebruikt voor aanwezigheid</string>
+    <string name="webhookEditor_hint_id">Bijv. A1C0D1E2C4D6E7F8</string>
+    <string name="webhookEditor_hint_token">Bijv. A1012CDEFG</string>
+    <string name="webhookEditor_webhook_noName">Webhook moet een naam hebben</string>
+    <string name="webhookEditor_webhook_noId">Webhook moet een ID hebben</string>
+    <string name="webhookEditor_webhook_noToken">Webhook moet een token hebben</string>
+    <string name="webhookEditor_dialog_delete_title">Webhook verwijderen?</string>
+    <string name="webhookEditor_dialog_delete_message">Weet je zeker dat je deze webhook wilt verwijderen?</string>
+    <string name="webhookEditor_new_title">Webhook toevoegen</string>
+    <string name="webhookEditor_edit_title">Webhook bewerken</string>
+    <string name="webhookEditor_add_webhook">Webhook toevoegen</string>
+    <string name="webhookEditor_in_use">Deze webhook wordt gebruikt door deze webhook events:</string>
+    <string name="webhookEditor_test">Webhook testen</string>
+    <string name="webhookEditor_test_success">Webhooktest geslaagd (HTTP %1$d)</string>
+    <string name="webhookEditor_test_failed">Webhooktest mislukt (HTTP %1$d)</string>
+    <string name="webhookEditor_test_required">Test de webhook succesvol voordat je opslaat.</string>
+    <string name="webhookEditor_test_error">Webhooktest kon niet worden uitgevoerd: %1$s</string>
+</resources>

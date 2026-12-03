@@ -1,2 +1,5 @@
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
 include ':mobile', ':wear', ':gittyreporter', ':webhook_api'
 project(':gittyreporter').projectDir = new File('libs/GittyReporter/library')

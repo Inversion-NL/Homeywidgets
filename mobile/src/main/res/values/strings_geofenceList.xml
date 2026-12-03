@@ -2,6 +2,7 @@
 <resources>
 
     <!-- Geofence list activity -->
+    <string name="geofenceListActivity_ad_banner" translatable="false">ca-app-pub-8022853989944660/4892031541</string>
     <string name="geofenceListActivity_title">Geofencing</string>
     <string name="geofenceList_toolbar_addGeofence">Add geofence</string>
     <string name="geofenceList_row_checkbox_enter_text">Enter</string>

@@ -1,0 +1,21 @@
+<resources>
+    <string name="settingsActivity_title">"Instellingen"</string>
+    <string name="settingsActivity_category_geofence_title">"Geofencing"</string>
+    <string name="settingsActivity_category_geofence_enableGeofencingSwitch_title">"Geofencing"</string>
+    <string name="settingsActivity_category_geofence_enableGeofencingSwitch_summary">"In- of uitschakelen geofencing"</string>
+    <string name="settingsActivity_category_geofence_notificationsSwitch_title">"Geofence meldingen"</string>
+    <string name="settingsActivity_category_geofence_notificationsSwitch_summary">"Ontvang een melding als je een geofence binnenkomt of verlaat"</string>
+    <string name="settingsActivity_category_geofence_notificationsVibrate_title">Trillen</string>
+    <string name="settingsActivity_category_geofence_notificationsVibrate_summary">Trillen bij melding</string>
+    <string name="settingsActivity_category_geofence_notificationsSound_summary">"Meldingsgeluid"</string>
+    <string name="settingsActivity_category_permissions_appPermission_title">App machtigingen</string>
+    <string name="settingsActivity_category_app_title">App</string>
+    <string name="settingsActivity_app_darkTheme_title">Thema</string>
+    <string name="settingsActivity_app_darkTheme_summary">Kies hoe het uiterlijk van de app wordt bepaald</string>
+    <string name="settingsActivity_app_disableAnalytics_title">Uitschakelen analyse</string>
+    <string name="settingsActivity_app_disableAnalytics_summary">U kunt analyse uitschakelen echter word dit alleen gebruikt om problemen op te lossen</string>
+    <string name="settingsActivity_app_privacyStatement_title">Privacy statement</string>
+    <string name="settingsActivity_app_build_title">Build versie</string>
+    <string name="settingsActivity_app_githubReport_title">Rapporteer probleem/nieuwe functie</string>
+    <string name="settingsActivity_app_githubReport_summary">Rapporteer een probleem of doe een aanvraag voor een nieuwe functie</string>
+</resources>

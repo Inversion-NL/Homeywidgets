@@ -16,21 +16,18 @@ import java.util.List;
 
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.LocationUtil;
-import nl.inversion.homeywidgets.Utils.SharedPrefHelper;
 import nl.inversion.homeywidgets.containers.LocationInfo;
 
 public class GeofenceLocationAdapter extends BaseAdapter {
 
     public final List<LocationInfo> data;
     private final Context context;
-    private final SharedPrefHelper mSharedPrefs;
 
     public GeofenceLocationAdapter(Context context, List<LocationInfo> data) {
 
         super();
 
         this.context = context;
-        mSharedPrefs = new SharedPrefHelper(context);
         this.data = data;
     }
 
@@ -62,18 +59,6 @@ public class GeofenceLocationAdapter extends BaseAdapter {
         layoutResourceId = R.layout.row_location_info;
         LayoutInflater inflater = ((Activity) context).getLayoutInflater();
         convertView = inflater.inflate(layoutResourceId, parent, false);
-
-        //noinspection StatementWithEmptyBody
-        if (mSharedPrefs.isDarkThemeEnabled()) {
-            //TODO Create drawables for dark theme
-            /*
-            (convertView.findViewById(R.id.row_wrapper)).setBackground(ContextCompat.getDrawable(context, R.drawable.bordershadowdark));
-            (convertView.findViewById(R.id.row_global_wrapper)).setBackgroundColor(ContextCompat.getColor(context, R.color.background_dark));
-
-            if ((convertView.findViewById(R.id.remove_button)) != null)
-                (convertView.findViewById(R.id.remove_button)).setBackground(ContextCompat.getDrawable(context, R.drawable.button_status_dark));
-        */
-        }
 
         holder.enable = convertView.findViewById(R.id.enableGeofence);
         holder.geofenceName = convertView.findViewById(R.id.geofenceName);

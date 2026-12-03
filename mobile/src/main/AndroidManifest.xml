@@ -30,7 +30,7 @@
     <uses-permission android:name="com.android.vending.BILLING" />
 
     <application
-        android:name="androidx.multidex.MultiDexApplication"
+        android:name=".HomeyWidgetsApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -113,17 +113,22 @@
         </activity>
         <activity
             android:name=".Webhook.WebhookEventEditor"
-            android:label="@string/webhookEditor_activity_title"
+            android:label="@string/webhookEventEditor_activity_title"
             tools:ignore="InnerclassSeparator">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value="nl.inversion.homeywidgets.MainActivity" />
         </activity>
         <activity
+            android:name=".Webhook.WebhookEditor"
+            android:label="@string/webhookEditor_activity_title"
+            tools:ignore="InnerclassSeparator" />
+        <activity
             android:name=".Geofence.GeofenceListActivity"
             tools:ignore="InnerclassSeparator" />
         <activity
             android:name=".Geofence.GeofenceEditor"
+            android:label="@string/geofenceListActivity_title"
             tools:ignore="InnerclassSeparator" />
 
         <meta-data

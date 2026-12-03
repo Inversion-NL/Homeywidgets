@@ -14,13 +14,16 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.fastaccess.permission.base.PermissionHelper;
 
+import nl.inversion.homeywidgets.HomeyWidgetsApplication;
 import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.GeoUtil;
 import nl.inversion.homeywidgets.Utils.PermissionUtil;
@@ -37,6 +40,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
     private static final String PREF_APP_PERMISSIONS = "pref_permissions";
     private static final String PREF_PRIVACY_STATEMENT = "pref_privacy_statement";
     private static final String PREF_APP_BUILD_VERSION = "pref_app_buildVersion";
+    private static final String PREF_THEME_MODE = "pref_themeMode";
 
     private SharedPrefHelper sharedPrefHelper;
     private PermissionHelper permissionHelper;
@@ -56,7 +60,20 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         permissionHelper = PermissionHelper.getInstance(activity);
 
         handleGeofenceEnable();
+        handleDarkTheme();
         setAppVersion();
+    }
+
+    private void handleDarkTheme() {
+        ListPreference themeMode = findPreference(PREF_THEME_MODE);
+        if (themeMode != null) {
+            themeMode.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
+            themeMode.setOnPreferenceChangeListener((preference, newValue) -> {
+                AppCompatDelegate.setDefaultNightMode(
+                        HomeyWidgetsApplication.getNightMode(String.valueOf(newValue)));
+                return true;
+            });
+        }
     }
 
     private void setAppVersion() {

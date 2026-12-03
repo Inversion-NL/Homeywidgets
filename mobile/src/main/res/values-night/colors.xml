@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Static Material 3 dark color scheme, tuned to the supplied mockup. -->
+    <color name="colorPrimary">#D0B8FF</color>
+    <color name="colorPrimaryDark">#21182D</color>
+    <color name="colorAccent">@color/colorPrimary</color>
+    <color name="color_on_primary">#281E39</color>
+    <color name="color_action_bar_text">#FFF9FF</color>
+    <color name="color_on_surface">#F6F0FF</color>
+    <color name="color_on_surface_variant">#D0C8DE</color>
+
+    <color name="list_background">#1B1723</color>
+    <color name="card_surface">#2B2634</color>
+    <color name="surface_background">#15111D</color>
+    <color name="color_surface_container_high">#37313F</color>
+    <color name="color_surface_container_highest">#40394A</color>
+
+    <color name="widget_button_background">@color/colorPrimary</color>
+    <color name="widget_button_background_pressed">#BDA1EE</color>
+    <color name="widget_button_text">@color/color_on_primary</color>
+    <color name="widget_surface">#CC2B2634</color>
+    <color name="card_shadow">#40000000</color>
+</resources>

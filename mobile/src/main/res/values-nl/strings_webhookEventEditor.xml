@@ -1,0 +1,25 @@
+<resources>
+    <string name="webhookEventEditor_activity_title">Webhook event bewerken</string>
+    <string name="webhookEventEditor_header_name">Naam</string>
+    <string name="webhookEventEditor_header_description">Beschrijving</string>
+    <string name="webhookEventEditor_hint_name">Webhook event</string>
+    <string name="webhookEventEditor_hint_description">Beschrijving van het webhook event</string>
+    <string name="webhookEventEditor_header_event">Event</string>
+    <string name="webhookEventEditor_header_data1">Data1</string>
+    <string name="webhookEventEditor_header_data2">Data2</string>
+    <string name="webhookEventEditor_header_data3">Data3</string>
+    <string name="webhookEventEditor_hint_event">lampen</string>
+    <string name="webhookEventEditor_hint_data1">woonkamer</string>
+    <string name="webhookEventEditor_hint_data2">aan</string>
+    <string name="webhookEventEditor_hint_data3">tv</string>
+    <string name="webhookEventEditor_webhook_noName">Webhook event moet een naam hebben</string>
+    <string name="webhookEventEditor_webhook_noEvent">Webhook event moet een event hebben</string>
+    <string name="webhookEventEditor_webhook_noData1">Webhook event moet minimaal data1 hebben</string>
+    <string name="webhookEventEditor_dialog_discard_title">Wijzigingen negeren?</string>
+    <string name="webhookEventEditor_dialog_discard_message">Weet je zeker dat je de wijzigingen wilt negeren?</string>
+    <string name="webhookEventEditor_dialog_delete_title">Webhook event verwijderen?</string>
+    <string name="webhookEventEditor_dialog_delete_message">Weet je zeker dat je dit webhook event wilt verwijderen?</string>
+    <string name="webhookEventEditor_toolbar_title">Webhook event toevoegen</string>
+    <string name="webhookEventEditor_add_webhook">Webhook event toevoegen</string>
+    <string name="webhookEventEditor_noWebhooks">Webhook events maken gebruik van webhooks. Er zijn nog geen webhooks gemaakt.\nEen aanmaken?</string>
+</resources>

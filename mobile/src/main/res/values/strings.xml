@@ -1,14 +1,8 @@
 <resources>
+    <!-- Generic application strings -->
     <string name="app_name">Homey widgets</string>
-
-    <string name="mainActivity_ad_banner" translatable="false">ca-app-pub-8022853989944660/4686333209</string>
-    <string name="geofenceListActivity_ad_banner" translatable="false">ca-app-pub-8022853989944660/4892031541</string>
-
-    <!-- Homey webhook error util -->
     <string name="HomeyWebhookErrorUtil_error_unknown">Unknown error</string>
     <string name="HomeyWebhookErrorUtil_error_timeout">Timeout while connecting</string>
-
-    <!-- Generic texts -->
     <string name="yes">OK</string>
     <string name="no">Cancel</string>
 </resources>

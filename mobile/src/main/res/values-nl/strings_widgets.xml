@@ -1,0 +1,9 @@
+<resources>
+    <string name="configureWidgetActivity_title">Selecteer een webhook hieronder om een widget aan te maken</string>
+    <string name="configureWidgetActivity_explanation_limitReached">Limiet bereikt</string>
+    <string name="configureWidgetActivity_dialog_limit_reached_widgets_message1">In deze versie van de app is %1$d widget beschikbaar</string>
+    <string name="configureWidgetActivity_dialog_limit_reached_widgets_message2">Overweeg a.u.b. om de versie op te waarderen naar een pro of volledige versie.</string>
+    <string name="configureWidgetActivity_dialog_limit_reached_widgets_message3">Dit ondersteunt ook de ontwikkelaar die deze app in zijn vrije tijd maakt.</string>
+    <string name="configureWidgetActivity_dialog_limit_reached_widgets_message4">Opwaarderen is beschikbaar in de applicatie door rechts bovenin naar het menu te gaan en te klikken op aanschaffen.</string>
+    <string name="configureWidgetActivity_dialog_limit_reached_widgets_message5">Bij voorbaat dank voor uw ondersteuning.</string>
+</resources>

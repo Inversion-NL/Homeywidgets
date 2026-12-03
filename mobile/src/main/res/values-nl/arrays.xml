@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="theme_mode_entries">
+        <item>Altijd licht</item>
+        <item>Altijd donker</item>
+        <item>Systeem</item>
+    </string-array>
+</resources>

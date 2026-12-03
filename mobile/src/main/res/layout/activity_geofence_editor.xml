@@ -6,8 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    tools:context=".Geofence.GeofenceEditor"
-    >
+    tools:context=".Geofence.GeofenceEditor">
 
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
@@ -18,14 +17,12 @@
         app:layout_constraintTop_toTopOf="parent"
         app:cardUseCompatPadding="true"
         app:cardElevation="0dp"
-        app:cardCornerRadius="8dp"
-        >
+        app:cardCornerRadius="24dp">
 
         <com.google.android.gms.maps.MapView
             android:id="@+id/mapView"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            />
+            android:layout_height="match_parent"/>
 
     </androidx.cardview.widget.CardView>
 
@@ -42,13 +39,10 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
         android:layout_marginStart="20dp"
-        android:layout_marginLeft="20dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_search_black_24dp"
-        android:adjustViewBounds="true"
-
-        />
+        android:adjustViewBounds="true"/>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -56,15 +50,14 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/horizontal_guideline"
-        app:layout_constraintBottom_toBottomOf="parent"
-        >
+        app:layout_constraintBottom_toBottomOf="parent">
 
         <androidx.constraintlayout.widget.Guideline
             android:id="@+id/vertical_guideline"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            app:layout_constraintGuide_percent="0.25"/>
+            app:layout_constraintGuide_percent="0.10"/>
 
         <CheckBox
             android:id="@+id/enabled"
@@ -80,20 +73,17 @@
             android:id="@+id/geofence_name_header"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="37dp"
             android:text="@string/geofenceEditor_name_header_text"
-            app:layout_constraintBottom_toBottomOf="@+id/seekBar"
-            app:layout_constraintEnd_toStartOf="@+id/vertical_guideline"
-            app:layout_constraintTop_toBottomOf="@+id/enabled" />
+            app:layout_constraintStart_toStartOf="@+id/vertical_guideline"
+            app:layout_constraintTop_toTopOf="@+id/geofence_name_input"
+            app:layout_constraintBottom_toBottomOf="@+id/geofence_name_input"/>
 
         <EditText
             android:id="@+id/geofence_name_input"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:layout_marginStart="45dp"
-            android:layout_marginLeft="45dp"
+            android:layout_marginStart="70dp"
             android:ems="10"
             android:hint="@string/geofenceEditor_nameInput_hint"
             android:importantForAutofill="no"
@@ -101,75 +91,97 @@
             android:maxLines="1"
             app:layout_constraintStart_toEndOf="@id/vertical_guideline"
             app:layout_constraintTop_toBottomOf="@+id/enabled"
-            tools:ignore="UnusedAttribute"
-            />
+            tools:ignore="UnusedAttribute"/>
 
         <TextView
             android:id="@+id/geofence_radius_header"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="19dp"
             android:text="@string/geofenceEditor_radiusText_text"
-            app:layout_constraintEnd_toStartOf="@+id/vertical_guideline"
-            app:layout_constraintTop_toBottomOf="@+id/geofence_name_header" />
+            app:layout_constraintStart_toStartOf="@+id/vertical_guideline"
+            app:layout_constraintTop_toTopOf="@+id/seekBar"
+            app:layout_constraintBottom_toBottomOf="@+id/seekBar"/>
 
         <SeekBar
             android:id="@+id/seekBar"
-            android:layout_width="180dp"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:layout_marginStart="45dp"
-            android:layout_marginLeft="45dp"
+            android:layout_marginStart="62dp"
             android:max="500"
             app:layout_constraintStart_toEndOf="@+id/vertical_guideline"
-            app:layout_constraintTop_toBottomOf="@+id/geofence_name_input"
-            />
+            app:layout_constraintEnd_toStartOf="@+id/geofence_radius_value"
+            app:layout_constraintTop_toBottomOf="@+id/geofence_name_input"/>
 
         <TextView
             android:id="@+id/geofence_radius_value"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:layout_marginEnd="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            android:layout_marginRight="@dimen/webhookEvent_editor_marginEnd_EditTextFields"
-            app:layout_constraintStart_toEndOf="@id/seekBar"
-            app:layout_constraintTop_toBottomOf="@+id/geofence_name_input"
-            tools:text="300" />
+            app:layout_constraintEnd_toEndOf="@id/geofence_name_input"
+            app:layout_constraintTop_toTopOf="@+id/seekBar"
+            app:layout_constraintBottom_toBottomOf="@+id/seekBar"
+            tools:text="300"/>
 
         <CheckBox
             android:id="@+id/geofence_triggerEnter_checkbox"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginLeft="8dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginEnd="45dp"
-            android:layout_marginRight="45dp"
+            android:layout_marginTop="32dp"
             android:text="@string/geofenceEditor_checkboxEnter_text"
-            app:layout_constraintStart_toEndOf="@id/vertical_guideline"
-            app:layout_constraintTop_toBottomOf="@+id/seekBar" />
+            app:layout_constraintStart_toStartOf="@+id/vertical_guideline"
+            app:layout_constraintTop_toBottomOf="@+id/seekBar"/>
+
+        <Button
+            android:id="@+id/selectEnterWebhooks"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/geofenceEditor_button_selectEnterWebhooks_text"
+            app:layout_constraintStart_toStartOf="@+id/vertical_guideline"
+            app:layout_constraintTop_toBottomOf="@id/geofence_triggerEnter_checkbox"/>
+
+        <TextView
+            android:id="@+id/enterWebhookSelectionSummary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            app:layout_constraintBottom_toBottomOf="@id/selectEnterWebhooks"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/selectEnterWebhooks"
+            app:layout_constraintTop_toTopOf="@id/selectEnterWebhooks"
+            tools:text="Webhook name"/>
 
         <CheckBox
             android:id="@+id/geofence_triggerExit_checkbox"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:layout_marginStart="8dp"
-            android:layout_marginLeft="8dp"
+            android:layout_marginTop="32dp"
             android:text="@string/geofenceEditor_checkboxExit_text"
-            app:layout_constraintStart_toEndOf="@id/vertical_guideline"
-            app:layout_constraintTop_toBottomOf="@+id/geofence_triggerEnter_checkbox" />
+            app:layout_constraintStart_toStartOf="@+id/vertical_guideline"
+            app:layout_constraintTop_toBottomOf="@id/selectEnterWebhooks"/>
 
         <Button
-            android:id="@+id/selectWebhooks"
+            android:id="@+id/selectExitWebhooks"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/geofenceEditor_button_selectWebhook_text"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.438"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/geofence_triggerExit_checkbox" />
+            android:layout_marginTop="4dp"
+            android:text="@string/geofenceEditor_button_selectExitWebhooks_text"
+            app:layout_constraintStart_toStartOf="@+id/vertical_guideline"
+            app:layout_constraintTop_toBottomOf="@id/geofence_triggerExit_checkbox"/>
 
+        <TextView
+            android:id="@+id/exitWebhookSelectionSummary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            app:layout_constraintBottom_toBottomOf="@id/selectExitWebhooks"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/selectExitWebhooks"
+            app:layout_constraintTop_toTopOf="@id/selectExitWebhooks"
+            tools:text="Webhook name"/>
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

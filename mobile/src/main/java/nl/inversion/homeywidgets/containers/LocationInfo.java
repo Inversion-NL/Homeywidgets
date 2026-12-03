@@ -6,7 +6,6 @@ import com.google.android.gms.maps.model.LatLng;
 import java.util.ArrayList;
 import java.util.List;
 
-import timber.log.Timber;
 
 @SuppressWarnings("unused")
 public class LocationInfo {
@@ -18,7 +17,10 @@ public class LocationInfo {
     private boolean triggerEnter;
     private boolean triggerExit;
     private boolean enabled;
-    private List<String> webhookEventIds = new ArrayList<>();
+    // Legacy Gson field: old geofences used one list for both transition types.
+    private List<String> webhookEventIds;
+    private List<String> webhookEventEnterIds = new ArrayList<>();
+    private List<String> webhookEventExitIds = new ArrayList<>();
 
     public LocationInfo(
             String id,
@@ -127,33 +129,39 @@ public class LocationInfo {
         }
     }
 
-    public List<String> getWebhookEventIds() {
-        return webhookEventIds;
+    public List<String> getWebhookEventEnterIds() {
+        ensureWebhookEventIdsInitialized();
+        return webhookEventEnterIds;
     }
 
-    public void addWebhookEventId(String webhookEventId) {
-        if (webhookEventIds == null) webhookEventIds = new ArrayList<>();
-        webhookEventIds.add(webhookEventId);
+    public void setWebhookEventEnterIds(List<String> webhookEventEnterIds) {
+        ensureWebhookEventIdsInitialized();
+        this.webhookEventEnterIds = copyIds(webhookEventEnterIds);
     }
 
-    public void setWebhookEventIds(List<String> webhookEventIds) {
-        if (this.webhookEventIds == null) {
-            this.webhookEventIds = new ArrayList<>();
-        } else this.webhookEventIds.clear();
-
-        if (webhookEventIds != null) this.webhookEventIds.addAll(webhookEventIds);
+    public List<String> getWebhookEventExitIds() {
+        ensureWebhookEventIdsInitialized();
+        return webhookEventExitIds;
     }
 
-    public void removeWebhookEventId(String webhookEventId) {
-        Timber.d("Trying to find %s for removal", webhookEventId);
+    public void setWebhookEventExitIds(List<String> webhookEventExitIds) {
+        ensureWebhookEventIdsInitialized();
+        this.webhookEventExitIds = copyIds(webhookEventExitIds);
+    }
 
-        for (String id : webhookEventIds) {
-            Timber.d("Loaded %s", id);
-            if (id.equals(webhookEventId)) {
-                Timber.d("%s matched %s, removing", id, webhookEventId);
-                webhookEventIds.remove(id);
-                break;
-            }
+    /** Keeps geofences saved by earlier app versions working for both transitions. */
+    private void ensureWebhookEventIdsInitialized() {
+        if (webhookEventEnterIds == null || webhookEventExitIds == null) {
+            List<String> legacyIds = webhookEventIds == null
+                    ? new ArrayList<>()
+                    : new ArrayList<>(webhookEventIds);
+            if (webhookEventEnterIds == null) webhookEventEnterIds = new ArrayList<>(legacyIds);
+            if (webhookEventExitIds == null) webhookEventExitIds = new ArrayList<>(legacyIds);
+            webhookEventIds = null;
         }
+    }
+
+    private List<String> copyIds(List<String> ids) {
+        return ids == null ? new ArrayList<>() : new ArrayList<>(ids);
     }
 }

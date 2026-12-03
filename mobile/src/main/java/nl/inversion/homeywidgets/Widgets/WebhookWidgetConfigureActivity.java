@@ -18,6 +18,7 @@ import nl.inversion.homeywidgets.R;
 import nl.inversion.homeywidgets.Utils.PurchaseUtil;
 import nl.inversion.homeywidgets.Utils.WebhookUtil;
 import nl.inversion.homeywidgets.Utils.WidgetUtil;
+import nl.inversion.homeywidgets.Utils.WindowInsetsUtil;
 import nl.inversion.homeywidgets.containers.WidgetInfo;
 import timber.log.Timber;
 
@@ -37,6 +38,7 @@ public class WebhookWidgetConfigureActivity extends Activity {
     public void onCreate(Bundle icicle) {
         super.onCreate(icicle);
         setContentView(R.layout.new_app_widget_configure);
+        WindowInsetsUtil.applySystemBarInsets(this);
 
         context = this;
 
@@ -61,7 +63,8 @@ public class WebhookWidgetConfigureActivity extends Activity {
             return;
         }
 
-        if (!hitVersionLimits()) createListView();
+        // if (!hitVersionLimits()) createListView();
+        createListView();
     }
 
     private void createListView() {
