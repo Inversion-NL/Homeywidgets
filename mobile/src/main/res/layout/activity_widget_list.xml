@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/list_background"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    tools:context=".Widgets.WidgetListActivity">
+
+    <TextView
+        android:id="@+id/widget_list_description"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="20dp"
+        android:textSize="20sp"
+        android:textColor="@color/color_on_surface"
+        android:text="@string/widget_list_explanation_text"/>
+
+    <GridView
+        android:id="@+id/widget_grid"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/widget_list_description"
+        android:layout_alignParentBottom="true"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:horizontalSpacing="12dp"
+        android:numColumns="2"
+        android:paddingStart="12dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="12dp"
+        android:stretchMode="columnWidth"
+        android:verticalSpacing="12dp" />
+
+    <TextView
+        android:id="@+id/widget_list_empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/widget_list_description"
+        android:layout_alignParentBottom="true"
+        android:gravity="center"
+        android:padding="32dp"
+        android:text="@string/mainActivity_no_widgets"
+        android:textColor="@color/color_on_surface_variant"
+        android:textSize="16sp"
+        android:visibility="gone" />
+</RelativeLayout>

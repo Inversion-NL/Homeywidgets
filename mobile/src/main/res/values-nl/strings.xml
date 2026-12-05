@@ -1,6 +1,6 @@
 <resources>
     <!-- Generic application strings -->
-    <string name="app_name">"Homey widgets"</string>
+    <string name="app_name">Homey Tools</string>
     <string name="HomeyWebhookErrorUtil_error_unknown">"Onbekende fout"</string>
     <string name="HomeyWebhookErrorUtil_error_timeout">"Geen verbinding"</string>
     <string name="yes">OK</string>

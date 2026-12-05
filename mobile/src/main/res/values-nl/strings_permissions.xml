@@ -9,4 +9,8 @@
     <string name="notification_permission_backgroundLocationPermisionDenied_permissionText">Altijd toestaan</string>
     <string name="notification_permission_backgroundLocationPermisionDenied_message1">Voor geofences is uw toestemming nodig voor achtergrond locatie.</string>
     <string name="notification_permission_backgroundLocationPermisionDenied_message2"><![CDATA[Ga naar <Rechten> en <Locatie> en verander de instelling naar: %s]]></string>
+    <string name="permission_geofence_precise_location">Geofences hebben exacte locatie nodig. Schakel Exacte locatie gebruiken in om geofences te activeren.</string>
+    <string name="permission_background_location_select">Kies ‘%1$s’ bij de locatierechten.</string>
+    <string name="permission_location_continue">Doorgaan</string>
+    <string name="permission_location_app_info">App-info</string>
 </resources>

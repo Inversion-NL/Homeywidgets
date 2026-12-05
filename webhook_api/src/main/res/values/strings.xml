@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">API</string>
+    <string name="HomeyWebhookErrorUtil_error_unknown">Unknown error</string>
+    <string name="HomeyWebhookErrorUtil_error_timeout">Timeout while connecting</string>
 </resources>

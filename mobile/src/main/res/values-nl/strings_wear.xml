@@ -1,3 +1,7 @@
 <resources>
-    <string name="wear_send_failed">Versturen naar horloge mislukt</string>
+    <string name="wear_install_tip_title">Homey Tools voor je horloge</string>
+    <string name="wear_install_tip_message">Installeer Homey Tools op je horloge om je webhook-events vanaf je pols te starten.</string>
+    <string name="wear_install_tip_action">Bekijk in Play Store</string>
+    <string name="wear_store_open_failed">De Play Store kon niet worden geopend op je horloge.</string>
+    <string name="wear_install_on_watch">Installeer Homey Tools op %1$s</string>
 </resources>

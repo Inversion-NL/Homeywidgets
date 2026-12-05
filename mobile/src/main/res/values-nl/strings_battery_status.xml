@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="batteryStatusActivity_title">Batterijstatus</string>
+    <string name="batteryStatus_switch_title">Batterij bijwerken</string>
+    <string name="batteryStatus_item_level">Batterijniveau</string>
+    <string name="batteryStatus_item_temperature">Temperatuur</string>
+    <string name="batteryStatus_item_charging">Opladen</string>
+    <string name="batteryStatus_item_power">Vermogen</string>
+    <string name="batteryStatus_item_charger_type">Type oplader</string>
+    <string name="batteryStatus_unknown">Onbekend</string>
+    <string name="batteryStatus_percentage">%1$d%%</string>
+    <string name="batteryStatus_temperature">%1$.1f °C</string>
+    <string name="batteryStatus_power">%1$.2f W</string>
+    <string name="batteryStatus_charging">Aan het opladen</string>
+    <string name="batteryStatus_full">Vol</string>
+    <string name="batteryStatus_discharging">Ontladen</string>
+    <string name="batteryStatus_not_charging">Niet aan het opladen</string>
+    <string name="batteryStatus_charger_ac">AC</string>
+    <string name="batteryStatus_charger_usb">USB</string>
+    <string name="batteryStatus_charger_wireless">Draadloos</string>
+    <string name="batteryStatus_charger_dock">Dock</string>
+    <string name="batteryStatus_update_interval_title">Batterij-interval</string>
+    <string name="batteryStatus_update_interval_summary">Hoe vaak de batterijgegevens worden opgehaald</string>
+    <string name="mainActivity_battery_status">Batterij</string>
+    <string name="mainActivity_battery_status_summary">Batterijgegevens</string>
+    <string name="batteryStatus_item_health">Batterijgezondheid</string>
+    <string name="batteryStatus_item_voltage">Spanning</string>
+    <string name="batteryStatus_item_technology">Batterijtechnologie</string>
+    <string name="batteryStatus_item_average_current">Gemiddelde stroom</string>
+    <string name="batteryStatus_item_charge_remaining">Resterende lading</string>
+    <string name="batteryStatus_voltage">%1$.2f V</string>
+    <string name="batteryStatus_current">%1$.0f mA</string>
+    <string name="batteryStatus_charge">%1$.0f mAh</string>
+    <string name="batteryStatus_health_good">Goed</string>
+    <string name="batteryStatus_health_overheat">Oververhit</string>
+    <string name="batteryStatus_health_dead">Defect</string>
+    <string name="batteryStatus_health_over_voltage">Overspanning</string>
+    <string name="batteryStatus_health_cold">Koud</string>
+    <string name="batteryStatus_health_failure">Storing</string>
+    <string name="batteryStatus_wear_section_title">Batterijgegevens van je horloge</string>
+    <string name="batteryStatus_wear_no_measurements">Nog geen batterijmeting van een horloge ontvangen.</string>
+    <string name="batteryStatus_phone_section_title">Batterijgegevens van deze telefoon</string>
+</resources>

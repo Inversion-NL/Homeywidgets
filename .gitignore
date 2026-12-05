@@ -1,15 +1,12 @@
 *.iml
 .gradle
+.idea/
+**/build/
 /local.properties
 # Secrets: API keys and signing/release output must not be committed
 /mobile/gradle.properties
 /api key secrets file/
 /mobile/release/
-/.idea/caches/build_file_checksums.ser
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
 .DS_Store
-/build
 /captures
 .externalNativeBuild

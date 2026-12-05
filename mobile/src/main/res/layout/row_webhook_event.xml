@@ -10,7 +10,7 @@
     android:minHeight="?android:attr/listPreferredItemHeight"
     android:descendantFocusability="blocksDescendants">
 
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.card.MaterialCardView
         style="@style/listview_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -92,5 +92,5 @@
                     card:cornerRadius="24dp" />
             </LinearLayout>
         </RelativeLayout>
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 </RelativeLayout>

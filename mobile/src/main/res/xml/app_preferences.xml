@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.preference.PreferenceScreen
-    xmlns:android="http://schemas.android.com/apk/res/android">
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <PreferenceCategory
         android:title="@string/settingsActivity_category_geofence_title">
@@ -33,6 +34,29 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:title="@string/batteryStatusActivity_title">
+
+        <SwitchPreferenceCompat
+            android:key="pref_battery_status_enabled"
+            android:title="@string/batteryStatus_switch_title"
+            android:defaultValue="true" />
+
+        <ListPreference
+            android:key="pref_battery_status_interval_minutes"
+            android:title="@string/batteryStatus_update_interval_title"
+            android:summary="@string/batteryStatus_update_interval_summary"
+            android:entries="@array/battery_update_interval_entries"
+            android:entryValues="@array/battery_update_interval_values"
+            android:defaultValue="15" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="pref_wear_install"
+        android:title="@string/wear_settings_category"
+        app:isPreferenceVisible="false" />
+
+    <PreferenceCategory
         android:title="@string/settingsActivity_category_app_title">
 
         <Preference
@@ -41,8 +65,8 @@
             android:summary="@string/settingsActivity_app_githubReport_summary">
             <intent
                 android:action="android.intent.action.VIEW"
-                android:targetPackage="nl.inversion.homeywidgets"
-                android:targetClass="nl.inversion.homeywidgets.Report.ReportActivity" />
+                android:targetPackage="nl.inversion.homeytools"
+                android:targetClass="nl.inversion.homeytools.Report.ReportActivity" />
         </Preference>
 
         <ListPreference

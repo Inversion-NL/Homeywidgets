@@ -1,7 +1,10 @@
 <resources>
-    <string name="app_name">Homey widgets</string>
+    <string name="app_name">Homey Tools</string>
     <string name="mainActivity_no_webhooks">No webhooks created yet. Please create webhooks on your phone first.</string>
     <string name="start_webhook_on_phone">Starting webhook on phone</string>
     <string name="failed_starting_webhook_on_phone">Failed starting webhook on phone</string>
     <string name="please_try_again_later">Please try again later</string>
+    <string name="loading_webhooks">Loading webhooks</string>
+    <string name="wear_send_webhook">Send webhook</string>
+    <string name="wear_send_webhook_named">Send %1$s</string>
 </resources>

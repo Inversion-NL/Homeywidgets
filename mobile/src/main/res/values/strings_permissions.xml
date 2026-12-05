@@ -10,4 +10,8 @@
     <string name="notification_permission_backgroundLocationPermisionDenied_permissionText">Allow all the time</string>
     <string name="notification_permission_backgroundLocationPermisionDenied_message1">Your permission for background location is needed in order for geofences to work.</string>
     <string name="notification_permission_backgroundLocationPermisionDenied_message2"><![CDATA[Please go to <Permissions> and <Location> and change the setting to: %s]]></string>
+    <string name="permission_geofence_precise_location">Geofences need precise location. Enable ""Use precise location"" to activate geofences.</string>
+    <string name="permission_background_location_select">Choose “%1$s” in the location permissions.</string>
+    <string name="permission_location_continue">Continue</string>
+    <string name="permission_location_app_info">App info</string>
 </resources>

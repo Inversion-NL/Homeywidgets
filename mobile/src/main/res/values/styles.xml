@@ -86,6 +86,46 @@
         <item name="android:windowLightNavigationBar">@bool/light_navigation_bar</item>
     </style>
 
+    <!-- Shared dashboard card styles. Keep surface, shape, elevation, and outline here. -->
+    <style name="dashboard_overview_card">
+        <item name="cardBackgroundColor">@color/card_surface</item>
+        <item name="cardCornerRadius">24dp</item>
+        <item name="cardElevation">4dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <style name="dashboard_overview_card_clickable" parent="@style/dashboard_overview_card">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">85dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="dashboard_overview_card_nonclickable" parent="@style/dashboard_overview_card_clickable">
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+    </style>
+
+    <style name="dashboard_quick_action_card" parent="@style/dashboard_overview_card">
+        <item name="cardBackgroundColor">@color/dashboard_quick_action_surface</item>
+        <item name="cardCornerRadius">12dp</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">45dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="dashboard_status_card" parent="@style/dashboard_overview_card">
+        <item name="cardElevation">5dp</item>
+    </style>
+
+    <style name="dashboard_coming_soon_card" parent="@style/dashboard_overview_card">
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/colorPrimary</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
     <!--        List view        -->
     <style name="listview_row">
         <item name="android:background">@drawable/bordershadow</item>

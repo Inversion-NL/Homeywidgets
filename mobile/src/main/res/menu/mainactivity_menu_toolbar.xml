@@ -2,22 +2,11 @@
 <menu
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
-
-    <item android:id="@+id/action_add_geofence"
-        android:title="@string/mainActivity_toolbar_addWebhookEvent"
-        android:icon="@drawable/ic_add_white_24dp"
-        android:orderInCategory="1"
-        app:showAsAction="ifRoom"/>
-    <item android:id="@+id/action_geofences"
-        android:title="@string/mainActivity_toolbar_geofences"
-        android:icon="@drawable/ic_map_white_24dp"
-        android:orderInCategory="2"
-        app:showAsAction="ifRoom"/>
-    <item android:id="@+id/action_sendToWear"
-        android:title="@string/mainActivity_toolbar_sendToWear"
-        android:icon="@drawable/ic_watch_white_24dp"
-        android:orderInCategory="3"
-        app:showAsAction="ifRoom"/>
+    <item
+        android:id="@+id/action_settings"
+        android:icon="@drawable/ic_dashboard_settings"
+        android:title="@string/mainActivity_toolbar_settings"
+        app:showAsAction="always" />
     <item android:id="@+id/action_purchase"
         android:title="@string/mainActivity_toolbar_purchase"
         android:icon="@drawable/ic_money_white_24dp"
@@ -27,11 +16,5 @@
         android:title="@string/report"
         android:orderInCategory="5"
         app:showAsAction="never"/>
-
-    <!-- Settings should always be in the overflow -->
-    <item android:id="@+id/action_settings"
-        android:title="@string/mainActivity_toolbar_settings"
-        app:showAsAction="never"
-        android:orderInCategory="9"/>
 
 </menu>

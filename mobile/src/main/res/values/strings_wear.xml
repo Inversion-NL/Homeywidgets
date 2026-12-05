@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="wear_send_failed">Failed sending items to wear</string>
+    <string name="wear_install_tip_title">Homey Tools for your watch</string>
+    <string name="wear_install_tip_message">Install Homey Tools on your watch to run your webhook events from your wrist.</string>
+    <string name="wear_install_tip_action">View in Play Store</string>
+    <string name="wear_store_open_failed">Could not open the Play Store on your watch.</string>
+    <string name="wear_settings_category" translatable="false">Wear OS</string>
+    <string name="wear_install_on_watch">Install Homey Tools on %1$s</string>
 </resources>

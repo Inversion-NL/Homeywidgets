@@ -1,0 +1,4 @@
+<resources>
+    <string name="HomeyWebhookErrorUtil_error_unknown">Onbekende fout</string>
+    <string name="HomeyWebhookErrorUtil_error_timeout">Geen verbinding</string>
+</resources>

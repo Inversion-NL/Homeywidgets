@@ -10,4 +10,24 @@
         <item>dark</item>
         <item>system</item>
     </string-array>
+    <string-array name="battery_update_interval_entries">
+        <item>15 minutes</item>
+        <item>30 minutes</item>
+        <item>1 hour</item>
+        <item>4 hours</item>
+        <item>8 hours</item>
+        <item>12 hours</item>
+        <item>16 hours</item>
+        <item>24 hours</item>
+    </string-array>
+    <string-array name="battery_update_interval_values">
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+        <item>240</item>
+        <item>480</item>
+        <item>720</item>
+        <item>960</item>
+        <item>1440</item>
+    </string-array>
 </resources>

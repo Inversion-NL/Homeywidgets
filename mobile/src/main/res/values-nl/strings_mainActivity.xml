@@ -2,6 +2,9 @@
     <string name="mainActivity_ad_banner" translatable="false">ca-app-pub-8022853989944660/4686333209</string>
     <string name="mainActivity_button_sendWebhook_short">"STUUR"</string>
     <string name="mainActivity_button_addWebhook">"Webhook event toevoegen"</string>
+    <string name="mainActivity_button_geofences">Geofences</string>
+    <string name="mainActivity_button_webhookEvents">Webhook events</string>
+    <string name="webhookEventList_activity_title">Webhook-events</string>
     <string name="mainActivity_toolbar_settings">"Instellingen"</string>
     <string name="mainActivity_toolbar_delete_title">"Verwijder"</string>
     <string name="mainActivity_toolbar_geofences">"Geofences"</string>
@@ -32,4 +35,52 @@
     <string name="contextMenu_Copy">Kopieer</string>
     <string name="contextMenu_Delete">Verwijder</string>
     <string name="copyWebhookEvent_copy_addendum">kopie</string>
+    <string name="mainActivity_phone_status">Deze telefoon</string>
+    <string name="mainActivity_update_manual">Update elke 15min</string>
+    <string name="mainActivity_permissions_ok">✓ Alles in orde</string>
+    <string name="mainActivity_permissions_missing">Rechten nodig</string>
+    <string name="mainActivity_permissions_granted">Rechten toegestaan</string>
+    <string name="mainActivity_permissions_required">Controleer locatietoegang</string>
+    <string name="mainActivity_overview">Overzicht</string>
+    <string name="mainActivity_widgets_title">Widgets</string>
+    <string name="mainActivity_more_features">Meer functies</string>
+    <string name="mainActivity_coming_soon">Binnenkort</string>
+    <string name="mainActivity_quick_actions">Snelle acties</string>
+    <string name="mainActivity_test_webhook">Test webhook</string>
+    <string name="mainActivity_refresh_now">Nu bijwerken</string>
+    <string name="mainActivity_refresh_coming_soon">Binnenkort beschikbaar</string>
+
+    <string name="mainActivity_tip_title">Tip</string>
+    <string name="mainActivity_tip_widgets">Gebruik widgets om je favoriete acties direct vanaf je beginscherm uit te voeren.</string>
+    <string name="mainActivity_tip_edit_favorites">Je kunt favorieten aanpassen door op bewerken te drukken</string>
+    <string name="mainActivity_tip_dismiss">Tip sluiten</string>
+
+    <string name="mainActivity_no_webhook_to_test">Maak eerst een webhook. Webhook-events nu openen?</string>
+    <string name="mainActivity_webhook_test_running">Webhook wordt getest…</string>
+    <string name="mainActivity_webhook_test_success">Webhooktest geslaagd (HTTP %1$d).</string>
+    <string name="mainActivity_webhook_test_failed">Webhooktest gaf HTTP %1$d terug.</string>
+    <string name="mainActivity_webhook_test_error">Webhooktest mislukt: %1$s</string>
+    <plurals name="mainActivity_geofence_count">
+        <item quantity="one">%d actief</item>
+        <item quantity="other">%d actief</item>
+    </plurals>
+    <plurals name="mainActivity_webhook_event_count">
+        <item quantity="one">%d event</item>
+        <item quantity="other">%d events</item>
+    </plurals>
+    <plurals name="mainActivity_widget_count">
+        <item quantity="one">%d widget</item>
+        <item quantity="other">%d widgets</item>
+    </plurals>
+    <string name="mainActivity_manage_favorites">Bewerken</string>
+    <string name="mainActivity_no_events_to_favorite">Maak eerst een webhook-event om een snelle actie toe te voegen.</string>
+    <string name="mainActivity_no_favorites_selected">Nog geen favorieten gekozen. Tik op Bewerken om favorieten te kiezen.</string>
+    <string name="mainActivity_send_favorite">Verstuur</string>
+    <string name="mainActivity_favorite_webhook_missing">Dit event verwijst naar een webhook die niet meer bestaat.</string>
+    <string name="mainActivity_webhook_sending">Webhook-event wordt verstuurd…</string>
+    <string name="mainActivity_favorite_sent">Verstuurd: %1$s</string>
+    <string name="mainActivity_favorite_send_failed">Webhook-event versturen mislukt: %1$s</string>
+    <string name="mainActivity_no_widgets">Er zijn nog geen widgets ingesteld. Maak widgets aan door op het thuis scherm van je telefoon een Homey Tools widget toe te voegen</string>
+    <string name="mainActivity_dialog_select_favorites">Selekteer je favorieten</string>
+    <string name="mainActivity_favorite_shortcut_unavailable">Dit favoriete webhook-event is niet meer beschikbaar.</string>
 </resources>

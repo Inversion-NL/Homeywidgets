@@ -34,7 +34,7 @@
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         tools:ignore="AllowBackup,GoogleAppIndexingWarning">
@@ -85,6 +85,16 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".FavoriteWebhookShortcutActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".BatteryStatus.BatteryStatusActivity"
+            android:label="@string/batteryStatusActivity_title"
+            android:parentActivityName=".MainActivity"
+            tools:ignore="InnerclassSeparator" />
+
         <receiver
             android:name=".Services.BootUpReceiver"
             android:exported="false"
@@ -105,19 +115,25 @@
         <activity
             android:name=".Preference.SettingsActivity"
             android:label="@string/settingsActivity_title"
-            android:parentActivityName=".MainActivity"
+            android:parentActivityName=".WebhookEvent.WebhookEventList"
             tools:ignore="InnerclassSeparator">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value="nl.inversion.homeywidgets.MainActivity" />
+                android:value="nl.inversion.homeytools.WebhookEvent.WebhookEventList" />
         </activity>
         <activity
-            android:name=".Webhook.WebhookEventEditor"
+            android:name=".WebhookEvent.WebhookEventList"
+            android:label="@string/webhookEventList_activity_title"
+            android:parentActivityName=".MainActivity"
+            tools:ignore="InnerclassSeparator" />
+        <activity
+            android:name=".WebhookEvent.WebhookEventEditor"
             android:label="@string/webhookEventEditor_activity_title"
+            android:parentActivityName=".WebhookEvent.WebhookEventList"
             tools:ignore="InnerclassSeparator">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value="nl.inversion.homeywidgets.MainActivity" />
+                android:value="nl.inversion.homeytools.WebhookEvent.WebhookEventList" />
         </activity>
         <activity
             android:name=".Webhook.WebhookEditor"
@@ -149,6 +165,11 @@
         </receiver>
 
         <activity
+            android:name=".Widgets.WidgetListActivity"
+            android:label="@string/mainActivity_widgets_title"
+            android:parentActivityName=".MainActivity"
+            tools:ignore="InnerclassSeparator" />
+        <activity
             android:name=".Widgets.WebhookWidgetConfigureActivity"
             android:exported="false"
             tools:ignore="InnerclassSeparator">
@@ -171,6 +192,13 @@
 
                 <data
                     android:host="*"
+                    android:scheme="wear" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.REQUEST_RECEIVED" />
+                <data
+                    android:host="*"
+                    android:path="/webhookEvents/request"
                     android:scheme="wear" />
             </intent-filter>
         </service>

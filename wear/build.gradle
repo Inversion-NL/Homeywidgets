@@ -1,12 +1,37 @@
+import javax.inject.Inject
+
 apply plugin: 'com.android.application'
 
+abstract class GenerateWearLogo extends DefaultTask {
+    @InputDirectory
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getPhoneResources()
+
+    @OutputDirectory
+    abstract DirectoryProperty getWearResources()
+
+    @Inject
+    abstract FileSystemOperations getFileOperations()
+
+    @TaskAction
+    void generate() {
+        fileOperations.sync {
+            from(phoneResources) {
+                include 'mipmap-*/ic_launcher_round.png'
+                rename 'ic_launcher_round(\\..+)', 'homey_tools_logo$1'
+            }
+            into wearResources
+        }
+    }
+}
+
 android {
-    namespace 'nl.inversion.homeywidgets'
+    namespace 'nl.inversion.homeytools'
     compileSdk 37
     defaultConfig {
-        applicationId "nl.inversion.homeywidgets"
+        applicationId "nl.inversion.homeytools"
         minSdkVersion 23
-        targetSdkVersion 30
+        targetSdkVersion 37
         versionCode 1
         versionName "1.0"
     }
@@ -24,29 +49,30 @@ android {
     compileSdkMinor 0
 }
 
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def generateLogo = tasks.register("generate${variant.name.capitalize()}WearLogo", GenerateWearLogo) {
+            phoneResources.set(rootProject.file('mobile/src/main/res'))
+        }
+        variant.sources.res.addGeneratedSourceDirectory(generateLogo, GenerateWearLogo::getWearResources)
+    }
+}
+
 dependencies {
-    //noinspection HardCodedStringLiteral
     implementation fileTree(include: ['*.jar'], dir: 'libs')
 
-    //noinspection HardCodedStringLiteral
     implementation project(path: ':webhook_api')
 
-    //noinspection HardCodedStringLiteral
     implementation 'com.google.android.support:wearable:2.9.0'
-    //noinspection HardCodedStringLiteral
     implementation 'com.google.android.gms:play-services-wearable:20.0.1'
-    //noinspection HardCodedStringLiteral
     implementation 'com.google.code.gson:gson:2.15.0'
 
-    //noinspection HardCodedStringLiteral
     implementation 'androidx.percentlayout:percentlayout:1.0.0'
-    //noinspection HardCodedStringLiteral
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
-    //noinspection HardCodedStringLiteral
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
-    //noinspection HardCodedStringLiteral
     implementation 'androidx.wear:wear:1.4.0'
+    implementation 'androidx.work:work-runtime:2.11.2' // Last WorkManager release line supporting API 23
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
 
-    //noinspection HardCodedStringLiteral
     compileOnly 'com.google.android.wearable:wearable:2.9.0'
 }

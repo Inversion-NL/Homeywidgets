@@ -5,7 +5,7 @@
     android:id="@+id/webhook_event_editor_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".Webhook.WebhookEventEditor">
+    tools:context=".WebhookEvent.WebhookEventEditor">
 
     <ScrollView
         android:layout_width="match_parent"
