@@ -17,6 +17,7 @@
 
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
@@ -77,6 +78,12 @@
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="@string/googleapikey" />
+
+        <activity
+            android:name=".HomeyIntegration.HomeyPoCTestActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:label="@string/homey_title" />
 
         <activity android:name=".MainActivity"
             android:exported="true">

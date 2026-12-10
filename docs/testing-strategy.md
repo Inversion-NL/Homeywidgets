@@ -21,4 +21,6 @@ The project owner reported successful tests on their own Android phone against t
 
 Both routes used the same user-created Homey API key with `homey.app.control`. The PoC selects a saved configuration by route label, while the configured origin determines the destination. Entering the local HTTPS origin under both labels exercises only the local connection. Athom documents the secure local hostname and returns the remote origin in the Homey entry under `GET /user/me`. [Local HTTPS](https://support.homey.app/hc/en-us/articles/8178797067292-Create-and-use-API-Keys-on-Homey-Pro) · [Athom Web API](https://api.developer.homey.app/http-and-socket.io/http-specification)
 
-This report confirms connectivity on both routes. Battery delivery, retries and Flow effects were outside the reported verification.
+The project owner subsequently reported successful manual phone battery uploads over both Local HTTPS and Athom relay. This is manual validation. Background scheduling, recovery and Flow effects require separate validation.
+
+See [Automatic Homey battery uploads](homey-automatic-battery-poc.md) for the background PoC and the 24–48 hour device test.

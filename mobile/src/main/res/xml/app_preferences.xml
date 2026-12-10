@@ -95,6 +95,12 @@
             android:title="@string/settingsActivity_app_build_title"
             android:summary="v0.0.0"/>
 
+
+        <Preference
+            android:key="pref_homey_poc"
+            android:title="@string/homey_title"
+            android:summary="@string/homey_summary" />
+
     </PreferenceCategory>
 
 </androidx.preference.PreferenceScreen>

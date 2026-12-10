@@ -22,6 +22,6 @@ public class ExampleInstrumentedTest {
         // Context of the app under test.
         Context appContext = InstrumentationRegistry.getTargetContext();
 
-        assertEquals("inversion.nl.homeywidgets", appContext.getPackageName());
+        assertEquals("nl.inversion.homeytools", appContext.getPackageName());
     }
 }

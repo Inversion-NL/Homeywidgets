@@ -5,11 +5,15 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 
@@ -35,6 +39,7 @@ import nl.inversion.api.Constants;
 import nl.inversion.homeytools.R;
 import nl.inversion.homeytools.Utils.BatteryStatusScheduler;
 import nl.inversion.homeytools.Utils.BatteryStatusUtil;
+import nl.inversion.homeytools.UI.DialogUtil;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;
 import timber.log.Timber;
 
@@ -77,9 +82,19 @@ public class BatteryStatusActivity extends AppCompatActivity {
             List<String> restored = savedInstanceState.getStringArrayList(STATE_SELECTED);
             if (restored != null) selected.addAll(restored);
         }
-        findViewById(R.id.battery_save).setOnClickListener(v -> {
-            BatterySelection.save(this, selected);
-            Toast.makeText(this, R.string.tools_battery_saved, Toast.LENGTH_SHORT).show();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (selected.equals(BatterySelection.selections(BatteryStatusActivity.this))) {
+                    finish();
+                    return;
+                }
+                DialogUtil.simpleAlertWithOkAndCancelDialog(
+                        BatteryStatusActivity.this,
+                        getString(R.string.webhookEventEditor_dialog_discard_title),
+                        getString(R.string.webhookEventEditor_dialog_discard_message),
+                        (dialog, which) -> finish(), null);
+            }
         });
 
         TextView phoneModel = findViewById(R.id.battery_phone_model);
@@ -98,9 +113,29 @@ public class BatteryStatusActivity extends AppCompatActivity {
         batteryPreferences = PreferenceManager.getDefaultSharedPreferences(this);
     }
 
+    private static final int MENU_SAVE = 1;
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        menu.add(Menu.NONE, MENU_SAVE, Menu.NONE, R.string.widget_editor_save)
+                .setIcon(R.drawable.widget_editor_done)
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == MENU_SAVE) {
+            BatterySelection.save(this, selected);
+            Toast.makeText(this, R.string.tools_battery_saved, Toast.LENGTH_SHORT).show();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
     @Override
     public boolean onSupportNavigateUp() {
-        finish();
+        getOnBackPressedDispatcher().onBackPressed();
         return true;
     }
 
