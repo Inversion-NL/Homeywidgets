@@ -10,3 +10,15 @@ Run broader UI and real Homey integration tests, background/geofence and battery
 
 ## Implementation status
 This is a policy, not an implemented test suite or CI gate. Add automated Gradle/CI enforcement incrementally. Verify local Codex subagent support; otherwise report fallback.
+
+
+## Manual Homey REST PoC verification
+
+The project owner reported successful tests on their own Android phone against the same physical Homey over two routes:
+
+- **Local HTTPS** on the home network, using the Homey's secure local hostname.
+- **Athom relay** over mobile 5G, using the Homey's actual Athom-provided `remoteUrl`.
+
+Both routes used the same user-created Homey API key with `homey.app.control`. The PoC selects a saved configuration by route label, while the configured origin determines the destination. Entering the local HTTPS origin under both labels exercises only the local connection. Athom documents the secure local hostname and returns the remote origin in the Homey entry under `GET /user/me`. [Local HTTPS](https://support.homey.app/hc/en-us/articles/8178797067292-Create-and-use-API-Keys-on-Homey-Pro) · [Athom Web API](https://api.developer.homey.app/http-and-socket.io/http-specification)
+
+This report confirms connectivity on both routes. Battery delivery, retries and Flow effects were outside the reported verification.
