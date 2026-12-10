@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_title">Gereedschap</string>
+    <string name="tools_more">Meer hulpmiddelen</string>
+    <string name="tools_available">Beschikbare hulpmiddelen</string>
+    <string name="tools_intro">Koppel Android-gegevens en functies aan Homey.</string>
+    <string name="tools_battery_description">Batterijgegevens van telefoon en Wear OS</string>
+    <string name="tools_battery_collect">Verzamel batterijgegevens van de telefoon</string>
+    <string name="tools_battery_hint">Regelt de batterijmetingen op deze telefoon.</string>
+    <string name="tools_active">Actief</string>
+    <string name="tools_inactive">Uit</string>
+    <string name="tools_coming_title">Meer hulpmiddelen op komst</string>
+    <string name="tools_coming_description">In toekomstige updates komen er meer Android-functies en gegevens bij.</string>
+    <string name="tools_battery_data">Batterijgegevens</string>
+    <string name="tools_battery_choose">Sla per apparaat een selectie van batterijmetingen op.</string>
+    <string name="tools_battery_saved">Selectie van batterijmetingen opgeslagen.</string>
+    <string name="tools_battery_temperature">%1$.1f °C / %2$.1f °F</string>
+</resources>

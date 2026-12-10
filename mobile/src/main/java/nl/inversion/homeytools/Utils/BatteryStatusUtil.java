@@ -1,12 +1,12 @@
 package nl.inversion.homeytools.Utils;
 
 import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
 import android.os.BatteryManager;
 import android.text.TextUtils;
 
 import java.util.Locale;
+
+import nl.inversion.api.BatteryReading;
 
 public final class BatteryStatusUtil {
 
@@ -24,72 +24,14 @@ public final class BatteryStatusUtil {
     public static final String PREF_CURRENT_AVERAGE = "pref_battery_status_current_average";
     public static final String PREF_CHARGE_COUNTER = "pref_battery_status_charge_counter";
 
+    private static final String PREF_CURRENT = "pref_battery_status_current";
+    private static final String PREF_ENERGY = "pref_battery_status_energy";
+    private static final String PREF_CHARGE_TIME = "pref_battery_status_charge_time";
+
     private BatteryStatusUtil() {
     }
 
-    public static final class BatteryStatus {
-        public int level = -1;
-        public float temperatureCelsius = Float.NaN;
-        public int status = BatteryManager.BATTERY_STATUS_UNKNOWN;
-        public int plugged = 0;
-        public double powerWatts = Double.NaN;
-        public int health = BatteryManager.BATTERY_HEALTH_UNKNOWN;
-        public int voltageMillivolts = -1;
-        public String technology;
-        public int averageCurrentMicroAmps = Integer.MIN_VALUE;
-        public int chargeCounterMicroAmpHours = Integer.MIN_VALUE;
-        public long timestamp = 0L;
-    }
-
-    public static BatteryStatus read(Context context) {
-        BatteryStatus result = new BatteryStatus();
-        Intent batteryIntent = context.registerReceiver(
-                null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-
-        if (batteryIntent == null) return result;
-
-        int level = batteryIntent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
-        int scale = batteryIntent.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
-        if (level >= 0 && scale > 0) {
-            result.level = Math.round(level * 100f / scale);
-        }
-
-        result.status = batteryIntent.getIntExtra(
-                BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN);
-        result.plugged = batteryIntent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
-        result.health = batteryIntent.getIntExtra(
-                BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN);
-        result.voltageMillivolts = batteryIntent.getIntExtra(
-                BatteryManager.EXTRA_VOLTAGE, -1);
-        result.technology = batteryIntent.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY);
-
-        int temperature = batteryIntent.getIntExtra(
-                BatteryManager.EXTRA_TEMPERATURE, Integer.MIN_VALUE);
-        if (temperature != Integer.MIN_VALUE) {
-            result.temperatureCelsius = temperature / 10f;
-        }
-
-        BatteryManager batteryManager =
-                (BatteryManager) context.getSystemService(Context.BATTERY_SERVICE);
-        int currentMicroAmps = batteryManager == null
-                ? Integer.MIN_VALUE
-                : batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
-        if (batteryManager != null) {
-            result.averageCurrentMicroAmps = batteryManager.getIntProperty(
-                    BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE);
-            result.chargeCounterMicroAmpHours = batteryManager.getIntProperty(
-                    BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
-        }
-        if (currentMicroAmps != Integer.MIN_VALUE && result.voltageMillivolts > 0) {
-            result.powerWatts = Math.abs((double) currentMicroAmps)
-                    * result.voltageMillivolts / 1_000_000_000d;
-        }
-
-        result.timestamp = System.currentTimeMillis();
-        return result;
-    }
-
-    public static void save(Context context, BatteryStatus status) {
+    public static void save(Context context, BatteryReading status) {
         android.content.SharedPreferences preferences =
                 android.preference.PreferenceManager.getDefaultSharedPreferences(context);
         android.content.SharedPreferences.Editor editor = preferences.edit()
@@ -101,7 +43,10 @@ public final class BatteryStatusUtil {
                 .putInt(PREF_HEALTH, status.health)
                 .putInt(PREF_VOLTAGE, status.voltageMillivolts)
                 .putInt(PREF_CURRENT_AVERAGE, status.averageCurrentMicroAmps)
-                .putInt(PREF_CHARGE_COUNTER, status.chargeCounterMicroAmpHours);
+                .putInt(PREF_CHARGE_COUNTER, status.chargeCounterMicroAmpHours)
+                .putInt(PREF_CURRENT, status.currentMicroAmps)
+                .putLong(PREF_ENERGY, status.energyNanowattHours)
+                .putLong(PREF_CHARGE_TIME, status.chargeTimeMillis);
 
         if (Double.isNaN(status.powerWatts)) {
             editor.remove(PREF_POWER_WATTS);
@@ -117,16 +62,16 @@ public final class BatteryStatusUtil {
         editor.apply();
     }
 
-    public static BatteryStatus readSaved(Context context) {
+    public static BatteryReading readSaved(Context context) {
         android.content.SharedPreferences preferences =
                 android.preference.PreferenceManager.getDefaultSharedPreferences(context);
-        BatteryStatus result = new BatteryStatus();
+        BatteryReading result = new BatteryReading();
         result.timestamp = preferences.getLong(PREF_TIMESTAMP, 0L);
         result.level = preferences.getInt(PREF_LEVEL, -1);
         result.temperatureCelsius = preferences.getFloat(PREF_TEMPERATURE, Float.NaN);
         result.status = preferences.getInt(
                 PREF_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN);
-        result.plugged = preferences.getInt(PREF_PLUGGED, 0);
+        result.plugged = preferences.getInt(PREF_PLUGGED, -1);
         result.health = preferences.getInt(
                 PREF_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN);
         result.voltageMillivolts = preferences.getInt(PREF_VOLTAGE, -1);
@@ -135,6 +80,10 @@ public final class BatteryStatusUtil {
                 PREF_CURRENT_AVERAGE, Integer.MIN_VALUE);
         result.chargeCounterMicroAmpHours = preferences.getInt(
                 PREF_CHARGE_COUNTER, Integer.MIN_VALUE);
+
+        result.currentMicroAmps = preferences.getInt(PREF_CURRENT, Integer.MIN_VALUE);
+        result.energyNanowattHours = preferences.getLong(PREF_ENERGY, -1L);
+        result.chargeTimeMillis = preferences.getLong(PREF_CHARGE_TIME, -1L);
 
         String power = preferences.getString(PREF_POWER_WATTS, null);
         if (!TextUtils.isEmpty(power)) {
@@ -148,6 +97,6 @@ public final class BatteryStatusUtil {
     }
 
     public static void readAndSave(Context context) {
-        save(context, read(context));
+        save(context, BatteryReading.read(context));
     }
 }

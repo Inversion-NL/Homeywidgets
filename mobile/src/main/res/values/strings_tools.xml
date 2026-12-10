@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_title">Tools</string>
+    <string name="tools_more">More tools</string>
+    <string name="tools_available">Available tools</string>
+    <string name="tools_intro">Android data and features you can connect to Homey.</string>
+    <string name="tools_battery_description">Phone and Wear OS battery information</string>
+    <string name="tools_battery_collect">Collect phone battery data</string>
+    <string name="tools_battery_hint">Controls battery measurements on this phone.</string>
+    <string name="tools_active">Active</string>
+    <string name="tools_inactive">Off</string>
+    <string name="tools_coming_title">More tools coming soon</string>
+    <string name="tools_coming_description">Additional Android features and data will be added in future updates.</string>
+    <string name="tools_battery_data">Battery data</string>
+    <string name="tools_battery_choose">Save a selection of battery measurements for each device.</string>
+    <string name="tools_battery_saved">Battery selections saved.</string>
+    <string name="tools_battery_temperature">%1$.1f °C / %2$.1f °F</string>
+</resources>

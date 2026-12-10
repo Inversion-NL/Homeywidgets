@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="welcome1_welcome_message1">Welcome to Homey Tools</string>
+    <string name="welcome1_welcome_message2">Homey Tools is an app developed by a third party developer which has no affiliation with Homey or Athom</string>
     <string name="welcome2_explanation_message1">This app talks to Homey by using webhooks.</string>
     <string name="welcome2_explanation_message2">The Homey Webhook manager is an app which makes it possible to connect to your Homey and send it commands.</string>
     <string name="welcome2_explanation_message3">This app needs to be installed on your Homey.</string>
-    <string name="welcome1_welcome_message1">Welcome to Homey Widgets</string>
-    <string name="welcome1_welcome_message2">Homey Widgets is an app developed by a third party developer which has no affiliation with Homey or Athom</string>
+    <string name="welcome_skip">Skip</string>
+    <string name="welcome_back">Back</string>
+    <string name="welcome_next">Next</string>
+    <string name="welcome_done">Done</string>
+    <string name="welcome_page_number">Page %1$d of %2$d</string>
 </resources>

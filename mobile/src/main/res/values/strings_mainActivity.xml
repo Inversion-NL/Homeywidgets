@@ -77,7 +77,7 @@
     </plurals>
     <string name="mainActivity_manage_favorites">Edit</string>
     <string name="mainActivity_no_events_to_favorite">Create a webhook event before adding a quick action.</string>
-    <string name="mainActivity_no_favorites_selected">No favorites selected yet. Tap Edit to choose webhook events.</string>
+    <string name="mainActivity_no_favorites_selected">No favorites selected yet. Tap Edit to choose favorite events.</string>
     <string name="mainActivity_send_favorite">Send</string>
     <string name="mainActivity_favorite_webhook_missing">This event refers to a webhook that no longer exists.</string>
     <string name="mainActivity_webhook_sending">Sending webhook event…</string>

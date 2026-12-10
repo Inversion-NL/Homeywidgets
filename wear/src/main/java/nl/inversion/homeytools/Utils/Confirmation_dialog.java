@@ -11,9 +11,16 @@ import androidx.fragment.app.FragmentActivity;
 
 import nl.inversion.homeytools.R;
 
+/**
+ * Displays a message and confirmation prompt on the watch and returns the selected result.
+ */
 public class Confirmation_dialog extends FragmentActivity {
 
 
+    /**
+     * Inflates the dialog and reads the message and question from the launch intent.
+     * @param savedInstanceState previously saved activity state, if available
+     */
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -36,6 +43,9 @@ public class Confirmation_dialog extends FragmentActivity {
         } else finish();
     }
 
+    /**
+     * Wires the confirmation and cancellation controls to their corresponding activity results.
+     */
     private void setListeners() {
 
         AppCompatImageView cancel = findViewById(R.id.btn_cancel);
@@ -46,6 +56,10 @@ public class Confirmation_dialog extends FragmentActivity {
         ok.bringToFront();
     }
 
+    /**
+     * Sets the activity result and closes the dialog.
+     * @param result activity result code for confirmation or cancellation
+     */
     private void setReturnValueAndFinish(int result) {
         Intent returnIntent = new Intent();
         setResult(result, returnIntent);

@@ -17,7 +17,7 @@
         android:layout_margin="20dp"
         android:textSize="20sp"
         android:textColor="@color/color_on_surface"
-        android:text="@string/widget_list_explanation_text"/>
+        android:text="@string/widget_editor_instructions"/>
 
     <GridView
         android:id="@+id/widget_grid"

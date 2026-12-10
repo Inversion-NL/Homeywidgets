@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_editor_title">Edit widget</string>
+    <string name="widget_editor_preview">Live preview</string>
+    <string name="widget_editor_appearance">Appearance</string>
+    <string name="widget_editor_transparency">Background transparency</string>
+    <string name="widget_editor_description">Show description</string>
+    <string name="widget_editor_description_unavailable">This webhook event has no description.</string>
+    <string name="widget_editor_style">Send button style</string>
+    <string name="widget_editor_preset">Color preset</string>
+    <string name="widget_editor_save">Save changes</string>
+    <string name="widget_editor_edit_named">Edit widget for %1$s</string>
+    <string name="widget_editor_send_named">Send %1$s</string>
+    <string name="widget_editor_missing">This widget is no longer available.</string>
+    <string name="widget_editor_instructions">Send an action or edit an existing widget.</string>
+    <string name="widget_button_classic">Classic send</string>
+    <string name="widget_button_filled">Filled pill</string>
+    <string name="widget_button_outline">Outline send</string>
+    <string name="widget_button_compact">Compact send</string>
+    <string name="widget_button_icon">Icon only</string>
+    <string name="widget_preset_purple">Default purple</string>
+    <string name="widget_preset_lavender">Soft lavender</string>
+    <string name="widget_preset_contrast">High contrast</string>
+    <string name="widget_preset_green">Homey green</string>
+    <string name="widget_preset_midnight">Midnight dark</string>
+</resources>

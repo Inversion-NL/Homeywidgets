@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_editor_title">Widget bewerken</string>
+    <string name="widget_editor_preview">Livevoorbeeld</string>
+    <string name="widget_editor_appearance">Weergave</string>
+    <string name="widget_editor_transparency">Achtergrondtransparantie</string>
+    <string name="widget_editor_description">Toon beschrijving</string>
+    <string name="widget_editor_description_unavailable">Dit webhook-event heeft geen beschrijving.</string>
+    <string name="widget_editor_style">Stijl van verzendknop</string>
+    <string name="widget_editor_preset">Kleurenschema</string>
+    <string name="widget_editor_save">Wijzigingen opslaan</string>
+    <string name="widget_editor_edit_named">Bewerk widget voor %1$s</string>
+    <string name="widget_editor_send_named">Verstuur %1$s</string>
+    <string name="widget_editor_missing">Deze widget is niet meer beschikbaar.</string>
+    <string name="widget_editor_instructions">Verstuur een actie of bewerk een bestaande widget.</string>
+    <string name="widget_button_classic">Klassiek</string>
+    <string name="widget_button_filled">Gevulde knop</string>
+    <string name="widget_button_outline">Omlijnd</string>
+    <string name="widget_button_compact">Compact</string>
+    <string name="widget_button_icon">Alleen pictogram</string>
+    <string name="widget_preset_purple">Standaard paars</string>
+    <string name="widget_preset_lavender">Zacht lavendel</string>
+    <string name="widget_preset_contrast">Hoog contrast</string>
+    <string name="widget_preset_green">Homey-groen</string>
+    <string name="widget_preset_midnight">Middernacht</string>
+</resources>

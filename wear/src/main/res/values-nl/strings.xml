@@ -8,4 +8,6 @@
     <string name="loading_webhooks">Webhooks ophalen</string>
     <string name="wear_send_webhook">Verstuur webhook</string>
     <string name="wear_send_webhook_named">Verstuur %1$s</string>
+    <string name="wear_settings">Instellingen</string>
+    <string name="wear_battery_sharing">Stuur batterijgegevens naar telefoon</string>
 </resources>

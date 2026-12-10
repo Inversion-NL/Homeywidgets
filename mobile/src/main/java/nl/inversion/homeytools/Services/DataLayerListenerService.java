@@ -31,7 +31,7 @@ public class DataLayerListenerService extends WearableListenerService {
                 // DataItem changed
                 DataItem item = event.getDataItem();
                 Timber.d("Event path:  %s", item.getUri().getPath());
-                if (item.getUri().getPath().compareTo(Constants.WEAR.PATH.WEBHOOK_START) == 0) {
+                if (Constants.WEAR.PATH.WEBHOOK_START.equals(item.getUri().getPath())) {
                     DataMap dataMap = DataMapItem.fromDataItem(item).getDataMap();
                     String id = dataMap.getString(Constants.WEAR.DATA.WEBHOOK_ID);
                     sendMessage(id);

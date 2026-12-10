@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_preset_white">#FFFFFF</color>
+    <color name="widget_preset_black">#141414</color>
+    <color name="widget_lavender_surface">#F1E7FF</color>
+    <color name="widget_lavender_text">#29183B</color>
+    <color name="widget_lavender_accent">#7045A8</color>
+    <color name="widget_green_surface">#E3F7E9</color>
+    <color name="widget_green_text">#113A22</color>
+    <color name="widget_green_accent">#176B3A</color>
+    <color name="widget_midnight_surface">#201B32</color>
+    <color name="widget_midnight_accent">#C5ADFF</color>
+</resources>

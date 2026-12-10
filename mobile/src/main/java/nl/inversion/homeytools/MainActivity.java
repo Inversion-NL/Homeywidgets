@@ -12,7 +12,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Lifecycle;
@@ -30,11 +29,13 @@ import nl.inversion.api.Containers.WebhookEvent;
 import nl.inversion.api.HomeyWebhookConnector;
 import nl.inversion.api.HomeyWebhookErrorUtil;
 import nl.inversion.homeytools.Geofence.GeofenceListActivity;
-import nl.inversion.homeytools.BatteryStatus.BatteryStatusActivity;
+import nl.inversion.homeytools.Tools.ToolsOverviewActivity;
 import nl.inversion.homeytools.Preference.SettingsActivity;
 import nl.inversion.homeytools.Purchase.PurchaseActivity;
 import nl.inversion.homeytools.Report.ReportActivity;
 import nl.inversion.homeytools.UI.DialogUtil;
+import nl.inversion.homeytools.UI.FavoriteActionsDialog;
+import nl.inversion.homeytools.Utils.BatteryStatusScheduler;
 import nl.inversion.homeytools.Utils.DashboardTips;
 import nl.inversion.homeytools.Utils.GeoUtil;
 import nl.inversion.homeytools.Utils.PermissionUtil;
@@ -83,8 +84,8 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, WebhookEventList.class)));
         findViewById(R.id.card_widgets).setOnClickListener(v ->
                 startActivity(new Intent(this, nl.inversion.homeytools.Widgets.WidgetListActivity.class)));
-        findViewById(R.id.card_battery_status).setOnClickListener(v ->
-                startActivity(new Intent(this, BatteryStatusActivity.class)));
+        findViewById(R.id.card_tools).setOnClickListener(v ->
+                startActivity(new Intent(this, ToolsOverviewActivity.class)));
         findViewById(R.id.button_manage_favorites).setOnClickListener(v -> chooseFavoriteEvents());
         findViewById(R.id.button_dashboard_tip_action).setOnClickListener(v -> {
             if (offeredWatchId != null) wearHelper.openWatchPlayStore(offeredWatchId);
@@ -100,9 +101,15 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        if (sharedPrefHelper.isFirstStart()) {
+        if (savedInstanceState == null && sharedPrefHelper.isFirstStart()) {
             startActivityForResult(new Intent(this, WelcomeActivity.class), REQUEST_CODE_WELCOME);
         }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        BatteryStatusScheduler.refreshOnOpen(this);
     }
 
     @Override
@@ -199,77 +206,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void chooseFavoriteEvents() {
-        List<WebhookEvent> events = webhookUtil.getWebhookEvents();
-        List<DashboardFavorite> currentFavorites =
-                sharedPrefHelper.getDashboardFavorites();
-        Set<String> selectedEventIds = new HashSet<>();
-        boolean refreshSelected = false;
-        for (DashboardFavorite favorite : currentFavorites) {
-            if (DashboardFavorite.TYPE_WEBHOOK_EVENT.equals(favorite.getType())
-                    && favorite.getEventId() != null) {
-                selectedEventIds.add(favorite.getEventId());
-            } else if (DashboardFavorite.TYPE_REFRESH.equals(favorite.getType())) {
-                refreshSelected = true;
-            }
+        List<DashboardFavorite> actions = new ArrayList<>();
+        for (WebhookEvent event : webhookUtil.getWebhookEvents()) {
+            if (event.getId() != null) addWebhookFavorite(actions, event);
         }
+        addRefreshFavorite(actions);
 
-        String[] labels = new String[events.size() + 1];
-        boolean[] checked = new boolean[events.size() + 1];
-        for (int i = 0; i < events.size(); i++) {
-            WebhookEvent event = events.get(i);
-            labels[i] = event.getName();
-            checked[i] = selectedEventIds.contains(event.getId());
-        }
-        int refreshActionIndex = events.size();
-        labels[refreshActionIndex] = getString(R.string.mainActivity_refresh_now);
-        checked[refreshActionIndex] = refreshSelected;
-
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.mainActivity_dialog_select_favorites)
-                .setMultiChoiceItems(labels, checked, (dialog, which, isChecked) ->
-                        checked[which] = isChecked)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                    List<DashboardFavorite> favorites = new ArrayList<>();
-                    Set<String> addedEventIds = new HashSet<>();
-                    boolean addedRefresh = false;
-
-                    for (DashboardFavorite favorite : currentFavorites) {
-                        if (DashboardFavorite.TYPE_WEBHOOK_EVENT.equals(favorite.getType())) {
-                            int eventIndex = findEventIndex(events, favorite.getEventId());
-                            if (eventIndex >= 0 && checked[eventIndex]
-                                    && addedEventIds.add(favorite.getEventId())) {
-                                addWebhookFavorite(favorites, events.get(eventIndex));
-                            }
-                        } else if (DashboardFavorite.TYPE_REFRESH.equals(favorite.getType())
-                                && checked[refreshActionIndex] && !addedRefresh) {
-                            addRefreshFavorite(favorites);
-                            addedRefresh = true;
-                        }
-                    }
-
-                    for (int i = 0; i < events.size(); i++) {
-                        WebhookEvent event = events.get(i);
-                        if (checked[i] && event.getId() != null && addedEventIds.add(event.getId())) {
-                            addWebhookFavorite(favorites, event);
-                        }
-                    }
-                    if (checked[refreshActionIndex] && !addedRefresh) {
-                        addRefreshFavorite(favorites);
-                    }
-
-                    sharedPrefHelper.setDashboardFavorites(favorites);
-                    updateFavoriteActions();
-                })
-                .show();
-    }
-
-    private int findEventIndex(List<WebhookEvent> events, String eventId) {
-        if (eventId == null) return -1;
-        for (int i = 0; i < events.size(); i++) {
-            if (eventId.equals(events.get(i).getId())) return i;
-        }
-        return -1;
+        FavoriteActionsDialog.show(this, actions, sharedPrefHelper.getDashboardFavorites(), favorites -> {
+            sharedPrefHelper.setDashboardFavorites(favorites);
+            updateFavoriteActions();
+        });
     }
 
     private void addWebhookFavorite(
@@ -378,10 +324,12 @@ public class MainActivity extends AppCompatActivity {
         int position = container.getChildCount();
         int column = position % 2;
         cardParams.columnSpec = GridLayout.spec(column, 1f);
-        cardParams.rowSpec = GridLayout.spec(position / 2);
+        int row = position / 2;
+        cardParams.rowSpec = GridLayout.spec(row);
         int marginStart = column == 0 ? dp(4) : dp(8);
         int marginEnd = column == 0 ? dp(8) : dp(4);
-        cardParams.setMargins(marginStart, dp(4), marginEnd, dp(4));
+        int marginTop = row == 0 ? dp(4) : dp(8);
+        cardParams.setMargins(marginStart, marginTop, marginEnd, dp(4));
         container.addView(card, cardParams);
     }
 
@@ -462,7 +410,9 @@ public class MainActivity extends AppCompatActivity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_CODE_WELCOME) {
-            sharedPrefHelper.setFirstStart(false);
+            if (resultCode != RESULT_OK && resultCode != WelcomeActivity.RESULT_SKIPPED) {
+                return;
+            }
             DialogUtil.simpleAlertWithOkAndCancelDialog(
                     this,
                     getString(R.string.notification_webhook_welcome_title),

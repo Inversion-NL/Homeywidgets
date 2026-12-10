@@ -5,4 +5,6 @@
     <string name="HomeyWebhookErrorUtil_error_timeout">Timeout while connecting</string>
     <string name="yes">OK</string>
     <string name="no">Cancel</string>
+    <string name="representation_of_an_image_of_a_webhook">Representation of an image of a webhook</string>
+    <string name="the_app_is_available_here">The app is available here:</string>
 </resources>

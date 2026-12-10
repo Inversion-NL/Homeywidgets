@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import nl.inversion.homeytools.Widgets.WebhookWidget;
+import nl.inversion.homeytools.containers.WidgetAppearance;
 import nl.inversion.homeytools.containers.WidgetInfo;
 import timber.log.Timber;
 
@@ -116,42 +117,46 @@ public class WidgetUtil {
     }
 
     public void removeWidget(WidgetInfo widgetInfo) {
-        Timber.d("removing widget: %s", widgetInfo.getId());
-        List<WidgetInfo> widgets = getWidgets();
-
-        for (WidgetInfo w : widgets) {
-            if (w.getId() == widgetInfo.getId()) {
-                widgets.remove(w);
-                break;
-            }
-        }
-        saveWidgets(widgets);
+        removeWidgetById(widgetInfo.getId());
     }
 
     public void removeWidgetById(int id) {
-        Timber.d("removing widget: %s", id);
-        List<WidgetInfo> widgets = getWidgets();
-
-        for (WidgetInfo w : widgets) {
-            if (w.getId() == id) {
-                widgets.remove(w);
-                break;
-            }
+        synchronized (WidgetUtil.class) {
+            List<WidgetInfo> widgets = getWidgets();
+            widgets.removeIf(widget -> widget.getId() == id);
+            saveWidgets(widgets);
         }
-        saveWidgets(widgets);
     }
 
-    public void addWidget(WidgetInfo widgetInfo){
-        Timber.d("Adding widget: %s", widgetInfo.getId());
-        List<WidgetInfo> widgets = getWidgets();
-        if (widgets == null) widgets = new ArrayList<>();
-        widgets.add(widgetInfo);
-        saveWidgets(widgets);
+    public boolean addWidget(WidgetInfo widgetInfo) {
+        synchronized (WidgetUtil.class) {
+            List<WidgetInfo> widgets = getWidgets();
+            for (WidgetInfo existing : widgets) {
+                if (existing.getId() == widgetInfo.getId()) return false;
+            }
+            widgets.add(widgetInfo);
+            saveWidgets(widgets);
+            return true;
+        }
+    }
+
+    public boolean updateAppearance(int id, WidgetAppearance appearance) {
+        synchronized (WidgetUtil.class) {
+            List<WidgetInfo> widgets = getWidgets();
+            for (WidgetInfo widget : widgets) {
+                if (widget.getId() == id) {
+                    widget.setAppearance(appearance);
+                    saveWidgets(widgets);
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 
     public void removeAllWidgets() {
-        List<WidgetInfo> widgets = new ArrayList<>();
-        Timber.d("Removing all widgets (%d)", widgets.size());
-        saveWidgets(widgets);
+        synchronized (WidgetUtil.class) {
+            saveWidgets(new ArrayList<>());
+        }
     }
 }

@@ -308,7 +308,7 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_battery_status"
+                android:id="@+id/card_tools"
                 android:layout_marginStart="8dp"
                 android:foreground="?attr/selectableItemBackground"
                 style="@style/dashboard_overview_card_clickable">
@@ -322,13 +322,12 @@
                     android:orientation="horizontal"
                     android:padding="14dp">
 
-                    <TextView
+                    <ImageView
                         android:layout_width="40dp"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="+"
-                        android:textColor="@color/color_on_surface_variant"
-                        android:textSize="34sp" />
+                        android:layout_height="40dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_dashboard_tools"
+                        app:tint="@color/colorPrimary" />
 
                     <LinearLayout
     android:clipChildren="false"
@@ -342,7 +341,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/mainActivity_battery_status"
+                            android:text="@string/tools_title"
                             android:textColor="@color/color_on_surface"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -351,7 +350,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="@string/mainActivity_battery_status_summary"
+                            android:text="@string/tools_more"
                             android:textColor="@color/color_on_surface_variant"
                             android:textSize="14sp" />
                     </LinearLayout>

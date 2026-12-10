@@ -4,6 +4,8 @@ import android.content.Context;
 import android.preference.PreferenceManager;
 
 import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.OneTimeWorkRequest;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
@@ -14,6 +16,7 @@ import nl.inversion.homeytools.Services.BatteryStatusWorker;
 public final class BatteryStatusScheduler {
 
     public static final String WORK_NAME = "battery_status_periodic_work";
+    private static final String ON_OPEN_WORK_NAME = "battery_status_on_open";
     public static final int DEFAULT_INTERVAL_MINUTES = 15;
 
     private BatteryStatusScheduler() {
@@ -43,8 +46,19 @@ public final class BatteryStatusScheduler {
                 request);
     }
 
+    public static void refreshOnOpen(Context context) {
+        if (!isEnabled(context)) return;
+
+        OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(BatteryStatusWorker.class)
+                .build();
+        WorkManager.getInstance(context).enqueueUniqueWork(
+                ON_OPEN_WORK_NAME, ExistingWorkPolicy.KEEP, request);
+    }
+
     public static void cancel(Context context) {
-        WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME);
+        WorkManager workManager = WorkManager.getInstance(context);
+        workManager.cancelUniqueWork(WORK_NAME);
+        workManager.cancelUniqueWork(ON_OPEN_WORK_NAME);
     }
 
     public static void setEnabled(Context context, boolean enabled) {

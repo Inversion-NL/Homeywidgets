@@ -28,7 +28,7 @@ import nl.inversion.homeytools.containers.WidgetInfo;
 
 public class WidgetListActivity extends AppCompatActivity {
 
-    private final List<WebhookEvent> widgetEvents = new ArrayList<>();
+    private final List<WidgetEntry> widgetEvents = new ArrayList<>();
     private WebhookUtil webhookUtil;
 
     @Override
@@ -49,7 +49,7 @@ public class WidgetListActivity extends AppCompatActivity {
     private void loadWidgetEvents() {
         for (WidgetInfo widget : new WidgetUtil(this).getWidgets()) {
             WebhookEvent event = webhookUtil.getWebhookEventById(widget.getWebhookId());
-            if (event != null) widgetEvents.add(event);
+            if (event != null) widgetEvents.add(new WidgetEntry(widget.getId(), event));
         }
     }
 
@@ -91,6 +91,16 @@ public class WidgetListActivity extends AppCompatActivity {
                 getString(R.string.mainActivity_favorite_send_failed, message));
     }
 
+    private static final class WidgetEntry {
+        final int widgetId;
+        final WebhookEvent event;
+
+        WidgetEntry(int widgetId, WebhookEvent event) {
+            this.widgetId = widgetId;
+            this.event = event;
+        }
+    }
+
     private final class WidgetAdapter extends BaseAdapter {
         private final LayoutInflater inflater = LayoutInflater.from(WidgetListActivity.this);
 
@@ -100,13 +110,13 @@ public class WidgetListActivity extends AppCompatActivity {
         }
 
         @Override
-        public Object getItem(int position) {
+        public WidgetEntry getItem(int position) {
             return widgetEvents.get(position);
         }
 
         @Override
         public long getItemId(int position) {
-            return position;
+            return getItem(position).widgetId;
         }
 
         @NonNull
@@ -115,9 +125,17 @@ public class WidgetListActivity extends AppCompatActivity {
             View card = convertView == null
                     ? inflater.inflate(R.layout.row_dashboard_widget, parent, false)
                     : convertView;
-            WebhookEvent event = widgetEvents.get(position);
+            WidgetEntry widget = getItem(position);
+            WebhookEvent event = widget.event;
             ((TextView) card.findViewById(R.id.widget_event_name)).setText(event.getName());
             ((TextView) card.findViewById(R.id.widget_event_description)).setText(event.getDescription());
+            View send = card.findViewById(R.id.button_sendWebhook);
+            send.setContentDescription(getString(R.string.widget_editor_send_named, event.getName()));
+            send.setOnClickListener(view -> sendEvent(event));
+            View edit = card.findViewById(R.id.widget_list_edit);
+            edit.setContentDescription(getString(R.string.widget_editor_edit_named, event.getName()));
+            edit.setOnClickListener(view ->
+                    startActivity(WidgetEditorActivity.createIntent(WidgetListActivity.this, widget.widgetId)));
             card.setOnClickListener(view -> sendEvent(event));
             return card;
         }

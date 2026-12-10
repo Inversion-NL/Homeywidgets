@@ -4,10 +4,15 @@
     android:configure="nl.inversion.homeytools.Widgets.WebhookWidgetConfigureActivity"
     android:initialKeyguardLayout="@layout/webhook_widget"
     android:initialLayout="@layout/webhook_widget"
-    android:minWidth="220dp"
+    android:minWidth="120dp"
     android:minHeight="40dp"
+    android:minResizeWidth="40dp"
+    android:minResizeHeight="40dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="1"
     android:previewImage="@drawable/webhook_widget_preview"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
-    android:widgetCategory="home_screen">
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable">
 </appwidget-provider>

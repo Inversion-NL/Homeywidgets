@@ -40,4 +40,10 @@
     <string name="batteryStatus_wear_section_title">Batterijgegevens van je horloge</string>
     <string name="batteryStatus_wear_no_measurements">Nog geen batterijmeting van een horloge ontvangen.</string>
     <string name="batteryStatus_phone_section_title">Batterijgegevens van deze telefoon</string>
+    <string name="batteryStatus_item_current">Actuele stroom</string>
+    <string name="batteryStatus_item_energy">Resterende energie</string>
+    <string name="batteryStatus_item_charge_time">Tijd tot volledig opgeladen</string>
+    <string name="batteryStatus_charger_none">Niet aangesloten</string>
+    <string name="batteryStatus_wear_sharing_disabled">Batterijgegevens delen staat uit op dit horloge. Zet het aan in de instellingen van de horloge-app om weer updates te ontvangen.</string>
+    <string name="batteryStatus_phone_collection_disabled">Batterijgegevens verzamelen staat uit op deze telefoon. Zet batterij-updates aan in Gereedschap om weer te meten.</string>
 </resources>

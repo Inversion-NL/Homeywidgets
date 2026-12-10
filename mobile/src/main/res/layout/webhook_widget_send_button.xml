@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_button_sendWebhook"
+    android:layout_width="wrap_content"
+    android:layout_height="48dp"
+    android:minWidth="48dp"
+    android:contentDescription="@string/mainActivity_button_sendWebhook_short">
+
+    <android.widget.ImageView
+        android:id="@+id/widget_send_surface"
+        android:layout_width="match_parent"
+        android:layout_height="32dp"
+        android:layout_gravity="center"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY" />
+
+    <LinearLayout
+        android:id="@+id/widget_send_content"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="horizontal">
+
+        <android.widget.ImageView
+            android:id="@+id/widget_send_icon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:src="@drawable/ic_send_24dp" />
+
+        <android.widget.TextView
+            android:id="@+id/widget_send_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="3dp"
+            android:text="@string/mainActivity_button_sendWebhook_short"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</FrameLayout>

@@ -5,22 +5,27 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.util.SizeF;
 import android.widget.RemoteViews;
 
 import androidx.core.content.ContextCompat;
 
-import java.util.Random;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import nl.inversion.api.Containers.WebhookEvent;
-import nl.inversion.homeytools.R;
 import nl.inversion.homeytools.Services.SendWebhookIntentService;
 import nl.inversion.homeytools.Utils.WebhookUtil;
 import nl.inversion.homeytools.Utils.WidgetUtil;
+import nl.inversion.homeytools.containers.WidgetAppearance;
 import nl.inversion.homeytools.containers.WidgetInfo;
 import timber.log.Timber;
 
 public class WebhookWidget extends AppWidgetProvider {
+
+    private static final int WIDE_MIN_WIDTH_DP = 120;
 
     @SuppressWarnings("HardCodedStringLiteral")
     private static final String ACTION_WIDGET_SEND_WEBHOOK = "nl.inversion.homeywidgets_sendWebhook";
@@ -41,16 +46,25 @@ public class WebhookWidget extends AppWidgetProvider {
                     new WebhookUtil(context).getWebhookEventById(widgetInfo.getWebhookId());
 
             if (webhookEvent != null) {
-                RemoteViews remoteViews =
-                        new RemoteViews(context.getPackageName(), R.layout.webhook_widget);
-                remoteViews.setTextViewText(R.id.widget_webhookEventName, webhookEvent.getName());
+                WidgetAppearance appearance = widgetInfo.getAppearance();
+                if (appearance == null) appearance = WidgetRenderer.defaultAppearance();
+                PendingIntent send = getPendingSelfIntent(context, ACTION_WIDGET_SEND_WEBHOOK, appWidgetId);
+                RemoteViews wide = WidgetRenderer.create(context, webhookEvent,
+                        webhookEvent.getDescription(), appearance, send);
+                RemoteViews compact = WidgetRenderer.compact(context, webhookEvent, appearance, send);
 
-                remoteViews.setOnClickPendingIntent(
-                        R.id.widget_button_sendWebhook,
-                        getPendingSelfIntent(context, ACTION_WIDGET_SEND_WEBHOOK, appWidgetId)
-                );
-
-                appWidgetManager.updateAppWidget(appWidgetId, remoteViews);
+                RemoteViews views;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    Map<SizeF, RemoteViews> sizes = new LinkedHashMap<>();
+                    sizes.put(new SizeF(1, 1), compact);
+                    sizes.put(new SizeF(WIDE_MIN_WIDTH_DP, 1), wide);
+                    views = new RemoteViews(sizes);
+                } else {
+                    int width = appWidgetManager.getAppWidgetOptions(appWidgetId).getInt(
+                            AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, WIDE_MIN_WIDTH_DP);
+                    views = width > 0 && width < WIDE_MIN_WIDTH_DP ? compact : wide;
+                }
+                appWidgetManager.updateAppWidget(appWidgetId, views);
             }
         }
     }
@@ -62,6 +76,13 @@ public class WebhookWidget extends AppWidgetProvider {
         for (int appWidgetId : appWidgetIds) {
             updateAppWidget(context, appWidgetManager, appWidgetId);
         }
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int appWidgetId,
+            Bundle newOptions) {
+        super.onAppWidgetOptionsChanged(context, manager, appWidgetId, newOptions);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) updateAppWidget(context, manager, appWidgetId);
     }
 
     @Override
@@ -86,10 +107,9 @@ public class WebhookWidget extends AppWidgetProvider {
         Intent intent = new Intent(context, WebhookWidget.class);
         intent.setAction(action);
         intent.putExtra(INTENT_EXTRA_WIDGET_ID, appWidgetId);
-        int requestCode = new Random().nextInt();
         return PendingIntent.getBroadcast(
                 context,
-                requestCode,
+                appWidgetId,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );

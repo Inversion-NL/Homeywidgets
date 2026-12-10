@@ -7,7 +7,7 @@
         android:required="false" />
     <uses-feature
         android:name="android.hardware.location.network"
-        android:required="false" />
+        android:required="true" />
     <uses-feature
         android:name="android.hardware.location.gps"
         android:required="false" />
@@ -28,6 +28,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="com.android.vending.BILLING" />
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
 
     <application
         android:name=".HomeyWidgetsApplication"
@@ -90,9 +91,14 @@
             android:exported="false" />
 
         <activity
+            android:name=".Tools.ToolsOverviewActivity"
+            android:exported="false"
+            android:label="@string/tools_title"
+            android:parentActivityName=".MainActivity" />
+        <activity
             android:name=".BatteryStatus.BatteryStatusActivity"
             android:label="@string/batteryStatusActivity_title"
-            android:parentActivityName=".MainActivity"
+            android:parentActivityName=".Tools.ToolsOverviewActivity"
             tools:ignore="InnerclassSeparator" />
 
         <receiver
@@ -169,6 +175,10 @@
             android:label="@string/mainActivity_widgets_title"
             android:parentActivityName=".MainActivity"
             tools:ignore="InnerclassSeparator" />
+        <activity
+            android:name=".Widgets.WidgetEditorActivity"
+            android:exported="false"
+            android:label="@string/widget_editor_title" />
         <activity
             android:name=".Widgets.WebhookWidgetConfigureActivity"
             android:exported="false"

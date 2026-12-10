@@ -4,7 +4,6 @@
     <item
         android:id="@+id/action_battery_status_enabled"
         android:title=""
-        android:actionLayout="@layout/menu_battery_switch_layout"
-        app:actionViewClass="androidx.appcompat.widget.SwitchCompat"
+        app:actionLayout="@layout/menu_battery_switch_layout"
         app:showAsAction="always" />
 </menu>

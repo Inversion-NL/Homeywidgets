@@ -23,5 +23,5 @@
     <string name="webhookEventEditor_dialog_delete_message">Are you sure you want to delete this webhook event?</string>
     <string name="webhookEventEditor_toolbar_title">Add webhook event</string>
     <string name="webhookEventEditor_add_webhook">Add webhook event</string>
-    <string name="webhookEventEditor_noWebhooks">Webhook events use webhooks. There are no webhooks events created yet. \nCreate one?</string>
+    <string name="webhookEventEditor_noWebhooks">Webhook events use webhooks. There are no webhooks created yet.\n\nCreate one?</string>
 </resources>

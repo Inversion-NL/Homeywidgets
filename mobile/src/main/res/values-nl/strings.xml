@@ -5,4 +5,6 @@
     <string name="HomeyWebhookErrorUtil_error_timeout">"Geen verbinding"</string>
     <string name="yes">OK</string>
     <string name="no">Annuleren</string>
+    <string name="representation_of_an_image_of_a_webhook">Representatie van een plaatje van een webhook</string>
+    <string name="the_app_is_available_here">De app is hier vinden:</string>
 </resources>

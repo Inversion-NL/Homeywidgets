@@ -40,4 +40,11 @@
     <string name="batteryStatus_wear_section_title">Wear OS battery information</string>
     <string name="batteryStatus_wear_no_measurements">No battery readings received from a watch yet.</string>
     <string name="batteryStatus_phone_section_title">Phone battery information</string>
+    <string name="batteryStatus_item_current">Current</string>
+    <string name="batteryStatus_item_energy">Remaining energy</string>
+    <string name="batteryStatus_item_charge_time">Time until full</string>
+    <string name="batteryStatus_charger_none">Unplugged</string>
+    <string name="batteryStatus_energy" translatable="false">%1$.2f Wh</string>
+    <string name="batteryStatus_wear_sharing_disabled">Battery sharing is off on this watch. To resume updates, turn it on in the watch app’s settings.</string>
+    <string name="batteryStatus_phone_collection_disabled">Phone battery collection is off. Turn on battery updates in Tools to resume collection.</string>
 </resources>

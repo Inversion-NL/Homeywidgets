@@ -37,6 +37,10 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".WearSettingsActivity"
+            android:exported="false"
+            android:label="@string/wear_settings" />
+        <activity
             android:name=".Utils.Confirmation_dialog"
             android:taskAffinity="nl.inversion.homeytools" />
         <service

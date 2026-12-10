@@ -1,5 +1,12 @@
 <resources>
-    <string name="configureWidgetActivity_title">Selecteer een webhook hieronder om een widget aan te maken</string>
+    <string name="configureWidgetActivity_toolbar">Widget maken</string>
+    <string name="configureWidgetActivity_title">Selecteer een webhook-event</string>
+    <string name="configureWidgetActivity_subtitle">Kies welke actie je als widget aan je startscherm wilt toevoegen.</string>
+    <string name="configureWidgetActivity_available">Beschikbare webhook-events</string>
+    <string name="configureWidgetActivity_use">Gebruik voor widget</string>
+    <string name="configureWidgetActivity_use_named">Gebruik %1$s voor widget</string>
+    <string name="configureWidgetActivity_empty">Er zijn nog geen webhook-events beschikbaar.</string>
+    <string name="configureWidgetActivity_geofence">Geofence: %1$s</string>
     <string name="configureWidgetActivity_explanation_limitReached">Limiet bereikt</string>
     <string name="configureWidgetActivity_dialog_limit_reached_widgets_message1">In deze versie van de app is %1$d widget beschikbaar</string>
     <string name="configureWidgetActivity_dialog_limit_reached_widgets_message2">Overweeg a.u.b. om de versie op te waarderen naar een pro of volledige versie.</string>

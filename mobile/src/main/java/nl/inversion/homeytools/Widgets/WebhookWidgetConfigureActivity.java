@@ -1,14 +1,16 @@
 package nl.inversion.homeytools.Widgets;
 
-import android.app.Activity;
 import android.appwidget.AppWidgetManager;
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.Gravity;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.ListView;
 import android.widget.TextView;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.List;
 
@@ -18,16 +20,21 @@ import nl.inversion.homeytools.Utils.PurchaseUtil;
 import nl.inversion.homeytools.Utils.WebhookUtil;
 import nl.inversion.homeytools.Utils.WidgetUtil;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;
-import nl.inversion.homeytools.containers.WidgetInfo;
-import timber.log.Timber;
 
-public class WebhookWidgetConfigureActivity extends Activity {
+public class WebhookWidgetConfigureActivity extends AppCompatActivity {
 
     int mAppWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
 
     private List<WebhookEvent> webhookEvents;
-    private Context context;
+
     private PurchaseUtil purchaseUtil;
+    private final ActivityResultLauncher<Intent> widgetEditor = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK) {
+                    setResult(RESULT_OK, result.getData());
+                    finish();
+                }
+            });
 
     public WebhookWidgetConfigureActivity() {
         super();
@@ -39,9 +46,12 @@ public class WebhookWidgetConfigureActivity extends Activity {
         setContentView(R.layout.new_app_widget_configure);
         WindowInsetsUtil.applySystemBarInsets(this);
 
-        context = this;
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(R.string.configureWidgetActivity_toolbar);
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
-        // Set the result to CANCELED.  This will cause the widget host to cancel
+        // Set the result to CANCELED. This will cause the widget host to cancel
         // out of the widget placement if the user presses the back button.
         setResult(RESULT_CANCELED);
 
@@ -62,35 +72,42 @@ public class WebhookWidgetConfigureActivity extends Activity {
             return;
         }
 
+        if (new WidgetUtil(this).getWidgetById(mAppWidgetId) != null) {
+            startActivity(WidgetEditorActivity.createIntent(this, mAppWidgetId)
+                    .addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT));
+            finish();
+            return;
+        }
+
         // if (!hitVersionLimits()) createListView();
         createListView();
     }
 
-    private void createListView() {
-        final WidgetWebhookAdapter adapter = new WidgetWebhookAdapter(this, webhookEvents);
-        ListView listView = findViewById(R.id.widget_listview);
-        listView.setAdapter(adapter);
-        listView.setOnItemClickListener((parent, view, position, id) -> {
-            WebhookEvent webhookEvent = adapter.data.get(position);
-            Timber.d("Creating widget for webhook: %s", webhookEvent.getName());
-            new WidgetUtil(context).addWidget(new WidgetInfo(mAppWidgetId, webhookEvent.getId()));
-
-            // It is the responsibility of the configuration activity to update the app widget
-            AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
-            WebhookWidget.updateAppWidget(context, appWidgetManager, mAppWidgetId);
-
-            // Make sure we pass back the original appWidgetId
-            Intent resultValue = new Intent();
-            resultValue.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, mAppWidgetId);
-            setResult(RESULT_OK, resultValue);
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
             finish();
-        });
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void createListView() {
+        ListView listView = findViewById(R.id.widget_listview);
+        listView.setItemsCanFocus(true);
+        View header = getLayoutInflater().inflate(R.layout.widget_selector_header, listView, false);
+        listView.addHeaderView(header, null, false);
+        header.findViewById(R.id.widget_selector_empty).setVisibility(
+                webhookEvents.isEmpty() ? View.VISIBLE : View.GONE);
+        listView.setAdapter(new WidgetWebhookAdapter(this, webhookEvents, this::editNewWidget));
+    }
+
+    private void editNewWidget(WebhookEvent event) {
+        widgetEditor.launch(WidgetEditorActivity.newWidgetIntent(this, mAppWidgetId, event.getId()));
     }
 
     private void showMaxNumberLayout(int maxNumberOfWidgets) {
-        TextView explanation = findViewById(R.id.explanation);
-        explanation.setText(R.string.configureWidgetActivity_explanation_limitReached);
-        explanation.setGravity(Gravity.CENTER);
+        setTitle(R.string.configureWidgetActivity_explanation_limitReached);
 
         ListView listView = findViewById(R.id.widget_listview);
         listView.setVisibility(View.GONE);

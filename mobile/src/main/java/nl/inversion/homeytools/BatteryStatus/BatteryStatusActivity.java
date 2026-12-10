@@ -1,18 +1,20 @@
 package nl.inversion.homeytools.BatteryStatus;
 
+import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.LinearLayout;
-import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.SwitchCompat;
+import androidx.preference.PreferenceManager;
 
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.divider.MaterialDivider;
 import com.google.android.gms.wearable.DataClient;
 import com.google.android.gms.wearable.DataItem;
 import com.google.android.gms.wearable.DataItemBuffer;
@@ -21,21 +23,35 @@ import com.google.android.gms.wearable.DataMapItem;
 import com.google.android.gms.wearable.Node;
 import com.google.android.gms.wearable.Wearable;
 
-import java.text.DateFormat;
-import java.util.Date;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
+import nl.inversion.api.BatteryReading;
 import nl.inversion.api.Constants;
 import nl.inversion.homeytools.R;
 import nl.inversion.homeytools.Utils.BatteryStatusScheduler;
+import nl.inversion.homeytools.Utils.BatteryStatusUtil;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;
 import timber.log.Timber;
 
 public class BatteryStatusActivity extends AppCompatActivity {
 
-    private BatteryStatusAdapter adapter;
-    private SwitchCompat enabledSwitch;
+    private static final String STATE_SELECTED = "selected_battery_metrics";
+
+    private Set<String> selected;
+    private View phoneBatteryDisabled;
+    private View phoneCard;
+    private LinearLayout phoneRows;
+    private SharedPreferences batteryPreferences;
+    private final SharedPreferences.OnSharedPreferenceChangeListener phoneBatteryListener =
+            (preferences, key) -> {
+                if (BatteryStatusUtil.PREF_TIMESTAMP.equals(key)
+                        || BatteryStatusUtil.PREF_ENABLED.equals(key)) showPhoneBattery();
+            };
     private static final Uri WEAR_BATTERY_URI = Uri.parse("wear://*" + Constants.WEAR.PATH.BATTERY_STATUS);
     private final DataClient.OnDataChangedListener wearBatteryListener = events -> refreshWearBattery();
     private DataClient wearDataClient;
@@ -52,25 +68,52 @@ public class BatteryStatusActivity extends AppCompatActivity {
         WindowInsetsUtil.applySystemBarInsets(this);
         BatteryStatusScheduler.ensureScheduled(this);
         if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle(R.string.batteryStatusActivity_title);
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setTitle(R.string.mainActivity_battery_status);
         }
 
-        ListView list = findViewById(R.id.battery_status_list);
-        View phoneHeader = getLayoutInflater().inflate(R.layout.battery_status_phone_header, list, false);
-        list.addHeaderView(phoneHeader, null, false);
-        wearSection = getLayoutInflater().inflate(R.layout.battery_status_wear_section, list, false);
+        selected = savedInstanceState == null ? BatterySelection.selections(this) : new HashSet<>();
+        if (savedInstanceState != null) {
+            List<String> restored = savedInstanceState.getStringArrayList(STATE_SELECTED);
+            if (restored != null) selected.addAll(restored);
+        }
+        findViewById(R.id.battery_save).setOnClickListener(v -> {
+            BatterySelection.save(this, selected);
+            Toast.makeText(this, R.string.tools_battery_saved, Toast.LENGTH_SHORT).show();
+        });
+
+        TextView phoneModel = findViewById(R.id.battery_phone_model);
+        phoneModel.setText(TextUtils.isEmpty(Build.MODEL)
+                ? getString(R.string.batteryStatus_unknown) : Build.MODEL);
+        phoneModel.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_dashboard_phone, 0, 0, 0);
+        phoneBatteryDisabled = findViewById(R.id.battery_status_phone_disabled);
+        phoneCard = findViewById(R.id.battery_phone_card);
+        phoneRows = findViewById(R.id.battery_phone_rows);
+
+        wearSection = findViewById(R.id.battery_wear_section);
         wearSection.setVisibility(View.GONE);
-        list.addFooterView(wearSection, null, false);
         wearBatteryRows = wearSection.findViewById(R.id.battery_status_wear_rows);
         wearBatteryEmpty = wearSection.findViewById(R.id.battery_status_wear_empty);
         wearDataClient = Wearable.getDataClient(this);
-        adapter = new BatteryStatusAdapter(this);
-        list.setAdapter(adapter);
+        batteryPreferences = PreferenceManager.getDefaultSharedPreferences(this);
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putStringArrayList(STATE_SELECTED, new ArrayList<>(selected));
     }
 
     @Override
     protected void onStart() {
         super.onStart();
+        batteryPreferences.registerOnSharedPreferenceChangeListener(phoneBatteryListener);
         watchingWearBattery = true;
         wearDataClient.addListener(wearBatteryListener, WEAR_BATTERY_URI, DataClient.FILTER_LITERAL)
                 .addOnCompleteListener(result -> refreshWearBattery());
@@ -78,6 +121,7 @@ public class BatteryStatusActivity extends AppCompatActivity {
 
     @Override
     protected void onStop() {
+        batteryPreferences.unregisterOnSharedPreferenceChangeListener(phoneBatteryListener);
         watchingWearBattery = false;
         wearReadGeneration++;
         wearDataClient.removeListener(wearBatteryListener);
@@ -95,9 +139,7 @@ public class BatteryStatusActivity extends AppCompatActivity {
                         return;
                     }
 
-                    Set<String> watchIds = new HashSet<>();
-                    for (Node node : nodes) watchIds.add(node.getId());
-                    readWearBatteryRows(watchIds, generation);
+                    readWearBatteryRows(nodes, generation);
                 })
                 .addOnFailureListener(error -> {
                     if (isCurrentWearRead(generation)) wearSection.setVisibility(View.GONE);
@@ -109,12 +151,12 @@ public class BatteryStatusActivity extends AppCompatActivity {
         return watchingWearBattery && generation == wearReadGeneration;
     }
 
-    private void readWearBatteryRows(Set<String> watchIds, int generation) {
+    private void readWearBatteryRows(List<Node> nodes, int generation) {
         wearDataClient.getDataItems(WEAR_BATTERY_URI, DataClient.FILTER_LITERAL)
                 .addOnSuccessListener(items -> {
                     try {
                         if (isCurrentWearRead(generation)) {
-                            showWearBatteryRows(items, watchIds);
+                            showWearBatteryRows(items, nodes);
                             wearSection.setVisibility(View.VISIBLE);
                         }
                     } finally {
@@ -123,67 +165,113 @@ public class BatteryStatusActivity extends AppCompatActivity {
                 })
                 .addOnFailureListener(error -> {
                     if (isCurrentWearRead(generation)) {
-                        wearBatteryRows.removeAllViews();
-                        wearBatteryEmpty.setVisibility(View.VISIBLE);
+                        showWearBatteryRows(null, nodes);
                         wearSection.setVisibility(View.VISIBLE);
                     }
                     Timber.d(error, "Could not read Wear battery status");
                 });
     }
 
-    private void showWearBatteryRows(DataItemBuffer items, Set<String> watchIds) {
-        wearBatteryRows.removeAllViews();
-        DateFormat dateFormat = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT);
-        for (DataItem item : items) {
-            if (!watchIds.contains(item.getUri().getHost())) continue;
+    private void showWearBatteryRows(DataItemBuffer items, List<Node> nodes) {
+        Map<String, DataMap> readings = new HashMap<>();
+        if (items != null) {
+            for (DataItem item : items) {
+                try {
+                    DataMap data = DataMapItem.fromDataItem(item).getDataMap();
+                    if (!data.getBoolean(Constants.WEAR.DATA.BATTERY_SHARING_ENABLED, true)
+                            || data.getLong(Constants.WEAR.DATA.TIME, 0L) > 0L) {
+                        readings.put(item.getUri().getHost(), data);
+                    }
+                } catch (IllegalArgumentException error) {
+                    Timber.w(error, "Invalid Wear battery status");
+                }
+            }
+        }
 
-            DataMap data;
-            try {
-                data = DataMapItem.fromDataItem(item).getDataMap();
-            } catch (IllegalArgumentException error) {
-                Timber.w(error, "Invalid Wear battery status");
+        wearBatteryRows.removeAllViews();
+        boolean hasReport = false;
+        for (Node node : nodes) {
+            DataMap data = readings.get(node.getId());
+            String name = node.getDisplayName();
+            if (data != null) {
+                hasReport = true;
+                String model = data.getString(Constants.WEAR.DATA.BATTERY_DEVICE_NAME);
+                if (!TextUtils.isEmpty(model)) name = model;
+            }
+
+            TextView heading = (TextView) getLayoutInflater().inflate(
+                    R.layout.battery_status_device_pill, wearBatteryRows, false);
+            heading.setText(name);
+            heading.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_battery_watch, 0, 0, 0);
+            wearBatteryRows.addView(heading);
+            if (data != null && !data.getBoolean(Constants.WEAR.DATA.BATTERY_SHARING_ENABLED, true)) {
+                getLayoutInflater().inflate(R.layout.battery_status_wear_disabled, wearBatteryRows, true);
                 continue;
             }
 
-            int percentage = data.getInt(Constants.WEAR.DATA.BATTERY_LEVEL_PERCENT, -1);
-            long measuredAt = data.getLong(Constants.WEAR.DATA.TIME, 0L);
-            if (percentage < 0 || percentage > 100 || measuredAt <= 0L) continue;
-
-            String deviceName = data.getString(Constants.WEAR.DATA.BATTERY_DEVICE_NAME);
-            View row = getLayoutInflater().inflate(R.layout.row_battery_status, wearBatteryRows, false);
-            ((TextView) row.findViewById(R.id.battery_item)).setText(
-                    TextUtils.isEmpty(deviceName) ? "Wear OS" : deviceName);
-            ((TextView) row.findViewById(R.id.battery_value)).setText(
-                    getString(R.string.batteryStatus_percentage, percentage));
-            ((TextView) row.findViewById(R.id.battery_time)).setText(dateFormat.format(new Date(measuredAt)));
-            wearBatteryRows.addView(row);
+            BatteryReading reading = data == null ? new BatteryReading() : readWearBattery(data);
+            MaterialCardView card = new MaterialCardView(this);
+            card.setCardBackgroundColor(getColor(R.color.card_surface));
+            card.setRadius(dp(16));
+            card.setCardElevation(dp(2));
+            card.setStrokeWidth(0);
+            LinearLayout rows = new LinearLayout(this);
+            rows.setOrientation(LinearLayout.VERTICAL);
+            card.addView(rows, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            params.bottomMargin = dp(12);
+            wearBatteryRows.addView(card, params);
+            showRows(rows, reading, BatterySelection.watchSource(node.getId()));
         }
-        wearBatteryEmpty.setVisibility(wearBatteryRows.getChildCount() == 0 ? View.VISIBLE : View.GONE);
+        wearBatteryEmpty.setVisibility(hasReport ? View.GONE : View.VISIBLE);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (adapter != null) adapter.reload();
+        showPhoneBattery();
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.battery_status_menu, menu);
-        MenuItem item = menu.findItem(R.id.action_battery_status_enabled);
-        if (item == null) return true;
+    private void showPhoneBattery() {
+        boolean enabled = BatteryStatusScheduler.isEnabled(this);
+        phoneBatteryDisabled.setVisibility(enabled ? View.GONE : View.VISIBLE);
+        phoneCard.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        if (enabled) showRows(phoneRows, BatteryStatusUtil.readSaved(this), BatterySelection.PHONE);
+    }
 
-        View actionView = item.getActionView();
-        if (actionView instanceof SwitchCompat) {
-            enabledSwitch = (SwitchCompat) actionView;
-        } else if (actionView != null) {
-            enabledSwitch = actionView.findViewById(R.id.enableBatteryStatus);
+    private void showRows(LinearLayout rows, BatteryReading reading, String source) {
+        rows.removeAllViews();
+        BatteryStatusAdapter adapter = new BatteryStatusAdapter(this, reading);
+        for (BatteryMetric metric : BatteryMetric.values()) {
+            if (rows.getChildCount() > 0) rows.addView(new MaterialDivider(this),
+                    new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT));
+            rows.addView(adapter.createRow(metric, source, selected, rows));
         }
-        if (enabledSwitch == null) return true;
+    }
 
-        enabledSwitch.setChecked(BatteryStatusScheduler.isEnabled(this));
-        enabledSwitch.setOnCheckedChangeListener((buttonView, isChecked) ->
-                BatteryStatusScheduler.setEnabled(this, isChecked));
-        return true;
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private static BatteryReading readWearBattery(DataMap data) {
+        BatteryReading reading = new BatteryReading();
+        reading.level = data.getInt(Constants.WEAR.DATA.BATTERY_LEVEL_PERCENT, reading.level);
+        reading.timestamp = data.getLong(Constants.WEAR.DATA.TIME, reading.timestamp);
+        reading.temperatureCelsius = data.getFloat(Constants.WEAR.DATA.BATTERY_TEMPERATURE, reading.temperatureCelsius);
+        reading.status = data.getInt(Constants.WEAR.DATA.BATTERY_CHARGING_STATUS, reading.status);
+        reading.plugged = data.getInt(Constants.WEAR.DATA.BATTERY_PLUGGED, reading.plugged);
+        reading.health = data.getInt(Constants.WEAR.DATA.BATTERY_HEALTH, reading.health);
+        reading.voltageMillivolts = data.getInt(Constants.WEAR.DATA.BATTERY_VOLTAGE, reading.voltageMillivolts);
+        reading.technology = data.getString(Constants.WEAR.DATA.BATTERY_TECHNOLOGY);
+        reading.currentMicroAmps = data.getInt(Constants.WEAR.DATA.BATTERY_CURRENT, reading.currentMicroAmps);
+        reading.averageCurrentMicroAmps = data.getInt(Constants.WEAR.DATA.BATTERY_AVERAGE_CURRENT, reading.averageCurrentMicroAmps);
+        reading.chargeCounterMicroAmpHours = data.getInt(Constants.WEAR.DATA.BATTERY_CHARGE_COUNTER, reading.chargeCounterMicroAmpHours);
+        reading.energyNanowattHours = data.getLong(Constants.WEAR.DATA.BATTERY_ENERGY, reading.energyNanowattHours);
+        reading.chargeTimeMillis = data.getLong(Constants.WEAR.DATA.BATTERY_CHARGE_TIME, reading.chargeTimeMillis);
+        reading.updatePower();
+        return reading;
     }
 }

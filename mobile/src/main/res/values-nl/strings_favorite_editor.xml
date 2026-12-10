@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorite_editor_title">Favorieten bewerken</string>
+    <string name="favorite_editor_instructions">Kies maximaal %1$d acties. Sleep de handvatten om de volgorde te wijzigen.</string>
+    <string name="favorite_editor_selected">Geselecteerde acties</string>
+    <string name="favorite_editor_available">Beschikbare acties</string>
+    <string name="favorite_editor_save">Opslaan</string>
+    <string name="favorite_editor_add">Voeg %1$s toe aan favorieten</string>
+    <string name="favorite_editor_remove">Verwijder %1$s uit favorieten</string>
+    <string name="favorite_editor_reorder">Verplaats %1$s</string>
+    <string name="favorite_editor_up">Omhoog verplaatsen</string>
+    <string name="favorite_editor_down">Omlaag verplaatsen</string>
+</resources>

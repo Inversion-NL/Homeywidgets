@@ -13,8 +13,16 @@ import com.google.android.gms.wearable.WearableListenerService;
 import nl.inversion.api.Constants;
 import nl.inversion.homeytools.Utils.WebhookUtil;
 
+/**
+ * Stores webhook lists received from the phone and notifies the watch UI when the local copy
+ * changes.
+ */
 public class DataLayerListenerService extends WearableListenerService {
 
+    /**
+     * Processes changed webhook-list items and sends a local broadcast after saving new data.
+     * @param dataEvents Data Layer events delivered to the service
+     */
     @Override
     public void onDataChanged(DataEventBuffer dataEvents) {
         WebhookUtil webhookUtil = new WebhookUtil(this);

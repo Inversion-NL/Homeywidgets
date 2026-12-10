@@ -14,6 +14,7 @@ import java.util.List;
 
 import nl.inversion.api.Containers.WebhookEvent;
 
+/** Validates and stores webhook snapshots synced from the phone. */
 public class WebhookUtil {
 
     private static final String TAG = "WearWebhookUtil";
@@ -21,20 +22,38 @@ public class WebhookUtil {
     private final SharedPreferences sharedPrefs;
     private final Gson gson = new Gson();
 
+    /**
+     * Opens the watch app's default shared preferences.
+     * @param context context associated with the watch app
+     */
     public WebhookUtil(Context context) {
         sharedPrefs = PreferenceManager.getDefaultSharedPreferences(context);
     }
 
+    /**
+     * Reads the locally stored webhook list.
+     * @return a mutable list, empty if no valid snapshot is stored
+     */
     public List<WebhookEvent> getWebhookEvents() {
         WebhookEvent[] events = readEvents(sharedPrefs.getString(PREF_WEBHOOK_EVENTS, null));
         return events == null ? new ArrayList<>() : new ArrayList<>(Arrays.asList(events));
     }
 
+    /**
+     * Checks whether a valid snapshot has been stored, including an empty webhook list.
+     * @return whether local preferences contain a valid webhook snapshot
+     */
     public boolean hasSyncedWebhookEvents() {
         return sharedPrefs.contains(PREF_WEBHOOK_EVENTS)
                 && readEvents(sharedPrefs.getString(PREF_WEBHOOK_EVENTS, null)) != null;
     }
 
+    /**
+     * Stores a valid snapshot while preventing concurrent updates from replacing data unexpectedly.
+     * @param serializedEvents JSON webhook list received from the phone
+     * @param onlyIfMissing whether to retain an existing valid snapshot
+     * @return whether the stored snapshot changed
+     */
     public boolean saveSyncedWebhookEvents(String serializedEvents, boolean onlyIfMissing) {
         if (readEvents(serializedEvents) == null) return false;
 
@@ -48,6 +67,11 @@ public class WebhookUtil {
         }
     }
 
+    /**
+     * Deserializes a webhook snapshot from JSON.
+     * @param serializedEvents JSON webhook list, or {@code null} if absent
+     * @return the decoded events, or {@code null} if absent or invalid
+     */
     private WebhookEvent[] readEvents(String serializedEvents) {
         if (serializedEvents == null) return null;
         try {

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorite_editor_title">Edit favorites</string>
+    <string name="favorite_editor_instructions">Choose up to %1$d actions. Drag the handles to change their order.</string>
+    <string name="favorite_editor_selected">Selected actions</string>
+    <string name="favorite_editor_available">Available actions</string>
+    <string name="favorite_editor_save">Save</string>
+    <string name="favorite_editor_add">Add %1$s to favorites</string>
+    <string name="favorite_editor_remove">Remove %1$s from favorites</string>
+    <string name="favorite_editor_reorder">Reorder %1$s</string>
+    <string name="favorite_editor_up">Move up</string>
+    <string name="favorite_editor_down">Move down</string>
+</resources>

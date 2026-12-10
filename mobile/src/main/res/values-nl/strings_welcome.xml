@@ -4,4 +4,9 @@
     <string name="welcome2_explanation_message3">Deze app moet geïnstalleerd zijn op uw Homey.</string>
     <string name="welcome1_welcome_message1">Welkom bij Homey Widgets</string>
     <string name="welcome1_welcome_message2">Homey Widgets is een app ontwikkeld door een derde partij ontwikkelaar welk geen verbondenheid heeft met Homey of Athom</string>
+    <string name="welcome_skip">Overslaan</string>
+    <string name="welcome_back">Terug</string>
+    <string name="welcome_next">Volgende</string>
+    <string name="welcome_done">Gereed</string>
+    <string name="welcome_page_number">Pagina %1$d van %2$d</string>
 </resources>

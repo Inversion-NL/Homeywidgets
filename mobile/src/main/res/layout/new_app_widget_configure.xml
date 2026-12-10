@@ -1,60 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    style="@style/background_listview"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:paddingTop="24dp"
-    tools:context=".Widgets.WebhookWidgetConfigureActivity">
+    android:background="@color/list_background">
 
-    <TextView
-        android:id="@+id/explanation"
+    <ListView
+        android:id="@+id/widget_listview"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingBottom="32dp"
-        android:paddingTop="12dp"
-        android:paddingStart="12dp"
-        android:paddingLeft="12dp"
-        android:paddingRight="12dp"
-        android:paddingEnd="12dp"
-        android:background="?attr/colorSurface"
-        android:text="@string/configureWidgetActivity_title"
-        android:textSize="26sp"
-        app:elevation="8dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:text="Limit reached"
-        tools:gravity="center"
-        />
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:divider="@null"
+        android:listSelector="@android:color/transparent"
+        android:paddingHorizontal="12dp"
+        android:paddingBottom="16dp" />
 
     <TextView
         android:id="@+id/maxNumberOfWidgets"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="12dp"
-        android:layout_marginRight="12dp"
-        android:layout_marginTop="64dp"
-        android:padding="12dp"
-        android:background="?attr/colorSurface"
-        android:visibility="gone"
-        tools:visibility="visible"
-        app:layout_constraintTop_toBottomOf="@+id/explanation"
-        tools:text="This version only support 1 widget"
-        />
-
-    <ListView
-        android:id="@+id/widget_listview"
-        style="@style/listView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        app:layout_constraintTop_toBottomOf="@+id/explanation"
-        tools:layout_height="500dip"
-        tools:visibility="gone"
-        tools:listitem="@layout/row_widget_webhook"
-        />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:padding="16dp"
+        android:visibility="gone" />
+</FrameLayout>

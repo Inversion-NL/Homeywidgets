@@ -1,18 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:paddingTop="8dp">
+    android:background="@color/list_background"
+    android:fillViewport="true">
 
-    <ListView
-        android:id="@+id/battery_status_list"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:divider="@android:color/transparent"
-        android:dividerHeight="1dp"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:clipToPadding="false" />
-</LinearLayout>
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/tools_battery_data"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+            android:textColor="@color/color_on_surface"
+            android:textStyle="bold"
+            android:accessibilityHeading="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/tools_battery_choose"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="@color/color_on_surface_variant" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/batteryStatus_phone_section_title"
+            android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:textColor="@color/colorPrimary"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="6dp"
+            android:textStyle="bold"
+            android:accessibilityHeading="true" />
+
+        <include
+            android:id="@+id/battery_phone_model"
+            layout="@layout/battery_status_device_pill" />
+
+        <include
+            layout="@layout/battery_status_phone_section" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/battery_phone_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:cardBackgroundColor="@color/card_surface"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:id="@+id/battery_phone_rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <include
+            android:id="@+id/battery_wear_section"
+            layout="@layout/battery_status_wear_section" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/battery_save"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:minHeight="48dp"
+            android:text="@string/widget_editor_save" />
+    </LinearLayout>
+</ScrollView>
