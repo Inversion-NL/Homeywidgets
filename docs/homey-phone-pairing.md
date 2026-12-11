@@ -22,7 +22,7 @@ Credential replacement first checks the expected Homey and validates the existin
 
 ## Verification recorded during development
 
-An intermediate mobile debug build, unit-test task, instrumentation APK build and debug lint passed. The baseline invocation timed out in the IDE tool. The independent Android Test Agent reviewed the partial implementation statically. Review fixes included strict receipt matching, duplicate-field rejection, encrypted write readback, failure identity checks, explicit claim cancellation and a persisted claim Retry-After deadline. The latest emulator results must be recorded before treating the work as verified. No physical Homey calls or physical installs were made.
+The local mobile debug build, unit-test task, instrumentation APK build and debug lint passed after the final origin and transport guards. The baseline invocation timed out in the IDE tool. The independent Android Test Agent reviewed the partial implementation statically. Review fixes included strict receipt matching, duplicate-field rejection, encrypted write readback, failure identity checks, explicit claim cancellation and a persisted claim Retry-After deadline. The AVD launch timed out and no emulator was visible to ADB, so the instrumentation suite was compiled without being executed. No physical Homey calls or physical installs were made.
 
 ## Physical verification after approval
 
