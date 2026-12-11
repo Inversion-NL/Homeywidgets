@@ -1,5 +1,7 @@
 # Automatic Homey battery uploads
 
+For the extended sender and current approval status, see [Android battery-snapshot-1 PoC](homey-battery-snapshot.md). This older runbook covers the percentage PoC.
+
 On Android, open **Settings → Homey PoC test environment → Automatic battery updates**. The switch starts off. Enable local battery collection and, in **Tools → Battery**, select the phone's battery percentage and save the selection. The automatic switch grants permission to send that selected value. For a live route, first save that route's connection and retrieve the phone ID using the existing manual controls. Choose the automatic route and interval (15, 30 or 60 minutes), then enable uploads and confirm the live route. Turn uploads off before changing the route or interval.
 
 The periodic task and the immediate action use the same worker. WorkManager schedules the first periodic run after the selected interval. Android may defer runs under Doze, battery restrictions or other scheduling limits. **Run background task now** requests a single run without replacing the periodic work. A recent percentage already stored by local collection is shown for live routes. Simulation shows a fixed fictional percentage, uses an offline transport and has separate statistics. The route selected for a manual test is separate from the automatic route. To run exclusively offline, also switch off live automatic uploads or select simulation on the automatic card.
