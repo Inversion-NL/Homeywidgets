@@ -8,6 +8,12 @@ The worker makes a fresh measurement on each run. Manual and automatic uploads s
 
 A 401 or 403 pauses automatic sends. Restore the selected route's connection and successfully retrieve the phone ID to clear the pause. Replacing or deleting the saved binding switches off automatic permission for that route. **Reset statistics** resets the selected route's counters and timestamps. The last response time covers the upload operation, including retries. Failures before any request are shown as status codes and do not increment the failed-upload counter.
 
+## Implementation and verification status
+
+The Android PoC is on `dev` in commit `8b06266`. Build, unit tests, lint, and 11 Android instrumentation tests passed for that change. The emulator ran the automatic WorkManager task with the offline transport. The suite also checked stored-state reload, opt-out with a pending sample, and authentication pause and recovery. The independent Android Test Agent reported no remaining blockers after re-review.
+
+The project owner verified manual uploads over Local HTTPS and Athom relay on physical hardware. The reported difference between the AVD and Homey battery percentages remains unresolved. Live automatic delivery, device reboot and long-running background scheduling remain open in the device test below.
+
 ## 24–48 hour device test
 
 Run live steps only after approval. Keep the existing manual tests available as a reference. Use one paired phone device and record times, route, interval, success/failure counts and Homey's displayed battery value. Keep credentials and complete request data out of notes and screenshots.
