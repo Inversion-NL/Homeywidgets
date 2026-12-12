@@ -45,3 +45,7 @@ Read-only diagnostics on a physical development device showed consent enabled, 1
 With the local fix, successful opt-in with saved phone metrics now enqueues one immediate unique job, reusing the selection worker and its contention handling. Android still determines actual execution time and the periodic cadence is unchanged. Existing consent is preserved; opening a screen does not generate an upload.
 
 Debug and test APK builds, host tests, lint and the independent review succeeded. The AVD suite reported 22 checks, with the scheduler fixture skipped because the emulator had an existing active or non-simulated configuration. The emulator configuration was preserved. No new app installation on the physical phone and no live requests were performed for this fix.
+
+### Shared update interval (local Android change)
+
+Settings → Synchronisation → Update interval is the sole interval setting. Android applies the saved value to local battery measurement and already authorized periodic Homey uploads. The Homey integration card shows synchronization status and last success, with no second interval control. The Homey worker reapplies the shared value on app start so an already scheduled job adopts it. The Battery switch in Tools continues to control consent.
