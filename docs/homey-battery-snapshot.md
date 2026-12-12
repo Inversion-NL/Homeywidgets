@@ -1,5 +1,7 @@
 # Android battery-snapshot-1 PoC
 
+This is a historical development runbook. For the current Android pairing and bound protocol status, see [Phone pairing and bound battery delivery](homey-phone-pairing.md).
+
 ## Availability
 
 This is unpublished Android work based on `dev` at `d9f99f3`. GitHub `dev` contains the percentage PoC from `8b06266`. Application and test publication still require owner approval. The Homey project reports that candidate `40170ba` was installed and the protected status read worked. That evidence covers migration and read-only status, while Android snapshot delivery and the new Flow/Insights behavior still require live verification. [Canonical Homey protocol](https://github.com/Inversion-NL/HomeyTools-Homey/blob/dev/docs/PROTOCOL.md) · [Homey migration runbook](https://github.com/Inversion-NL/HomeyTools-Homey/blob/dev/docs/BATTERY_SNAPSHOT_RUNBOOK.md)

@@ -1,5 +1,7 @@
 # Automatic Homey battery uploads
 
+This is a historical development runbook. For the current Android pairing and bound protocol status, see [Phone pairing and bound battery delivery](homey-phone-pairing.md).
+
 For the extended sender and current approval status, see [Android battery-snapshot-1 PoC](homey-battery-snapshot.md). This older runbook covers the percentage PoC.
 
 On Android, open **Settings → Homey PoC test environment → Automatic battery updates**. The switch starts off. Enable local battery collection and, in **Tools → Battery**, select the phone's battery percentage and save the selection. The automatic switch grants permission to send that selected value. For a live route, first save that route's connection and retrieve the phone ID using the existing manual controls. Choose the automatic route and interval (15, 30 or 60 minutes), then enable uploads and confirm the live route. Turn uploads off before changing the route or interval.

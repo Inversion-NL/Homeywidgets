@@ -1,33 +1,29 @@
-# Android phone pairing
+# Android phone pairing and bound battery delivery
 
 ## Status
 
-The [Homey v1 protocol](https://github.com/Inversion-NL/HomeyTools-Homey/blob/dev/docs/PROTOCOL.md) is the sole wire contract. The Homey implementation reported at `406ef9b` has not been installed or application-published. Android pairing work is local only, based on Android dev `5706c2b` plus the existing unpublished Android battery work.
+The [Homey v1 protocol](https://github.com/Inversion-NL/HomeyTools-Homey/blob/dev/docs/PROTOCOL.md) is the sole wire contract. The Homey repository records the owner-installed development candidate at `406ef9b`; Android did not contact or change that installation during this task. The Android changes described here are in the local worktree, based on Android `5706c2b` and the unpublished battery implementation. Application and test code have not been published to Android dev. The older automatic-battery and snapshot PoC documents describe development history.
 
-The local draft includes a version 1 QR and binding codec, an installation UUID in Android's no-backup directory, atomic Keystore-encrypted records, and a background-callable transaction component for connection verification, claim replay and key replacement. It is not wired into the app's settings, scanner, simulator or WorkManager path. The current Android PoC still uses the previous wire contract. No pairing-ready Android build is available on dev.
+## Setup and repair
 
-## Security and consent
+Open Settings → Homey connection and pairing. A live installation uses one explicitly chosen, independently trusted HTTPS origin. Switching between Local HTTPS and the Athom relay requires explicitly validating the new route and candidate key against the same Homey and existing binding. Android keeps the current verified live configuration and a separate offline simulator record. It never uses a QR as a route or redirects a bearer key. Enter an Athom key with Apps control and confirm the trusted origin. Scan an owner-issued phone pairing or device repair QR with the on-device CameraX / bundled ML Kit scanner. The optional camera permission has no bearing on the app's other features.
 
-Users independently select a trusted Local HTTPS or Athom relay origin and supply an Athom key with Apps control. A QR contains the intended Homey and device identity, owner reference and expiry. It carries no URL or key. Read the protected Homey identity before submitting a claim. Store the exact claim before sending it so the original installation/message pair can recover a lost response. Keep references and keys out of logs, exports and transferable backups.
+The encrypted no-backup record contains the random installation ID and the confirmed binding. It stores and verifies the exact claim before sending. Resume uses that saved request, with no more than four POST attempts. It honors the persisted retry deadline and server Retry-After. A confirmed replacement requires a new sensor-sharing opt-in. Cancelling an ambiguously delivered claim pauses delivery and directs the user to owner repair. The repair-key action checks Homey identity and the persisted binding before replacing credentials. A valid but temporarily unavailable device does not invalidate the key. An authentication pause and a binding-repair pause serve different purposes.
 
-Credential replacement first checks the expected Homey and validates the existing binding with the candidate key. Temporary SDK unavailability is distinct from invalid authentication. Device repair changes the source generation and retains the Homey device. Sharing requires explicit separate consent.
+## Snapshot delivery and privacy
 
-## Remaining integration
+WorkManager and the manual snapshot action send only the bound v1 snapshot. The singleton lookup and percentage-only route have been removed from the Android sender. The optional status query sends a POST with the exact tuple; it is never polled. The existing per-metric consent, null and disabledMetrics handling, aggregated statistics and one unique periodic schedule are reused. The new scheduler store starts with sharing off. Legacy files are neither imported nor deleted. Claim, credential changes and sensor deliveries share a process-wide gate. A pending claim hides the existing binding from senders; successful repair invalidates any stale consent prompt. A replacement discards old withdrawal bookkeeping through the binding generation in its scope. The simulator uses fictional readings and a separate secure record, and performs no REST network calls.
 
-- Wire the Material configuration and pairing screen, scanner with camera permission handling and safe route selection.
-- Connect application status and scoped key repair, and enforce bounded claim recovery including Retry-After.
-- Use only bound snapshots and explicit bound status queries throughout Android. Remove the old singleton lookup and percentage-only route when the replacement path is functional.
-- Guard worker retries and stale responses across consent, key and binding changes. Preserve existing settings and dashboard, widget, favorite, geofence and Wear behavior.
-- Add simulator coverage for replacement, expired QR and repair, permissions, network/rate limiting and uncertain snapshots. Verify the complete path on an emulator before any physical release or Homey test.
+## Verification
 
-## Verification recorded during development
+The final local Gradle debug build, instrumentation APK build, host unit tests, debug lint and `git diff --check` passed. The full instrumentation run on `emulator-5554` reported **19 tests passed** with no assumption skip. Tests cover Settings navigation, light/dark mode, rotation, offline pairing that advances the persisted binding version, encrypted storage, replay after lost claim response, key rotation, simulated unique WorkManager scheduling and opt-out, and bound snapshot/status validation. An earlier instrumented run exposed an obsolete 60-second expectation and skipped the scheduler fixture because legacy settings existed. The expectation now follows the canonical 300-second TTL, and bound scheduling is isolated from the no-migration legacy records and jobs. An independent Android Test Agent reviewed the code and rechecked fixes around encrypted write/readback, consent races, retry backoff, route pauses, the optional camera and worker generation. Its final review was static.
 
-The local mobile debug build, unit-test task, instrumentation APK build and debug lint passed after the final origin and transport guards. The baseline invocation timed out in the IDE tool. The independent Android Test Agent reviewed the partial implementation statically. Review fixes included strict receipt matching, duplicate-field rejection, encrypted write readback, failure identity checks, explicit claim cancellation and a persisted claim Retry-After deadline. The AVD launch timed out and no emulator was visible to ADB, so the instrumentation suite was compiled without being executed. No physical Homey calls or physical installs were made.
+No physical phones were installed and no real Homey requests were sent. Physical verification is still needed for camera focus and capture, local Wi-Fi/relay reachability, SDK availability, owner device repair and real scheduling under Doze.
 
-## Physical verification after approval
+## Live verification after separate approval
 
-1. On the AVD, test QR parsing, denied camera permissions, rotation, expired and wrong-Homey QR, duplicate scans, lost simulated responses and process restart. Confirm pairing causes no sensor upload. Verify installation identity survives app restarts and a second clean AVD has a distinct identity.
-2. On the Galaxy Z Fold 7, verify the screen folded and unfolded, dark and light mode, and both languages. Verify trusted Local HTTPS on Wi-Fi and the official relay on cellular as explicit separate routes.
-3. Pair an owner-created test device. Enable one battery metric, confirm it updates, then enable and revoke additional metrics. Confirm disabled state, pending data deletion and unchanged unrelated metrics.
-4. Rotate the key, test a rejected candidate, then verify successful replacement preserves the binding and consent. Test offline recovery and phone replacement through the Homey owner repair flow. Confirm prior-device rejection and preservation of the repaired device's Flow and Insights references.
-5. Run scheduled battery uploads through Doze and a reboot. Observe aggregate attempts, delays, expiry and rate limiting. Compare successful logical deliveries with HTTP attempts and inspect diagnostics for credential/reference redaction.
+1. On the AVD, test the offline pairing and snapshot path through Settings, light and dark themes, rotation, expiry, cancellation and repeated opening. Check that pairing does not itself send battery data.
+2. On the Galaxy Z Fold 7, exercise folded and unfolded views, camera denial and grant, QR framing and the first binding. Verify local HTTPS on Wi-Fi and the official relay on cellular as explicitly selected routes.
+3. Enable one metric, then all supported metrics. Confirm values and metadata, revoke individual metrics, and verify disabled state and no stale upload after changing selection.
+4. Test rejected and successful key replacements and verify retention of identity and consent. Use owner device repair for a replacement phone and verify previous-device rejection and retained Flow and Insights references.
+5. Run scheduled battery uploads through Doze and a reboot. Observe attempts, delays, expiry and rate limiting. Compare successful logical deliveries with HTTP attempts and inspect diagnostics for credential/reference redaction.

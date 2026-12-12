@@ -1,5 +1,7 @@
 # Testing strategy v0.1
 
+For the latest local Android v1 pairing and bound-battery verification, see [Phone pairing and bound battery delivery](homey-phone-pairing.md).
+
 Approved decisions: AGT-001 independent test review after each completed code change; AGT-002 independent review; AGT-003 primary agent fixes and requests retest. TST-001 test without physical Homey; TST-002 recognizable demo mode; TST-003 test new functionality; TST-004 real Homey test before release; TST-005 explicitly report failures and unexecuted tests.
 
 ## Development gate
