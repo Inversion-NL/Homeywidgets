@@ -49,3 +49,7 @@ Debug and test APK builds, host tests, lint and the independent review succeeded
 ### Shared update interval (local Android change)
 
 Settings → Synchronisation → Update interval is the sole interval setting. Android applies the saved value to local battery measurement and already authorized periodic Homey uploads. The Homey integration card shows synchronization status and last success, with no second interval control. The Homey worker reapplies the shared value on app start so an already scheduled job adopts it. The Battery switch in Tools continues to control consent.
+
+### Synchronisation statistics popup (local Android change)
+
+Long-press the Data synchronization card to show the last observed connection route and availability, the last successful upload, live upload counters, attempts, retries and upload duration. Statistics are read locally and combined across the live scheduler buckets; the offline simulator is excluded. The popup makes no network request and displays no identifiers, keys or origins. Debug build, host tests, lint, focused AVD long-press test and independent review passed. Application changes remain local.
