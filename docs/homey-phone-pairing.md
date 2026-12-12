@@ -37,3 +37,11 @@ The local Android worktree replaces the developer screen with four cards for con
 Tools → Battery is the single UI switch for battery collection and authorized Homey updates. After pairing it reflects live upload consent, with selected battery metrics and a valid binding still required. Turning off suppresses further uploads and cancels scheduled work. Turning on requires explicit confirmation, scoped to the currently paired binding. The Settings collection switch was removed. Local measurement cadence and Homey upload cadence remain separate settings.
 
 Debug and test APK builds, unit tests, lint, diff check and all 22 AVD instrumentation tests passed. The independent Android Test Agent reviewed the affected paths and rechecked the consent and repair fixes. No live Homey verification or publication of these Android code changes occurred.
+
+### First upload after enabling Battery (local Android change)
+
+Read-only diagnostics on a physical development device showed consent enabled, 13 selected metrics, no upload attempts and a scheduled Homey worker waiting for its initial timing delay. An enabled device could wait at least the configured periodic interval. Saving a changed metric selection could schedule a separate immediate run, which accounts for some differing observations.
+
+With the local fix, successful opt-in with saved phone metrics now enqueues one immediate unique job, reusing the selection worker and its contention handling. Android still determines actual execution time and the periodic cadence is unchanged. Existing consent is preserved; opening a screen does not generate an upload.
+
+Debug and test APK builds, host tests, lint and the independent review succeeded. The AVD suite reported 22 checks, with the scheduler fixture skipped because the emulator had an existing active or non-simulated configuration. The emulator configuration was preserved. No new app installation on the physical phone and no live requests were performed for this fix.
