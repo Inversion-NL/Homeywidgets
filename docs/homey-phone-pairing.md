@@ -29,3 +29,11 @@ No physical phones were installed and no real Homey requests were sent. Physical
 5. Run scheduled battery uploads through Doze and a reboot. Observe attempts, delays, expiry and rate limiting. Compare successful logical deliveries with HTTP attempts and inspect diagnostics for credential/reference redaction.
 
 The publication check passed debug and test APK assembly, unit tests, lint, and the full mobile instrumentation suite with 22 tests on `emulator-5554`. No physical pairing or live Homey traffic was exercised.
+
+## Homey integration settings (local Android change)
+
+The local Android worktree replaces the developer screen with four cards for connection, masked authentication, phone pairing and synchronization. The page reads local state on opening. Connection verification, key replacement, and scan or paste for pairing/repair remain explicit actions. The synchronization card shows the latest successful delivery and changes the existing WorkManager interval. Manual snapshot controls, metric-status diagnostics, test counters and the separate upload switch were removed from the page. Shared onboarding, route handling, pairing and WorkManager code are retained.
+
+Tools → Battery is the single UI switch for battery collection and authorized Homey updates. After pairing it reflects live upload consent, with selected battery metrics and a valid binding still required. Turning off suppresses further uploads and cancels scheduled work. Turning on requires explicit confirmation, scoped to the currently paired binding. The Settings collection switch was removed. Local measurement cadence and Homey upload cadence remain separate settings.
+
+Debug and test APK builds, unit tests, lint, diff check and all 22 AVD instrumentation tests passed. The independent Android Test Agent reviewed the affected paths and rechecked the consent and repair fixes. No live Homey verification or publication of these Android code changes occurred.
