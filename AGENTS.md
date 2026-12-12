@@ -2,7 +2,7 @@
 
 Use one primary developer agent and one independent Android Test Agent. Work on dev; documentation-only pushes follow the standing permission below. All other pushes, merges and publications require explicit user permission.
 
-After every completed code change (not every individual edit), invoke android_test_agent to review the diff, test coverage, demo mode and relevant Play requirements. The primary agent fixes findings and requests a fresh review. Do not mark work complete with failing or unexecuted required checks; report blockers explicitly. Never weaken tests to hide defects. If subagents are unavailable, report this and perform the checks yourself without claiming independent review.
+After each completed coherent implementation phase, invoke android_test_agent to review the diff, test coverage, demo mode and relevant Play requirements. The primary agent fixes findings and requests a fresh review. Do not mark work complete with failing or unexecuted required checks; report blockers explicitly. Never weaken tests to hide defects. If subagents are unavailable, report this and perform the checks yourself without claiming independent review.
 
 Read docs/testing-strategy.md, docs/demo-mode.md and docs/google-play-requirements.md. Inspect actual Gradle tasks and existing module instructions before changing code. Consider mobile, wear and webhook_api when shared code changes. Preserve existing behavior and architecture; ask before architectural deviations. Demo mode is an approved requirement, not yet implemented. Do not claim simulated results prove real Homey connectivity.
 
@@ -35,3 +35,12 @@ For the post-PoC geofence integration, read [docs/geofences.md](docs/geofences.m
 - This does not remove approved product requirements such as replacing a paired phone while preserving its Homey device identity, Flows and Insights, or rotating credentials without re-pairing. Preserve current intended functionality, security, privacy, consent and reliability.
 - A clean reset is an allowed design assumption, not permission to delete actual devices, data, credentials, local work or Git history. Obtain explicit permission for destructive operations, physical installation/live tests and non-documentation pushes. Assess practical recovery before deployment; no special legacy-compatible rollback implementation is required solely to preserve disposable test data.
 - The independent Test Agent must check for unnecessary migration/compatibility complexity. Revisit this policy before supporting real users or publishing a release.
+
+## Token and resource efficiency
+
+- Minimize token consumption without compromising correctness, security or required functionality. Read only task-relevant documentation and source files; avoid repeated repository-wide analysis and rereading unchanged files.
+- Reuse approved decisions and existing components. Group related changes into coherent implementation phases; invoke the independent Test Agent once per completed coherent phase with a focused diff and test scope, not after every individual change. This supersedes earlier review-frequency instructions. Fix findings and request focused retests.
+- Run targeted tests during development and the required full regression suite before final delivery. Repeat reviews and tests only where changes or findings justify them.
+- Keep documentation, progress updates and final reports concise and factual; reference canonical specifications rather than duplicating them.
+- Avoid unnecessary subagents, speculative implementations and unrelated refactoring. Use proportionate reasoning effort where configurable.
+- Never reduce security, required test coverage, source documentation or implementation quality merely to save tokens.
