@@ -1,9 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/welcome_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
+
+    <View
+        android:id="@+id/welcome_brand"
+        android:layout_width="0dp"
+        android:layout_height="108dp"
+        android:background="@drawable/welcome_brand_background"
+        android:importantForAccessibility="no"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/welcome_logo"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:background="@drawable/welcome_logo_outline"
+        android:clipToOutline="true"
+        android:src="@drawable/welcome_logo"
+        app:layout_constraintBottom_toBottomOf="@id/welcome_brand"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/welcome_brand" />
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/welcome_pager"
@@ -12,10 +37,11 @@
         app:layout_constraintBottom_toTopOf="@id/welcome_previous"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/welcome_logo" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/welcome_previous"
+        style="@style/Widget.Material3.Button.OutlinedButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"

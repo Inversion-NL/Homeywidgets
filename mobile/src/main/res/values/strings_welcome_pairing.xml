@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_phone_subtitle">Extend your Homey with your Android phone</string>
+    <string name="welcome_independent">Homey Tools is made by an independent developer and is not affiliated with Homey or Athom.</string>
+    <string name="welcome_prepare">Prepare your Homey</string>
+    <string name="welcome_prepare_explanation">Install the Homey Tools app on your Homey before connecting this phone.</string>
+    <string name="welcome_prepare_install">Install Homey Tools on Homey</string>
+    <string name="welcome_prepare_setup">Open the app and follow its setup instructions</string>
+    <string name="welcome_prepare_return">Return here to continue</string>
+    <string name="welcome_connect">Connect to Homey</string>
+    <string name="welcome_phone_qr">Add an Android phone in Homey, then scan the QR code that Homey shows.</string>
+    <string name="welcome_relay_address">Official Athom relay HTTPS address</string>
+    <string name="welcome_relay_explanation">This step connects through Athom relay.</string>
+    <string name="welcome_relay_verified">The relay connection works. Scan the owner QR to pair this phone.</string>
+    <string name="welcome_step_1" translatable="false">1</string>
+    <string name="welcome_step_2" translatable="false">2</string>
+    <string name="welcome_step_3" translatable="false">3</string>
+</resources>

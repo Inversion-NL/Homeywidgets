@@ -14,18 +14,26 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import nl.inversion.homeytools.R;
 import nl.inversion.homeytools.Utils.SharedPrefHelper;
-import nl.inversion.homeytools.Utils.WindowInsetsUtil;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 
+/** Presents the three onboarding pages and gates completion on a confirmed pairing. */
 public class WelcomeActivity extends AppCompatActivity {
 
-    public static final int RESULT_SKIPPED = RESULT_FIRST_USER;
     private static final int PAGE_COUNT = 3;
 
+    /** Wires the pager and its completion state to the Activity-scoped pairing model. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        nl.inversion.homeytools.HomeyIntegration.HomeyConnectionModel pairing = new androidx.lifecycle.ViewModelProvider(this)
+                .get(nl.inversion.homeytools.HomeyIntegration.HomeyConnectionModel.class);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_welcome);
-        WindowInsetsUtil.applySystemBarInsets(this);
+        applyWelcomeInsets();
 
         ViewPager2 pager = findViewById(R.id.welcome_pager);
         Button previous = findViewById(R.id.welcome_previous);
@@ -33,6 +41,7 @@ public class WelcomeActivity extends AppCompatActivity {
         LinearLayout indicator = findViewById(R.id.welcome_indicator);
 
         pager.setAdapter(new FragmentStateAdapter(this) {
+            /** Creates the fragment for the requested stage. */
             @NonNull
             @Override
             public Fragment createFragment(int position) {
@@ -48,6 +57,7 @@ public class WelcomeActivity extends AppCompatActivity {
                 }
             }
 
+            /** Returns the number of wizard pages. */
             @Override
             public int getItemCount() {
                 return PAGE_COUNT;
@@ -55,6 +65,7 @@ public class WelcomeActivity extends AppCompatActivity {
         });
 
         OnBackPressedCallback goToPreviousPage = new OnBackPressedCallback(false) {
+            /** Returns to the preceding page. */
             @Override
             public void handleOnBackPressed() {
                 pager.setCurrentItem(pager.getCurrentItem() - 1, true);
@@ -63,6 +74,7 @@ public class WelcomeActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, goToPreviousPage);
 
         ViewPager2.OnPageChangeCallback pageChange = new ViewPager2.OnPageChangeCallback() {
+            /** Updates the animated page indicators. */
             @Override
             public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
                 float currentPage = position + positionOffset;
@@ -76,9 +88,14 @@ public class WelcomeActivity extends AppCompatActivity {
                 }
             }
 
+            /** Updates navigation for the selected page and latest connection result. */
             @Override
             public void onPageSelected(int position) {
-                previous.setText(position == 0 ? R.string.welcome_skip : R.string.welcome_back);
+                previous.setVisibility(position == 0 ? View.INVISIBLE : View.VISIBLE);
+                previous.setText(R.string.welcome_back);
+                next.setEnabled(position != PAGE_COUNT - 1
+                        || Boolean.TRUE.equals(pairing.welcomeReady().getValue())
+                        && !Boolean.TRUE.equals(pairing.welcomeBusy().getValue()));
                 next.setText(position == PAGE_COUNT - 1 ? R.string.welcome_done : R.string.welcome_next);
                 indicator.setContentDescription(getString(R.string.welcome_page_number, position + 1, PAGE_COUNT));
                 goToPreviousPage.setEnabled(position > 0);
@@ -88,27 +105,50 @@ public class WelcomeActivity extends AppCompatActivity {
         pageChange.onPageSelected(pager.getCurrentItem());
         pageChange.onPageScrolled(pager.getCurrentItem(), 0f, 0);
 
-        previous.setOnClickListener(view -> {
-            int page = pager.getCurrentItem();
-            if (page == 0) {
-                finishWelcome(RESULT_SKIPPED);
-            } else {
-                pager.setCurrentItem(page - 1, true);
-            }
-        });
+        pairing.welcomeReady().observe(this, value -> pageChange.onPageSelected(pager.getCurrentItem()));
+        pairing.welcomeBusy().observe(this, value -> pageChange.onPageSelected(pager.getCurrentItem()));
+        previous.setOnClickListener(view -> pager.setCurrentItem(pager.getCurrentItem() - 1, true));
         next.setOnClickListener(view -> {
             int page = pager.getCurrentItem();
             if (page == PAGE_COUNT - 1) {
-                finishWelcome(RESULT_OK);
+                if (Boolean.TRUE.equals(pairing.welcomeReady().getValue())
+                        && !Boolean.TRUE.equals(pairing.welcomeBusy().getValue())) finishWelcome();
             } else {
                 pager.setCurrentItem(page + 1, true);
             }
         });
     }
 
-    private void finishWelcome(int result) {
+    /** Draws the purple header behind the status bar and keeps controls clear of Android bars and the keyboard. */
+    private void applyWelcomeInsets() {
+        if (android.os.Build.VERSION.SDK_INT < 35) {
+            getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
+            getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+        }
+        View root = findViewById(R.id.welcome_root);
+        View brand = findViewById(R.id.welcome_brand);
+        int brandColor = getColor(R.color.colorPrimary);
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(com.google.android.material.color.MaterialColors.isColorLight(brandColor));
+        int height = brand.getLayoutParams().height;
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            Insets keyboard = insets.getInsets(WindowInsetsCompat.Type.ime());
+            view.setPadding(safe.left, 0, safe.right, Math.max(safe.bottom, keyboard.bottom));
+            if (brand.getLayoutParams().height != height + safe.top) {
+                brand.getLayoutParams().height = height + safe.top;
+                brand.requestLayout();
+            }
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(root);
+    }
+
+    /** Marks onboarding complete only after authenticated pairing. */
+    private void finishWelcome() {
         new SharedPrefHelper(this).setFirstStart(false);
-        setResult(result);
+        setResult(RESULT_OK);
         finish();
     }
 }

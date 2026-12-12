@@ -2,7 +2,8 @@ package nl.inversion.homeytools.BatteryStatus;
 
 import nl.inversion.homeytools.R;
 
-enum BatteryMetric {
+/** Identifies the existing battery UI settings and their canonical wire keys. */
+public enum BatteryMetric {
     LEVEL(R.string.batteryStatus_item_level, R.drawable.ic_battery_battery,
             "battery_percent"),
     TEMPERATURE(R.string.batteryStatus_item_temperature, R.drawable.ic_battery_temperature,
@@ -32,8 +33,10 @@ enum BatteryMetric {
 
     final int label;
     final int icon;
-    final String key;
+    /** Canonical JSON metric name and suffix of the saved per-device selection. */
+    public final String key;
 
+    /** Associates one stable wire key with an existing label and icon. */
     BatteryMetric(int label, int icon, String key) {
         this.label = label;
         this.icon = icon;

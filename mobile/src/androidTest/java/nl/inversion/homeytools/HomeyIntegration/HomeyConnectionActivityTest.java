@@ -31,20 +31,40 @@ import nl.inversion.homeytools.Preference.SettingsActivity;
 import nl.inversion.homeytools.R;
 
 /** Checks the Settings entry point, Activity recreation, themes and isolated credential storage. */
-public class HomeyPoCActivityTest {
+public class HomeyConnectionActivityTest {
+    /** Verifies header placement and that navigation cannot complete without a verified pairing. */
+    @Test
+    public void welcomeRequiresConfirmedPairingToFinish() {
+        try (ActivityScenario<nl.inversion.homeytools.Welcome.WelcomeActivity> scenario =
+                     ActivityScenario.launch(nl.inversion.homeytools.Welcome.WelcomeActivity.class)) {
+            scenario.onActivity(activity -> {
+                android.view.View brand = activity.findViewById(R.id.welcome_brand);
+                android.view.View logo = activity.findViewById(R.id.welcome_logo);
+                assertTrue(logo.getHeight() > 0);
+                assertEquals(brand.getBottom(), logo.getTop() + logo.getHeight() / 2, 1);
+                assertEquals(0, brand.getTop());
+                assertEquals(android.view.View.INVISIBLE, activity.findViewById(R.id.welcome_previous).getVisibility());
+                androidx.viewpager2.widget.ViewPager2 pager = activity.findViewById(R.id.welcome_pager);
+                pager.setCurrentItem(2, false);
+                assertFalse(activity.findViewById(R.id.welcome_next).isEnabled());
+            });
+        }
+    }
+
+    /** Verifies the Settings entry point and return navigation. */
     @Test
     public void opensFromSettingsAndReturns() {
         try (ActivityScenario<SettingsActivity> scenario = ActivityScenario.launch(SettingsActivity.class)) {
-            scrollToPoc(scenario);
+            scrollToHomeyConnection(scenario);
             onView(withText(R.string.homey_title)).perform(click());
             onView(withText(R.string.homey_intro)).check(matches(isDisplayed()));
             androidx.test.espresso.Espresso.pressBack();
-            scrollToPoc(scenario);
+            scrollToHomeyConnection(scenario);
             onView(withText(R.string.homey_summary)).check(matches(isDisplayed()));
         }
     }
 
-    private void scrollToPoc(ActivityScenario<SettingsActivity> scenario) {
+    private void scrollToHomeyConnection(ActivityScenario<SettingsActivity> scenario) {
         scenario.onActivity(activity -> {
             PreferenceFragmentCompat fragment = (PreferenceFragmentCompat) activity.getSupportFragmentManager()
                     .findFragmentById(R.id.settings_container);
@@ -58,7 +78,7 @@ public class HomeyPoCActivityTest {
     @Test
     public void screenUsesBothAppThemes() {
         int original = AppCompatDelegate.getDefaultNightMode();
-        try (ActivityScenario<HomeyPoCTestActivity> scenario = ActivityScenario.launch(HomeyPoCTestActivity.class)) {
+        try (ActivityScenario<HomeyConnectionActivity> scenario = ActivityScenario.launch(HomeyConnectionActivity.class)) {
             for (int night : new int[]{AppCompatDelegate.MODE_NIGHT_YES, AppCompatDelegate.MODE_NIGHT_NO}) {
                 scenario.onActivity(activity -> AppCompatDelegate.setDefaultNightMode(night));
                 onView(withText(R.string.homey_intro)).check(matches(isDisplayed()));
@@ -75,18 +95,54 @@ public class HomeyPoCActivityTest {
 
     @Test
     public void rotationRetainsSimulationAndOpeningStartsWithNoResults() {
-        try (ActivityScenario<HomeyPoCTestActivity> scenario = ActivityScenario.launch(HomeyPoCTestActivity.class)) {
+        try (ActivityScenario<HomeyConnectionActivity> scenario = ActivityScenario.launch(HomeyConnectionActivity.class)) {
             scenario.onActivity(activity -> {
                 assertTrue((activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) != 0);
-                HomeyPoCModel model = new androidx.lifecycle.ViewModelProvider(activity).get(HomeyPoCModel.class);
+                HomeyConnectionModel model = new androidx.lifecycle.ViewModelProvider(activity).get(HomeyConnectionModel.class);
                 assertEquals("", model.results.getValue());
-                assertFalse(model.isBusy());
             });
             scenario.recreate();
             onView(withText(R.string.homey_simulation)).check(matches(isDisplayed()));
         }
     }
 
+    /** Exercises the same pairing UI with the simulated owner code and no external network. */
+    @Test
+    public void pairsFromMaterialScreenUsingOfflineFixture() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        HomeyConnectionStore storage = HomeyConnectionStore.forRoute(context, Route.SIMULATION);
+        Binding previous = storage.read(Route.SIMULATION);
+        long oldGeneration = previous == null || previous.tuple == null ? 0 : previous.tuple.bindingVersion;
+        try (ActivityScenario<HomeyConnectionActivity> scenario = ActivityScenario.launch(HomeyConnectionActivity.class)) {
+            awaitIdle(scenario);
+            onView(withText(R.string.homey_pair_scan))
+                    .perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
+            awaitIdle(scenario);
+            scenario.onActivity(activity -> {
+                HomeyConnectionModel model = new androidx.lifecycle.ViewModelProvider(activity).get(HomeyConnectionModel.class);
+                assertTrue(model.pairingStatus.getValue().contains(activity.getString(R.string.homey_pair_bound)));
+            });
+            Binding current = storage.read(Route.SIMULATION);
+            assertNotNull(current);
+            assertNotNull(current.tuple);
+            assertTrue(current.tuple.bindingVersion > oldGeneration);
+        }
+    }
+
+    /** Waits for the local encrypted store and offline response executor to become idle. */
+    private static void awaitIdle(ActivityScenario<HomeyConnectionActivity> scenario) throws InterruptedException {
+        java.util.concurrent.atomic.AtomicBoolean busy = new java.util.concurrent.atomic.AtomicBoolean(true);
+        long deadline = android.os.SystemClock.elapsedRealtime() + 10_000;
+        do {
+            scenario.onActivity(activity ->
+                    busy.set(new androidx.lifecycle.ViewModelProvider(activity).get(HomeyConnectionModel.class).isBusy()));
+            if (!busy.get()) return;
+            Thread.sleep(25);
+        } while (android.os.SystemClock.elapsedRealtime() < deadline);
+        fail("Pairing screen remained busy");
+    }
+
+    /** Checks that the paired connection is encrypted and cannot be read as a different route. */
     @Test
     public void testKeyIsEncryptedOutsideBackupAndSeparatePerRoute() throws Exception {
         Context target = InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -101,10 +157,10 @@ public class HomeyPoCActivityTest {
         URI origin = URI.create("https://homey.example");
         String key = "test-key-storage-example";
         try {
-            store.clear(Route.LOCAL);
-            store.clear(Route.RELAY);
-            store.write(Route.LOCAL, new Binding(origin, key, null));
-            File file = new File(isolated.getNoBackupFilesDir(), "homey_poc_LOCAL");
+            org.json.JSONObject state = store.installation().put("origin", origin.toString())
+                    .put("key", key).put("route", Route.LOCAL.name());
+            store.saveInstallation(state);
+            File file = new File(isolated.getNoBackupFilesDir(), "homey_installation_v1");
             assertTrue(file.isFile());
             assertFalse(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8).contains(key));
             Binding stored = store.read(Route.LOCAL);
@@ -112,11 +168,10 @@ public class HomeyPoCActivityTest {
             assertEquals(key, stored.key);
             assertEquals(origin, stored.origin);
             assertNull(store.read(Route.RELAY));
-            store.clear(Route.LOCAL);
-            assertNull(store.read(Route.LOCAL));
+            assertEquals(state.getString("installationId"),
+                    new HomeyConnectionStore(isolated).installation().getString("installationId"));
         } finally {
-            store.clear(Route.LOCAL);
-            store.clear(Route.RELAY);
+            Files.deleteIfExists(new File(directory, "homey_installation_v1").toPath());
             Files.deleteIfExists(directory.toPath());
         }
     }

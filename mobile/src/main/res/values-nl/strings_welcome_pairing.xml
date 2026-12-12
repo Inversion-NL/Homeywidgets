@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_phone_subtitle">Breid je Homey uit met je Android-telefoon</string>
+    <string name="welcome_independent">Homey Tools is gemaakt door een onafhankelijke ontwikkelaar en is niet verbonden aan Homey of Athom.</string>
+    <string name="welcome_prepare">Bereid je Homey voor</string>
+    <string name="welcome_prepare_explanation">Installeer Homey Tools op je Homey voordat je deze telefoon koppelt.</string>
+    <string name="welcome_prepare_install">Installeer Homey Tools op Homey</string>
+    <string name="welcome_prepare_setup">Open de app en volg de installatie-instructies</string>
+    <string name="welcome_prepare_return">Kom hier terug om verder te gaan</string>
+    <string name="welcome_connect">Verbind met Homey</string>
+    <string name="welcome_phone_qr">Voeg in Homey een Android-telefoon toe en scan daarna de QR-code die Homey toont.</string>
+    <string name="welcome_relay_address">Officieel Athom-relayadres (HTTPS)</string>
+    <string name="welcome_relay_explanation">Deze stap maakt verbinding via Athom relay.</string>
+    <string name="welcome_relay_verified">De relayverbinding werkt. Scan de QR-code van Homey om deze telefoon te koppelen.</string>
+</resources>

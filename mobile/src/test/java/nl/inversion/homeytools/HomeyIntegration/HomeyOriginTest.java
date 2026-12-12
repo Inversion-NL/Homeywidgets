@@ -12,8 +12,8 @@ public class HomeyOriginTest {
     @Test
     public void normalizesHttpsOriginAndUsesFullAppPrefix() {
         assertEquals(URI.create("https://example.test"), HomeyRestClient.origin("HTTPS://EXAMPLE.TEST:443/"));
-        assertEquals("/api/app/nl.inversion.homeytools/v1/battery",
-                HomeyRestClient.PREFIX + HomeyRestClient.Operation.BATTERY.path);
+        assertEquals("/api/app/nl.inversion.homeytools/v1/battery/snapshot",
+                HomeyRestClient.PREFIX + HomeyRestClient.Operation.SNAPSHOT.path);
     }
 
     @Test

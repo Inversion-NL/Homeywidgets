@@ -29,33 +29,31 @@ import com.google.android.material.radiobutton.MaterialRadioButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
 import nl.inversion.homeytools.HomeyIntegration.HomeyConnectionStore.Route;
-import nl.inversion.homeytools.HomeyIntegration.HomeyPoCModel.Auth;
+import nl.inversion.homeytools.HomeyIntegration.HomeyConnectionModel.Auth;
 import nl.inversion.homeytools.HomeyIntegration.HomeyRestClient.Operation;
 import nl.inversion.homeytools.R;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;
 
 /**
- * Temporary developer screen for configuring and testing the Homey REST connection.
- * Opens in offline simulation and dispatches tests only from explicit controls.
- * A separate confirmation gates reading and sending the current phone percentage.
+ * Configures and repairs phone pairing and manages bound battery delivery.
+ * Opens offline and runs developer diagnostics only from explicit controls.
  */
-public final class HomeyPoCTestActivity extends AppCompatActivity {
+public final class HomeyConnectionActivity extends AppCompatActivity {
     private final List<View> controls = new ArrayList<>();
-    private HomeyPoCModel model;
+    private HomeyConnectionModel model;
     private LinearLayout content;
     private LinearLayout connectionFields;
     private TextView savedOrigin;
     private TextInputEditText origin;
     private TextInputEditText key;
     private TextInputLayout keyField;
-    private TextInputEditText percentage;
-    private MaterialButton realUpload;
     private MaterialButton cancel;
+    private MaterialButton enterPairingCode;
+    private String pendingCode;
     private Route route;
     private AutomaticBatteryCard automaticBatteryCard;
     private final ActivityResultLauncher<String> localPermission = registerForActivityResult(
@@ -73,12 +71,13 @@ public final class HomeyPoCTestActivity extends AppCompatActivity {
                 }
             });
 
+    /** Creates the existing manual controls and connects snapshot and automatic battery cards. */
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        model = new ViewModelProvider(this).get(HomeyPoCModel.class);
+        model = new ViewModelProvider(this).get(HomeyConnectionModel.class);
         route = state == null ? Route.SIMULATION : Route.valueOf(state.getString("route", "SIMULATION"));
 
         ScrollView scroll = new ScrollView(this);
@@ -94,21 +93,36 @@ public final class HomeyPoCTestActivity extends AppCompatActivity {
         text(content, R.string.homey_intro);
         connectionSection();
         test(section(R.string.homey_identity), R.string.homey_info, Operation.INFO, Auth.SAVED);
-        LinearLayout phone = section(R.string.homey_phone);
-        text(phone, R.string.homey_phone_help);
-        test(phone, R.string.homey_get_phone, Operation.PHONE, Auth.SAVED);
-        test(section(R.string.homey_echo_section), R.string.homey_echo, Operation.ECHO, Auth.SAVED);
+        LinearLayout phone = section(R.string.homey_pair_title);
+        TextView pairingState = text(phone, R.string.homey_pair_not_bound);
+        model.pairingStatus.observe(this, pairingState::setText);
+        text(phone, R.string.homey_pair_help);
+        button(phone, R.string.homey_pair_scan, this::scanPairingCode);
+        enterPairingCode = button(phone, R.string.homey_pair_manual, () -> PairingCodeInput.show(this, this::submitPairingCode));
+        button(phone, R.string.homey_pair_recover, () -> {
+            if (canTest(R.string.homey_pair_recover)) model.recover(route);
+        });
+        button(phone, R.string.homey_pair_cancel, () -> new MaterialAlertDialogBuilder(this)
+                .setMessage(R.string.homey_pair_cancel_warning)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.homey_pair_cancel, (dialog, which) -> model.clear(route))
+                .show());
 
-        LinearLayout battery = section(R.string.homey_battery);
-        text(battery, R.string.homey_battery_help);
-        percentage = input(battery, R.string.homey_percentage, InputType.TYPE_CLASS_NUMBER);
-        percentage.setId(R.id.homey_percentage);
-        button(battery, R.string.homey_send_fake, this::sendFake);
-        realUpload = button(battery, R.string.homey_send_real, this::confirmRealUpload);
+        LinearLayout snapshot = section(R.string.homey_snapshot_title);
+        TextView snapshotPreview = text(snapshot, R.string.homey_snapshot_preview_help);
+        snapshotPreview.setTextIsSelectable(true);
+        model.snapshotPreview.observe(this, value -> snapshotPreview.setText(
+                value.isEmpty() ? getString(R.string.homey_snapshot_preview_help) : value));
+        button(snapshot, R.string.homey_snapshot_preview, () -> model.previewSnapshot(route));
+        button(snapshot, R.string.homey_snapshot_send, this::confirmSnapshotUpload);
+        button(snapshot, R.string.homey_snapshot_status, () -> {
+            if (canTest(R.string.homey_snapshot_status)) model.readSnapshotStatus(route);
+        });
 
         automaticBatteryCard = new AutomaticBatteryCard(this, section(R.string.homey_auto_title),
                 selected -> !model.isBusy() && canTest(selected, R.string.homey_auto_title));
 
+        test(section(R.string.homey_echo_section), R.string.homey_echo, Operation.ECHO, Auth.SAVED);
         LinearLayout negative = section(R.string.homey_negative);
         test(negative, R.string.homey_missing_key, Operation.INFO, Auth.MISSING);
         test(negative, R.string.homey_invalid_key, Operation.INFO, Auth.INVALID);
@@ -146,7 +160,7 @@ public final class HomeyPoCTestActivity extends AppCompatActivity {
         for (Route option : Route.values()) {
             MaterialRadioButton radio = new MaterialRadioButton(this);
             radio.setId(View.generateViewId());
-            radio.setText(HomeyPoCModel.routeLabel(option));
+            radio.setText(HomeyConnectionModel.routeLabel(option));
             routes.addView(radio);
             controls.add(radio);
             if (option == route) radio.setChecked(true);
@@ -165,12 +179,8 @@ public final class HomeyPoCTestActivity extends AppCompatActivity {
         key = (TextInputEditText) keyField.getEditText();
         key.setSaveEnabled(false);
         key.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-        button(connectionFields, R.string.homey_save, this::verifyAndSave);
-        button(connectionFields, R.string.homey_clear, () -> {
-            origin.setText("");
-            key.setText("");
-            model.clear(route);
-        });
+
+        button(connectionFields, R.string.homey_pair_key_repair, this::repairKey);
         routes.setOnCheckedChangeListener((group, id) -> {
             View selected = group.findViewById(id);
             if (selected == null) return;
@@ -182,50 +192,87 @@ public final class HomeyPoCTestActivity extends AppCompatActivity {
         });
     }
 
-    private void verifyAndSave() {
-        URI verified;
-        String secret = key.getText().toString().trim();
-        try {
-            verified = HomeyRestClient.origin(origin.getText().toString().trim());
-        } catch (IllegalArgumentException invalid) {
-            origin.setError(getString(R.string.homey_bad_origin));
-            return;
+    /** Processes the scanner result in the current route's protocol flow. */
+    private final ActivityResultLauncher<Intent> scanResult = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null
+                        && route != Route.SIMULATION) {
+                    submitPairingCode(result.getData().getStringExtra(HomeyQrScannerActivity.CODE));
+                }
+            });
+
+    /** Handles camera grant or denial without opening the scanner on denial. */
+    private final ActivityResultLauncher<String> cameraPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), allowed -> {
+                if (allowed) launchScanner();
+                else Toast.makeText(this, R.string.homey_pair_camera_unavailable, Toast.LENGTH_LONG).show();
+            });
+
+    /** Routes both manual and camera input to the same pairing transaction. */
+    private void submitPairingCode(String code) {
+        if (route == Route.SIMULATION) return;
+        if (android.os.Build.VERSION.SDK_INT >= 37 && PairingCodeInput.needsLocalPermission(this, code)) {
+            pendingCode = code;
+            pairingLocalPermission.launch(Manifest.permission.ACCESS_LOCAL_NETWORK);
+        } else {
+            requestPairingKey(code);
         }
-        if (!secret.matches("[!-~]{1,2048}")) {
+    }
+
+    /** Continues to the key prompt even if the user chooses the relay by denying LAN access. */
+    private final ActivityResultLauncher<String> pairingLocalPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), allowed -> {
+                String code = pendingCode;
+                pendingCode = null;
+                if (code != null) requestPairingKey(code);
+            });
+
+    /** Prompts separately for the credential after collecting the pair or repair code. */
+    private void requestPairingKey(String code) {
+        PairingCodeInput.key(this, key -> model.pairLive(code, key));
+    }
+
+    /** Starts a fixture pairing offline or requests camera access for a live owner QR. */
+    private void scanPairingCode() {
+        if (route == Route.SIMULATION) {
+            model.pairSimulation();
+        } else if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            launchScanner();
+        } else {
+            cameraPermission.launch(Manifest.permission.CAMERA);
+        }
+    }
+
+    /** Opens the private on-device scanner. */
+    private void launchScanner() {
+        scanResult.launch(new Intent(this, HomeyQrScannerActivity.class));
+    }
+
+    /** Submits the candidate from the protected credential field for read-only validation. */
+    private void repairKey() {
+        if (!canTest(R.string.homey_pair_key_repair)) return;
+        String candidate = key.getText().toString().trim();
+        if (!candidate.matches("[!-~]{1,2048}")) {
             key.setError(getString(R.string.homey_bad_key));
             return;
         }
-        Route selected = route;
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.homey_verify_title)
-                .setMessage(getString(R.string.homey_verify_confirm, verified.toString()))
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.homey_verify_yes, (dialog, which) -> {
-                    model.save(selected, verified, secret);
-                    key.setText("");
-                })
-                .show();
+        key.setText("");
+        model.repairKey(route, candidate);
     }
 
-    private void sendFake() {
-        try {
-            int value = Integer.parseInt(percentage.getText().toString());
-            if (value < 0 || value > 100) throw new NumberFormatException();
-            if (canTest(R.string.homey_send_fake)) model.upload(route, R.string.homey_send_fake, value);
-        } catch (NumberFormatException invalid) {
-            percentage.setError(getString(R.string.homey_bad_percentage));
+    /** Requires explicit one-time consent for live snapshots, including withdrawals. */
+    private void confirmSnapshotUpload() {
+        if (!canTest(R.string.homey_snapshot_send)) return;
+        Route selected = route;
+        if (selected == Route.SIMULATION) {
+            model.uploadSnapshot(selected);
+            return;
         }
-    }
-
-    private void confirmRealUpload() {
-        if (!canTest(R.string.homey_send_real)) return;
-        Route selected = route;
         new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.homey_send_real)
-                .setMessage(getString(R.string.homey_real_consent, getString(HomeyPoCModel.routeLabel(selected))))
+                .setTitle(R.string.homey_snapshot_send)
+                .setMessage(R.string.homey_snapshot_consent)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.homey_send_once,
-                        (dialog, which) -> model.upload(selected, R.string.homey_send_real, null))
+                .setPositiveButton(R.string.homey_send_once, (dialog, which) -> model.uploadSnapshot(selected))
                 .show();
     }
 
@@ -233,7 +280,7 @@ public final class HomeyPoCTestActivity extends AppCompatActivity {
         boolean busy = model.isBusy();
         for (View view : controls) view.setEnabled(!busy);
         connectionFields.setVisibility(route == Route.SIMULATION ? View.GONE : View.VISIBLE);
-        realUpload.setEnabled(!busy && route != Route.SIMULATION);
+        enterPairingCode.setEnabled(!busy && route != Route.SIMULATION);
         cancel.setEnabled(busy);
     }
 
@@ -251,6 +298,7 @@ public final class HomeyPoCTestActivity extends AppCompatActivity {
         return canTest(route, label);
     }
 
+    /** Checks local HTTPS permission for the chosen route before an explicit action. */
     private boolean canTest(Route selected, int label) {
         if (selected != Route.LOCAL || Build.VERSION.SDK_INT < 37
                 || checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED) {
@@ -270,12 +318,14 @@ public final class HomeyPoCTestActivity extends AppCompatActivity {
         return false;
     }
 
+    /** Starts the automatic card's foreground refresh. */
     @Override
     protected void onStart() {
         super.onStart();
         automaticBatteryCard.start();
     }
 
+    /** Stops refreshing the card while the Activity is hidden. */
     @Override
     protected void onStop() {
         automaticBatteryCard.stop();

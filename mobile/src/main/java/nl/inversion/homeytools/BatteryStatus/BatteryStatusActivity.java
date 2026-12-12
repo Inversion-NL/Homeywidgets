@@ -36,6 +36,7 @@ import java.util.Set;
 
 import nl.inversion.api.BatteryReading;
 import nl.inversion.api.Constants;
+import nl.inversion.homeytools.HomeyIntegration.AutomaticBatteryUpdates;
 import nl.inversion.homeytools.R;
 import nl.inversion.homeytools.Utils.BatteryStatusScheduler;
 import nl.inversion.homeytools.Utils.BatteryStatusUtil;
@@ -43,6 +44,7 @@ import nl.inversion.homeytools.UI.DialogUtil;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;
 import timber.log.Timber;
 
+/** Displays current battery readings and saves the owner's per-device sharing selection. */
 public class BatteryStatusActivity extends AppCompatActivity {
 
     private static final String STATE_SELECTED = "selected_battery_metrics";
@@ -123,10 +125,17 @@ public class BatteryStatusActivity extends AppCompatActivity {
         return true;
     }
 
+    /** Commits the edited selection and schedules possible metric withdrawals after a phone selection change. */
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == MENU_SAVE) {
+            Set<BatteryMetric> removed = BatterySelection.phoneMetrics(this);
+            long revision = BatterySelection.phoneRevision();
             BatterySelection.save(this, selected);
+            if (revision != BatterySelection.phoneRevision()) {
+                removed.removeAll(BatterySelection.phoneMetrics(this));
+                AutomaticBatteryUpdates.onPhoneSelectionSaved(this, removed);
+            }
             Toast.makeText(this, R.string.tools_battery_saved, Toast.LENGTH_SHORT).show();
             return true;
         }

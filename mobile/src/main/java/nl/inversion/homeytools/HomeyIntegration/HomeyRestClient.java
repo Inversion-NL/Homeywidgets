@@ -14,8 +14,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.UnknownHostException;
 import java.util.Locale;
-import java.util.UUID;
-import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
 
 import javax.net.ssl.SSLException;
@@ -30,40 +28,47 @@ final class HomeyRestClient {
     private static final java.util.concurrent.atomic.AtomicBoolean BATTERY_UPLOAD_ACTIVE =
             new java.util.concurrent.atomic.AtomicBoolean();
 
+    /** Acquires the process-wide gate for delivery and binding mutations. */
     static boolean claimBatteryUpload() {
         return BATTERY_UPLOAD_ACTIVE.compareAndSet(false, true);
     }
 
+    /** Releases the process-wide gate after a delivery or binding operation. */
     static void releaseBatteryUpload() {
         BATTERY_UPLOAD_ACTIVE.set(false);
     }
 
     static final String APP_ID = "nl.inversion.homeytools";
     static final String PREFIX = "/api/app/" + APP_ID;
-    static final long TTL_MS = 60_000;
+    static final long TTL_MS = 300_000;
     private static final String UUID_V4 = "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
-    private static final long[] BACKOFF_MS = {1000, 2000, 4000};
 
     /** Supported method and path pairs under the Homey app prefix. */
     enum Operation {
-        INFO("GET", "/v1/info"), PHONE("GET", "/v1/phone"), ECHO("POST", "/v1/test"),
-        INVALID_ECHO("POST", "/v1/test"), BATTERY("POST", "/v1/battery");
+        INFO("GET", "/v1/info"), ECHO("POST", "/v1/test"),
+        INVALID_ECHO("POST", "/v1/test"),
+        CLAIM("POST", "/v1/pairing/claim"), VALIDATE("POST", "/v1/binding/validate"),
+        SNAPSHOT("POST", "/v1/battery/snapshot"), STATUS("POST", "/v1/battery/status");
 
         final String method;
         final String path;
 
+        /** Describes the HTTP method and protected path suffix for one operation. */
         Operation(String method, String path) {
             this.method = method;
             this.path = path;
         }
     }
 
+    /** Result codes from transport, validated Homey envelopes or local safety gates. */
     enum Code {
         OK, AUTH_REQUIRED, SCOPE_DENIED, REDIRECT, HTTP_ERROR, ROUTE_ERROR,
         OFFLINE, TIMEOUT, TLS_ERROR, TRANSPORT_LOSS, INVALID_RESPONSE, CANCELLED,
-        INVALID_REQUEST, UNKNOWN_DEVICE, SINGLE_PHONE_REQUIRED, DEVICE_UNAVAILABLE,
+        INVALID_REQUEST, UNKNOWN_DEVICE, BINDING_REQUIRED, BINDING_MISMATCH, DEVICE_UNAVAILABLE,
         EXPIRED, CLOCK_SKEW, STALE_SAMPLE, MESSAGE_CONFLICT, BUSY, CAPACITY, UPDATE_UNCERTAIN,
-        LOCAL_PERMISSION_REQUIRED, PHONE_REQUIRED, BATTERY_UNAVAILABLE, STORAGE_ERROR
+        LOCAL_PERMISSION_REQUIRED, PHONE_REQUIRED, BATTERY_UNAVAILABLE, STORAGE_ERROR,
+        PARTIAL_UPDATE, PAYLOAD_TOO_LARGE, SCHEMA_NOT_READY, STATE_UNAVAILABLE,
+        RATE_LIMITED, SNAPSHOT_UNSUPPORTED, NOTHING_SELECTED, REVOKED_IN_FLIGHT
     }
 
     /**
@@ -85,19 +90,31 @@ final class HomeyRestClient {
         void sleep(long millis) throws InterruptedException;
     }
 
+    /** One transport result with HTTP status, optional retry hint and written JSON byte count. */
     static final class Reply {
         final int status;
         final String body;
         final Code transportFailure;
+        final String retryAfter;
+        final int payloadBytes;
 
+        /** Creates a reply whose body stays internal to the protocol decoder. */
         Reply(int status, String body) {
             this(status, body, null);
         }
 
+        /** Creates a reply whose body stays internal to the protocol decoder. */
         Reply(int status, String body, Code transportFailure) {
+            this(status, body, transportFailure, null, 0);
+        }
+
+        /** Creates a reply whose body stays internal to the protocol decoder. */
+        Reply(int status, String body, Code transportFailure, String retryAfter, int payloadBytes) {
             this.status = status;
             this.body = body;
             this.transportFailure = transportFailure;
+            this.retryAfter = retryAfter;
+            this.payloadBytes = payloadBytes;
         }
     }
 
@@ -120,33 +137,11 @@ final class HomeyRestClient {
         }
     }
 
-    /**
-     * Serializes a single phone battery reading. The request body, message ID
-     * and expiry stay fixed for the lifetime of the sample, including retries.
-     */
-    static final class Sample {
-        final long expiresAt;
-        final String messageId = UUID.randomUUID().toString();
-        final String body;
-
-        Sample(String deviceId, int battery, long measuredAt) throws JSONException {
-            if (!phoneId(deviceId) || battery < 0 || battery > 100 || measuredAt <= 0
-                    || measuredAt > 9_007_199_254_740_991L - TTL_MS) throw new IllegalArgumentException();
-            expiresAt = measuredAt + TTL_MS;
-            body = new JSONObject().put("protocolVersion", 1).put("deviceId", deviceId)
-                    .put("messageId", messageId).put("battery", battery)
-                    .put("measuredAt", measuredAt).put("expiresAt", expiresAt).toString();
-        }
-    }
-
     private final Transport transport;
-    private final LongSupplier now;
-    private final Pause pause;
 
+    /** Wraps the selected transport. Delivery timing and retry waits belong to SnapshotDelivery. */
     HomeyRestClient(Transport transport, LongSupplier now, Pause pause) {
         this.transport = transport;
-        this.now = now;
-        this.pause = pause;
     }
 
     /**
@@ -175,59 +170,35 @@ final class HomeyRestClient {
         return value != null && value.matches(UUID_V4);
     }
 
-    /** Runs one identity, phone, or echo request. A null key omits authorization. */
+    /** Runs one identity or echo request. A null key omits authorization. */
     Result test(URI origin, String key, Operation operation) {
-        if (operation == Operation.BATTERY) throw new IllegalArgumentException();
+        if (operation != Operation.INFO
+                && operation != Operation.ECHO && operation != Operation.INVALID_ECHO) {
+            throw new IllegalArgumentException();
+        }
         String body = null;
-        if (operation == Operation.ECHO) body = "{\"message\":\"hello\",\"battery\":78}";
+        if (operation == Operation.ECHO) body = "{\"message\":\"hello\",\"battery\":67}";
         if (operation == Operation.INVALID_ECHO) body = "{\"message\":\"invalid\",\"battery\":-1}";
-        return request(origin, key, operation, body, null, 15_000);
+        return decode(exchange(origin, key, operation, body, 15_000), operation, key);
     }
 
-    /**
-     * Sends one sample and retries transport loss or temporary server rejections
-     * within its original expiry. Checks cancellation before each attempt.
-     * An uncertain update or an ambiguous HTTP error ends the operation.
-     */
-    Result upload(URI origin, String key, Sample sample, BooleanSupplier cancelled) {
-        for (int attempt = 0; ; attempt++) {
-            if (cancelled.getAsBoolean()) return Result.of(Code.CANCELLED, 0);
-            long remaining = sample.expiresAt - now.getAsLong();
-            if (remaining <= 0) return Result.of(Code.EXPIRED, 0);
-            Result result = request(origin, key, Operation.BATTERY, sample.body, sample.messageId,
-                    (int) Math.min(15_000, remaining));
-            if (!retryable(result.code) || attempt == BACKOFF_MS.length
-                    || sample.expiresAt - now.getAsLong() <= BACKOFF_MS[attempt]) return result;
-            try {
-                pause.sleep(BACKOFF_MS[attempt]);
-            } catch (InterruptedException stopped) {
-                Thread.currentThread().interrupt();
-                return Result.of(Code.CANCELLED, result.status);
-            }
-        }
-    }
-
-    private static boolean retryable(Code code) {
-        return code == Code.BUSY || code == Code.CAPACITY || code == Code.OFFLINE
-                || code == Code.TIMEOUT || code == Code.TRANSPORT_LOSS;
-    }
-
-    private Result request(URI origin, String key, Operation operation, String body,
-                           String messageId, int deadlineMs) {
+    /** Executes one HTTPS attempt and maps connection failures to values safe for diagnostics. */
+    Reply exchange(URI origin, String key, Operation operation, String body, int deadlineMs) {
         try {
-            return decode(transport.send(origin, key, operation, body, deadlineMs), operation, messageId, key);
+            return transport.send(origin, key, operation, body, deadlineMs);
         } catch (SocketTimeoutException timeout) {
-            return Result.of(Code.TIMEOUT, 0);
+            return new Reply(0, "", Code.TIMEOUT);
         } catch (UnknownHostException offline) {
-            return Result.of(Code.OFFLINE, 0);
+            return new Reply(0, "", Code.OFFLINE);
         } catch (SSLException tls) {
-            return Result.of(Code.TLS_ERROR, 0);
+            return new Reply(0, "", Code.TLS_ERROR);
         } catch (IOException lost) {
-            return Result.of(Code.TRANSPORT_LOSS, 0);
+            return new Reply(0, "", Code.TRANSPORT_LOSS);
         }
     }
 
-    private static Result decode(Reply reply, Operation operation, String messageId, String key) {
+    /** Checks transport and HTTP results before the strict endpoint-specific envelope. */
+    private static Result decode(Reply reply, Operation operation, String key) {
         int status = reply.status;
         if (reply.transportFailure != null) return Result.of(reply.transportFailure, status);
         if (status == 401) return Result.of(Code.AUTH_REQUIRED, status);
@@ -236,24 +207,18 @@ final class HomeyRestClient {
         if (status == 404) return Result.of(Code.ROUTE_ERROR, status);
         if (status < 200 || status >= 300) return Result.of(Code.HTTP_ERROR, status);
 
-        try (JsonReader reader = new JsonReader(new StringReader(reply.body))) {
-            if (reader.peek() != JsonToken.BEGIN_OBJECT) return Result.of(Code.INVALID_RESPONSE, status);
-            reader.skipValue();
-            if (reader.peek() != JsonToken.END_DOCUMENT) return Result.of(Code.INVALID_RESPONSE, status);
-            JSONObject json = new JSONObject(reply.body);
+        try {
+            JSONObject json = strictObject(reply.body);
             if (!integer(json.opt("protocolVersion"), 1)) return Result.of(Code.INVALID_RESPONSE, status);
             switch (operation) {
                 case INFO:
                     return identity(json, status, key);
                 case ECHO:
                     JSONObject echo = json.optJSONObject("echo");
-                    if (echo != null && "hello".equals(echo.opt("message")) && integer(echo.opt("battery"), 78)) {
+                    if (echo != null && "hello".equals(echo.opt("message")) && integer(echo.opt("battery"), 67)) {
                         return Result.of(Code.OK, status);
                     }
                     break;
-                case PHONE:
-                case BATTERY:
-                    return accepted(json, status, operation, messageId);
                 default:
                     break;
             }
@@ -261,6 +226,22 @@ final class HomeyRestClient {
             return Result.of(Code.INVALID_RESPONSE, status);
         }
         return Result.of(Code.INVALID_RESPONSE, status);
+    }
+
+    /** Rejects malformed or trailing JSON and returns exactly one top-level object. */
+    static JSONObject strictObject(String body) throws IOException, JSONException {
+        try (JsonReader reader = new JsonReader(new StringReader(body))) {
+            if (reader.peek() != JsonToken.BEGIN_OBJECT) throw new JSONException("Expected object");
+            java.util.Set<String> names = new java.util.HashSet<>();
+            reader.beginObject();
+            while (reader.hasNext()) {
+                if (!names.add(reader.nextName())) throw new JSONException("Duplicate JSON field");
+                reader.skipValue();
+            }
+            reader.endObject();
+            if (reader.peek() != JsonToken.END_DOCUMENT) throw new JSONException("Trailing JSON");
+            return new JSONObject(body);
+        }
     }
 
     private static Result identity(JSONObject json, int status, String key) {
@@ -276,33 +257,17 @@ final class HomeyRestClient {
         return Result.of(Code.INVALID_RESPONSE, status);
     }
 
-    private static Result accepted(JSONObject json, int status, Operation operation, String messageId) {
-        if (Boolean.FALSE.equals(json.opt("accepted"))) {
-            JSONObject error = json.optJSONObject("error");
-            return Result.of(error == null ? Code.INVALID_RESPONSE : errorCode(error.optString("code")), status);
-        }
-        if (Boolean.TRUE.equals(json.opt("accepted"))) {
-            if (operation == Operation.PHONE && "single-phone-poc".equals(json.opt("authorization"))
-                    && phoneId(json.optString("deviceId"))) {
-                return new Result(Code.OK, status, null, json.optString("deviceId"));
-            }
-            if (operation == Operation.BATTERY && messageId.equals(json.opt("messageId"))
-                    && json.opt("duplicate") instanceof Boolean) {
-                return new Result(Code.OK, status, (Boolean) json.opt("duplicate"), null);
-            }
-        }
-        return Result.of(Code.INVALID_RESPONSE, status);
-    }
-
     private static boolean integer(Object value, int expected) {
         return value instanceof Integer && (Integer) value == expected;
     }
 
-    private static Code errorCode(String value) {
+    /** Accepts only canonical application error identifiers and rejects arbitrary response codes. */
+    static Code errorCode(String value) {
         switch (value) {
-            case "INVALID_REQUEST": case "UNKNOWN_DEVICE": case "SINGLE_PHONE_REQUIRED":
+            case "INVALID_REQUEST": case "UNKNOWN_DEVICE": case "BINDING_REQUIRED": case "BINDING_MISMATCH":
             case "DEVICE_UNAVAILABLE": case "EXPIRED": case "CLOCK_SKEW": case "STALE_SAMPLE":
             case "MESSAGE_CONFLICT": case "BUSY": case "CAPACITY": case "UPDATE_UNCERTAIN":
+            case "PARTIAL_UPDATE": case "PAYLOAD_TOO_LARGE": case "SCHEMA_NOT_READY": case "STATE_UNAVAILABLE":
                 return Code.valueOf(value);
             default:
                 return Code.INVALID_RESPONSE;

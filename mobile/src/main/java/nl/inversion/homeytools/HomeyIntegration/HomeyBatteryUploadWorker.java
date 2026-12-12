@@ -15,24 +15,31 @@ import org.json.JSONException;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 
-import nl.inversion.api.BatteryReading;
 import nl.inversion.homeytools.HomeyIntegration.HomeyConnectionStore.Binding;
 import nl.inversion.homeytools.HomeyIntegration.HomeyConnectionStore.Route;
 import nl.inversion.homeytools.HomeyIntegration.HomeyRestClient.Code;
 
 /** Executes one automatic sample and its bounded retries. WorkManager never replays the sample. */
 public final class HomeyBatteryUploadWorker extends Worker {
+    /** Constructs the shared WorkManager worker for bound battery snapshots. */
     public HomeyBatteryUploadWorker(@NonNull Context context, @NonNull WorkerParameters parameters) {
         super(context, parameters);
     }
 
+    /** Runs a single configured battery job under the same send slot as the manual tests. */
     @NonNull
     @Override
     public Result doWork() {
+        if (!getInputData().getBoolean("boundV1", false)) return Result.success();
         Context context = getApplicationContext();
         AutomaticBatteryUpdates updates = AutomaticBatteryUpdates.get(context);
-        if (!HomeyRestClient.claimBatteryUpload()) return Result.success();
+        updates.recordTask();
+        if (!HomeyRestClient.claimBatteryUpload()) {
+            return getInputData().getBoolean("selection", false) && getRunAttemptCount() < 3
+                    ? Result.retry() : Result.success();
+        }
         try {
             return upload(context, updates);
         } finally {
@@ -40,6 +47,7 @@ public final class HomeyBatteryUploadWorker extends Worker {
         }
     }
 
+    /** Checks binding and permission, and stores the result without retrying old WorkManager input. */
     private Result upload(Context context, AutomaticBatteryUpdates updates) {
         AutomaticBatteryUpdates.Run run = updates.begin();
         if (run == null) return Result.success();
@@ -47,42 +55,43 @@ public final class HomeyBatteryUploadWorker extends Worker {
         long duration = -1;
         try {
             boolean simulation = run.route == Route.SIMULATION;
-            if (run.route == Route.LOCAL && Build.VERSION.SDK_INT >= 37
+            if (run.route == Route.LOCAL && !HomeyConnectionStore.get(context).installation().optBoolean("automaticRoute")
+                    && Build.VERSION.SDK_INT >= 37
                     && context.checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK)
                     != PackageManager.PERMISSION_GRANTED) {
                 outcome = Code.LOCAL_PERMISSION_REQUIRED;
                 return Result.success();
             }
-            Binding binding = simulation
-                    ? new Binding(HomeySimulationTransport.ORIGIN, HomeySimulationTransport.KEY,
-                            HomeySimulationTransport.PHONE)
-                    : HomeyConnectionStore.get(context).read(run.route);
+            Binding binding = HomeyConnectionStore.forRoute(context, run.route).read(run.route);
             if (binding == null || !HomeyRestClient.phoneId(binding.phoneId)) {
                 outcome = Code.PHONE_REQUIRED;
                 return Result.success();
             }
             if (isStopped() || !updates.canSend(run)) return Result.success();
 
-            BatteryReading reading = simulation ? new BatteryReading() : BatteryReading.read(context);
-            int level = simulation ? 78 : reading.level;
-            long measuredAt = simulation ? System.currentTimeMillis() : reading.timestamp;
-            if (level < 0 || level > 100 || measuredAt <= 0) {
-                outcome = Code.BATTERY_UNAVAILABLE;
+            HomeyRestClient client = new HomeyRestClient(
+                    simulation ? new HomeySimulationTransport()
+                            : new HomeyRoutingTransport(context, HomeyConnectionStore.get(context)),
+                    System::currentTimeMillis, millis -> run.cancelled.await(millis, TimeUnit.MILLISECONDS));
+            BooleanSupplier cancelled = () -> isStopped() || !updates.canSend(run);
+            UploadAttempts attempts = new UploadAttempts();
+            {
+                SnapshotPublisher publisher = new SnapshotPublisher(context);
+                BatterySnapshot sample = publisher.prepare(run.route, binding);
+                if (sample == null) {
+                    outcome = Code.NOTHING_SELECTED;
+                    return Result.success();
+                }
+                if (!updates.sampled(run, sample.measuredAt, sample.percentage,
+                        sample.touched.equals(sample.disabled))) return Result.success();
+                long started = SystemClock.elapsedRealtime();
+                HomeyRestClient.Result response = publisher.upload(run.route, binding, sample, client, cancelled, attempts);
+                duration = attempts.count > 0 ? SystemClock.elapsedRealtime() - started : -1;
+                outcome = response.code;
+                updates.recordAttempts(run, response, attempts);
                 return Result.success();
             }
 
-            HomeyRestClient.Sample sample = new HomeyRestClient.Sample(binding.phoneId, level, measuredAt);
-            if (!updates.sampled(run, measuredAt, level)) return Result.success();
-            HomeyRestClient client = new HomeyRestClient(
-                    simulation ? new HomeySimulationTransport() : new HomeyHttpsTransport(),
-                    System::currentTimeMillis, millis -> run.cancelled.await(millis, TimeUnit.MILLISECONDS));
-            long started = SystemClock.elapsedRealtime();
-            HomeyRestClient.Result response = client.upload(binding.origin, binding.key, sample,
-                    () -> isStopped() || !updates.canSend(run));
-            duration = SystemClock.elapsedRealtime() - started;
-            if (!isStopped() || response.code == Code.AUTH_REQUIRED || response.code == Code.SCOPE_DENIED) {
-                outcome = response.code;
-            }
         } catch (IOException | GeneralSecurityException | JSONException | RuntimeException error) {
             outcome = Code.STORAGE_ERROR;
         } finally {

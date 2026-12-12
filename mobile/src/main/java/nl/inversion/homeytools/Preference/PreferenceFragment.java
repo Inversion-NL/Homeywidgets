@@ -170,9 +170,9 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
     @Override
     public boolean onPreferenceTreeClick(Preference preference) {
         switch (preference.getKey()) {
-            case "pref_homey_poc":
+            case "pref_homey_connection":
                 startActivity(new Intent(requireContext(),
-                        nl.inversion.homeytools.HomeyIntegration.HomeyPoCTestActivity.class));
+                        nl.inversion.homeytools.HomeyIntegration.HomeyConnectionActivity.class));
                 return true;
             case PREF_NOTIFICATION_SOUND:
                 return showNotificationSoundPicker();

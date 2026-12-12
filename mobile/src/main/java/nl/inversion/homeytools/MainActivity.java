@@ -406,20 +406,12 @@ public class MainActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
+    /** Handles successful onboarding and existing child-activity results. */
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_CODE_WELCOME) {
-            if (resultCode != RESULT_OK && resultCode != WelcomeActivity.RESULT_SKIPPED) {
-                return;
-            }
-            DialogUtil.simpleAlertWithOkAndCancelDialog(
-                    this,
-                    getString(R.string.notification_webhook_welcome_title),
-                    getString(R.string.notification_webhook_welcome_message1) + "\n\n"
-                            + getString(R.string.notification_webhook_welcome_message2),
-                    (dialog, which) -> openWebhookEventEditor(),
-                    (dialog, which) -> { });
+            if (resultCode != RESULT_OK) finish();
         } else if (requestCode == REQUEST_CODE_SETTINGS && new GeoUtil(this).isGeofenceEnabled()) {
             new GeoUtil(this).startGeofences();
         } else if (requestCode == REQUEST_CODE_WEBHOOK_EVENT_EDITOR

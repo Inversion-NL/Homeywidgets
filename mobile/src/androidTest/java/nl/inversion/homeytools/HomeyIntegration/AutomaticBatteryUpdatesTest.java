@@ -25,10 +25,11 @@ import static org.junit.Assume.assumeFalse;
 
 /** Exercises real WorkManager scheduling exclusively with the offline transport. */
 public class AutomaticBatteryUpdatesTest {
+    /** Exercises bound snapshots, one periodic job, consent changes and persisted aggregates without a live binding. */
     @Test
     public void simulationSchedulesOnceAndSupportsReloadOptOutAndAuthRecovery() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        File file = new File(context.getNoBackupFilesDir(), "homey_poc_automatic_battery.json");
+        File file = new File(context.getNoBackupFilesDir(), "homey_automatic_battery_v1.json");
         assumeFalse(file.exists());
         AutomaticBatteryUpdates updates = AutomaticBatteryUpdates.get(context);
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
@@ -40,6 +41,14 @@ public class AutomaticBatteryUpdatesTest {
 
         try {
             assertFalse(updates.enabled());
+            HomeyConnectionStore storage = HomeyConnectionStore.forRoute(context, Route.SIMULATION);
+            if (storage.read(Route.SIMULATION) == null) {
+                PhonePairing pairing = new PhonePairing(storage, new HomeySimulationTransport());
+                pairing.configure(Route.SIMULATION, HomeySimulationTransport.ORIGIN, HomeySimulationTransport.KEY);
+                long now = System.currentTimeMillis();
+                pairing.stage(PhoneBindingProtocol.scan(HomeySimulationTransport.ownerCode(now), now), now);
+                pairing.claim(now);
+            }
             assertTrue(updates.configure(Route.SIMULATION, 15));
             preferences.edit().putBoolean(collection, true).remove(metrics).commit();
             assertFalse(updates.setEnabled(true));
@@ -116,9 +125,50 @@ public class AutomaticBatteryUpdatesTest {
             assertTrue(updates.setEnabled(false));
             assertTrue(updates.configure(Route.RELAY, 60));
             assertEquals(0, updates.number("failure"));
+
+            assertTrue(updates.configure(Route.SIMULATION, 15));
+
+            java.util.Set<String> all = new java.util.HashSet<>();
+            for (String name : BatterySnapshot.NAMES) all.add("phone/" + name);
+            preferences.edit().putStringSet(metrics, all).commit();
+            assertTrue(updates.setEnabled(true));
+            updates.runNow();
+            long snapshotDeadline = android.os.SystemClock.elapsedRealtime() + 15_000;
+            while (updates.number("success") == 0 && android.os.SystemClock.elapsedRealtime() < snapshotDeadline) {
+                Thread.sleep(100);
+            }
+            assertEquals(1, updates.number("success"));
+            assertEquals(1, updates.number("attempts"));
+            assertEquals(13, updates.number("metricsSent"));
+            assertTrue(updates.number("payloadBytes") > 0);
+            AutomaticBatteryUpdates persisted = new AutomaticBatteryUpdates(context);
+            assertEquals(13, persisted.number("metricsSent"));
+
+            HomeyConnectionStore.Binding simulated = storage.read(Route.SIMULATION);
+            SnapshotPublisher publisher = new SnapshotPublisher(context);
+            preferences.edit().putStringSet(metrics, Collections.emptySet()).commit();
+            BatterySnapshot withdrawal = publisher.prepare(Route.SIMULATION, simulated);
+            assertNotNull(withdrawal);
+            assertEquals(BatterySnapshot.NAMES, withdrawal.disabled);
+            preferences.edit().putBoolean(collection, false).commit();
+            BatterySnapshot whileCollectionOff = publisher.prepare(Route.SIMULATION, simulated);
+            assertNotNull(whileCollectionOff);
+            assertEquals(whileCollectionOff.touched, whileCollectionOff.disabled);
+            preferences.edit().putBoolean(collection, true).commit();
+            preferences.edit().putStringSet(metrics, Collections.singleton("phone/battery_percent")).commit();
+            BatterySnapshot optedBackIn = publisher.prepare(Route.SIMULATION, simulated);
+            assertNotNull(optedBackIn);
+            assertFalse(optedBackIn.disabled.contains("battery_percent"));
+            updates.pauseSnapshot(Route.SIMULATION);
+            assertTrue(new AutomaticBatteryUpdates(context).compatibilityPaused());
+            assertNull(updates.begin());
+            assertTrue(updates.setEnabled(false));
+            assertTrue(updates.setEnabled(true));
+            assertFalse(updates.compatibilityPaused());
         } finally {
             updates.setEnabled(false);
             updates.configure(Route.SIMULATION, 15);
+
             updates.connectionVerified(Route.SIMULATION);
             updates.resetStatistics();
             SharedPreferences.Editor restore = preferences.edit();
