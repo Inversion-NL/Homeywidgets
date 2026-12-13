@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="geofence_rest_ttl">Geofence event expiry</string>
+    <string name="geofence_rest_status">Synchronization</string>
+    <string name="geofence_rest_pending">Waiting to synchronize</string>
+    <string name="geofence_rest_synced">Synchronized</string>
+    <string name="geofence_rest_unknown">Synchronized · presence unknown</string>
+    <string name="geofence_rest_error">Could not synchronize. Check your Homey connection.</string>
+    <string name="geofence_rest_unpaired">Pair a phone to synchronize geofences</string>
+    <string name="geofence_rest_off">Sharing is off</string>
+    <string name="geofence_rest_invalid_name">Use 1–100 characters without control characters.</string>
+    <string name="geofence_rest_repair">Repair the Homey pairing to restore geofence synchronization.</string>
+    <plurals name="geofence_rest_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+</resources>

@@ -114,12 +114,46 @@ final class HomeyConnectionStore {
 
     /** Replaces the installation's connection, binding or pending claim as one atomic transaction. */
     synchronized void saveInstallation(JSONObject state) throws IOException, GeneralSecurityException, JSONException {
-        AtomicFile file = installationFile();
-        writeEncrypted(file, record, state);
-        JSONObject verified = readEncrypted(file, record);
-        if (verified == null || !state.toString().equals(verified.toString())) {
-            throw new IOException("Installation state was not committed");
+        writeVerified(installationFile(), record, state);
+    }
+
+    /** Indicates that a known generation lost its counters and needs explicit binding repair. */
+    static final class GeofenceHistoryLost extends IOException {
+        /** Keeps the reported error free of device identifiers or payloads. */
+        GeofenceHistoryLost() { super("Geofence history missing for this binding"); }
+    }
+
+    /** Reads the encrypted outbox and fails closed if the active generation previously used it. */
+    synchronized JSONObject geofences(String generation) throws IOException, GeneralSecurityException, JSONException {
+        JSONObject witness = readEncrypted(geofenceWitnessFile(), record + "_geofence_witness");
+        String initialized = witness == null ? "" : witness.optString("generation");
+        if (!initialized.isEmpty() && !generation.equals(initialized)) return new JSONObject();
+        JSONObject state = readEncrypted(geofenceFile(), record + "_geofences");
+        if (GeofenceState.historyMissing(generation, initialized, state == null ? "" : state.optString("generation"))) {
+            throw new GeofenceHistoryLost();
         }
+        return state == null ? new JSONObject() : state;
+    }
+
+    /** Saves counters before a generation witness; callers cannot send until both writes finish. */
+    synchronized void saveGeofences(JSONObject state) throws IOException, GeneralSecurityException, JSONException {
+        String generation = state.getString("generation");
+        JSONObject witness = readEncrypted(geofenceWitnessFile(), record + "_geofence_witness");
+        writeVerified(geofenceFile(), record + "_geofences", state);
+        if (witness == null || !generation.equals(witness.opt("generation"))) {
+            writeVerified(geofenceWitnessFile(), record + "_geofence_witness",
+                    new JSONObject().put("generation", generation));
+        }
+    }
+
+    /** Keeps geofence ciphertext independent of whole-record pairing updates. */
+    private AtomicFile geofenceFile() {
+        return new AtomicFile(new File(directory, record + "_geofences"));
+    }
+
+    /** Retains evidence of first use if only the outbox file is lost. */
+    private AtomicFile geofenceWitnessFile() {
+        return new AtomicFile(new File(directory, record + "_geofence_witness"));
     }
 
     /** Resolves the installation file inside Android's excluded-from-backup directory. */
@@ -128,7 +162,7 @@ final class HomeyConnectionStore {
     }
 
     /** Authenticates and decrypts one local record, returning null only when it has not been written. */
-    private JSONObject readEncrypted(AtomicFile file, String identity)
+    private static JSONObject readEncrypted(AtomicFile file, String identity)
             throws IOException, GeneralSecurityException, JSONException {
         byte[] encrypted;
         try {
@@ -145,8 +179,18 @@ final class HomeyConnectionStore {
                 cipher.doFinal(encrypted, IV_BYTES, encrypted.length - IV_BYTES), StandardCharsets.UTF_8));
     }
 
+    /** Verifies the atomic write before allowing a committed record to drive network I/O. */
+    private static void writeVerified(AtomicFile file, String identity, JSONObject state)
+            throws IOException, GeneralSecurityException, JSONException {
+        writeEncrypted(file, identity, state);
+        JSONObject verified = readEncrypted(file, identity);
+        if (verified == null || !state.toString().equals(verified.toString())) {
+            throw new IOException("Protected state was not committed");
+        }
+    }
+
     /** Encrypts a local record with AES-GCM and atomically commits it with a fresh IV. */
-    private void writeEncrypted(AtomicFile file, String identity, JSONObject state)
+    private static void writeEncrypted(AtomicFile file, String identity, JSONObject state)
             throws IOException, GeneralSecurityException {
         byte[] plain = state.toString().getBytes(StandardCharsets.UTF_8);
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");

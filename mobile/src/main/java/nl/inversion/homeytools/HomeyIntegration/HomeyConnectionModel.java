@@ -188,6 +188,7 @@ public final class HomeyConnectionModel extends AndroidViewModel {
             try {
                 Boolean available = pairing(route).repairKey(candidate);
                 updates.connectionVerified(route);
+                if (route != Route.SIMULATION) GeofenceRestIntegration.schedule(getApplication());
                 refreshConnection(route);
                 return string(Boolean.FALSE.equals(available)
                         ? R.string.homey_pair_unavailable : R.string.homey_pair_key_fixed);
@@ -206,6 +207,7 @@ public final class HomeyConnectionModel extends AndroidViewModel {
             AutomaticBatteryUpdates.get(getApplication()).beforePairing(route);
             pairing.claim(System.currentTimeMillis());
             AutomaticBatteryUpdates.get(getApplication()).bindingConfirmed(route);
+            if (route != Route.SIMULATION) GeofenceRestIntegration.schedule(getApplication());
             if (route == welcomeRoute()) welcomeReady.postValue(true);
             return string(R.string.homey_pair_bound);
         } finally {

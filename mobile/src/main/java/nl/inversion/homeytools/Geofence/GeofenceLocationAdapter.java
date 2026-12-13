@@ -63,8 +63,6 @@ public class GeofenceLocationAdapter extends BaseAdapter {
         holder.enable = convertView.findViewById(R.id.enableGeofence);
         holder.geofenceName = convertView.findViewById(R.id.geofenceName);
         holder.geofenceAddress = convertView.findViewById(R.id.geofenceAddress);
-        holder.enter = convertView.findViewById(R.id.enableTriggerEnter);
-        holder.exit = convertView.findViewById(R.id.enableTriggerExit);
 
         holder.geofenceName.setText(locationInfo.getName());
 
@@ -76,11 +74,7 @@ public class GeofenceLocationAdapter extends BaseAdapter {
             }
         }
 
-        holder.enter.setId(position);
-        holder.enter.setChecked(locationInfo.isTriggerEnter());
 
-        holder.exit.setId(position);
-        holder.exit.setChecked(locationInfo.isTriggerExit());
 
         holder.enable.setId(position);
         holder.enable.setChecked(locationInfo.isEnabled());
@@ -93,7 +87,5 @@ public class GeofenceLocationAdapter extends BaseAdapter {
         AppCompatTextView geofenceName;
         AppCompatTextView geofenceAddress;
         AppCompatCheckBox enable;
-        AppCompatCheckBox enter;
-        AppCompatCheckBox exit;
     }
 }

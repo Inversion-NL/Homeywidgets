@@ -1,14 +1,11 @@
 package nl.inversion.homeytools.Utils;
 
-import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.BitmapFactory;
-import android.graphics.Color;
-import android.service.notification.StatusBarNotification;
 
 import androidx.core.app.NotificationCompat;
 
@@ -32,67 +29,29 @@ public class NotificationUtil {
     @SuppressWarnings("HardCodedStringLiteral")
     private static final String CHANNEL_ID = "Geofencing";
 
-    @SuppressWarnings("FieldCanBeLocal")
-    private static final int NOTIFICATION_ID = 12345;
-
-    @SuppressWarnings("SameParameterValue")
-    private static void sendSimpleGeofenceNotification(int webhookId, String title, String text, int priority, final Context context) {
-
-        String notificationGroup = context.getString(R.string.notification_group_name);
-
-        GeoUtil geoUtil = new GeoUtil(context);
-        SharedPrefHelper sharedPrefHelper = new SharedPrefHelper(context);
-
-        if (!geoUtil.isGeofenceNotificationsEnabled()) return;
-
-        try {
-            NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-            CreateChannel(CHANNEL_ID, priority, false, context);
-
-            NotificationCompat.Builder builder =
-                new NotificationCompat.Builder(context, CHANNEL_ID)
-                    .setSmallIcon(R.mipmap.widgets_black_24x24)
-                    .setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.mipmap.widgets_black_192x192))
-                    .setContentTitle(title)
-                    .setContentText(text)
-                    .setStyle(new NotificationCompat.BigTextStyle().setSummaryText(text))
-                    .setGroupSummary(true)
-                    .setGroup(notificationGroup)
-                    .setAutoCancel(true);
-
-            int nrOfNotifications = 1;
-            StatusBarNotification[] activeNotifications = new StatusBarNotification[0];
-            if (mNotificationManager != null) {
-                activeNotifications = mNotificationManager.getActiveNotifications();
-            }
-            if (activeNotifications != null) {
-                nrOfNotifications = activeNotifications.length;
-            }
-            builder.setNumber(nrOfNotifications);
-
-            builder.setSound(sharedPrefHelper.getNotificationSoundUri());
-
-            Intent targetIntent = new Intent(context, WebhookEventList.class);
-            if (webhookId > -1) //noinspection HardCodedStringLiteral
-                targetIntent.putExtra("TARGET_WEBHOOK", webhookId);
-            PendingIntent contentIntent = PendingIntent.getActivity(context, 0, targetIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            builder.setContentIntent(contentIntent);
-
-            if (mNotificationManager != null) {
-                mNotificationManager.notify(NOTIFICATION_ID, builder.build());
-            }
-
-        } catch (Exception ignore) {}
+    /** Status notification for the existing short geofence callback service. */
+    public static NotificationCompat.Builder geofenceCallbackNotification(Context context) {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        if (manager != null) {
+            manager.createNotificationChannel(new NotificationChannel(
+                    "geofence_monitor", context.getString(R.string.settingsActivity_category_geofence_title),
+                    NotificationManager.IMPORTANCE_LOW));
+        }
+        Intent list = new Intent(context, nl.inversion.homeytools.Geofence.GeofenceListActivity.class);
+        return new NotificationCompat.Builder(context, "geofence_monitor")
+                .setSmallIcon(R.mipmap.widgets_black_24x24)
+                .setContentTitle(context.getString(R.string.settingsActivity_category_geofence_title))
+                .setContentIntent(PendingIntent.getActivity(context, 0, list, PendingIntent.FLAG_IMMUTABLE))
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .setCategory(NotificationCompat.CATEGORY_SERVICE)
+                .setOngoing(true);
     }
 
-    public static void sendSimpleGeofenceNotification(String title, String text, int priority, final Context context) {
-        sendSimpleGeofenceNotification(-1, title, text, priority, context);
-    }
-
+    /** Existing status notification for the standalone webhook sender. */
     public static NotificationCompat.Builder sendSimplePermanentNotification(String title, String text, final Context context) {
         NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
 
-        CreateChannel(CHANNEL_ID, PRIORITY.DEFAuLT, true, context);
+        CreateChannel(CHANNEL_ID, PRIORITY.DEFAuLT, context);
 
         PendingIntent pendingIntent = PendingIntent.getActivity(context, 0,
                 new Intent(context, WebhookEventList.class)
@@ -118,30 +77,12 @@ public class NotificationUtil {
             .setOngoing(true);
     }
 
+    /** Creates the existing webhook notification channel if needed. */
     @SuppressWarnings("SameParameterValue")
-    private static void CreateChannel(String channelId, int priority, boolean backgroundProcess, Context context) {
-
-        GeoUtil geoUtil = new GeoUtil(context);
-
-        NotificationManager mNotificationManager =
-                (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-
-        NotificationChannel channel = new NotificationChannel(
-                channelId,
-                channelId,
-                GetPriority(priority));
-
-        if (!backgroundProcess) {
-            channel.setShowBadge(true);
-            channel.enableLights(true);
-            channel.setDescription(context.getString(R.string.notification_geofence_channel_description));
-            channel.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
-            channel.setLightColor(Color.WHITE);
-        }
-        if (!backgroundProcess && geoUtil.getGeofenceNotificationVibrate()) {
-            channel.enableVibration(true);
-        }
-        if (mNotificationManager != null) mNotificationManager.createNotificationChannel(channel);
+    private static void CreateChannel(String channelId, int priority, Context context) {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        if (manager != null) manager.createNotificationChannel(
+                new NotificationChannel(channelId, channelId, GetPriority(priority)));
     }
 
     private static int GetPriority(int priority) {

@@ -48,7 +48,9 @@ final class HomeyRestClient {
         INFO("GET", "/v1/info"), ECHO("POST", "/v1/test"),
         INVALID_ECHO("POST", "/v1/test"),
         CLAIM("POST", "/v1/pairing/claim"), VALIDATE("POST", "/v1/binding/validate"),
-        SNAPSHOT("POST", "/v1/battery/snapshot"), STATUS("POST", "/v1/battery/status");
+        SNAPSHOT("POST", "/v1/battery/snapshot"), STATUS("POST", "/v1/battery/status"),
+        GEOFENCE_SYNC("POST", "/v1/geofences/sync"),
+        GEOFENCE_EVENT("POST", "/v1/geofences/event");
 
         final String method;
         final String path;

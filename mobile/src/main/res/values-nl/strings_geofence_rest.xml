@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="geofence_rest_ttl">Vervaltijd geofencegebeurtenis</string>
+    <string name="geofence_rest_status">Synchronisatie</string>
+    <string name="geofence_rest_pending">Wacht op synchronisatie</string>
+    <string name="geofence_rest_synced">Gesynchroniseerd</string>
+    <string name="geofence_rest_unknown">Gesynchroniseerd · aanwezigheid onbekend</string>
+    <string name="geofence_rest_error">Synchronisatie mislukt. Controleer de Homey-verbinding.</string>
+    <string name="geofence_rest_unpaired">Koppel een telefoon om geofences te synchroniseren</string>
+    <string name="geofence_rest_off">Delen is uitgeschakeld</string>
+    <string name="geofence_rest_invalid_name">Gebruik 1–100 tekens zonder besturingstekens.</string>
+    <string name="geofence_rest_repair">Herstel de Homey-koppeling om geofences weer te synchroniseren.</string>
+    <plurals name="geofence_rest_minutes">
+        <item quantity="one">%d minuut</item>
+        <item quantity="other">%d minuten</item>
+    </plurals>
+</resources>

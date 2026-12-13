@@ -43,6 +43,7 @@
     <string name="mainActivity_permissions_ok">✓ All set</string>
     <string name="mainActivity_permissions_missing">Permissions needed</string>
     <string name="mainActivity_permissions_granted">Permissions granted</string>
+    <string name="mainActivity_permissions_all_granted">All required permissions granted</string>
     <string name="mainActivity_permissions_required">Check location access</string>
     <string name="mainActivity_overview">Overview</string>
     <string name="mainActivity_widgets_title">Widgets</string>

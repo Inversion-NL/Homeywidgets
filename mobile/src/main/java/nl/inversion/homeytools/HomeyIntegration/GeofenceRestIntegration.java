@@ -1,0 +1,366 @@
+package nl.inversion.homeytools.HomeyIntegration;
+
+import android.content.Context;
+
+import androidx.work.Constraints;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.NetworkType;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
+import androidx.work.Worker;
+import androidx.work.WorkerParameters;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
+
+import nl.inversion.homeytools.Utils.GeoUtil;
+import nl.inversion.homeytools.containers.LocationInfo;
+
+/** Bridges Android monitoring, encrypted transactions, and best-effort WorkManager delivery. */
+public final class GeofenceRestIntegration {
+    private static final String DELIVERY = "homey_geofence_delivery";
+    private static final String REFRESH = "homey_geofence_refresh";
+    private static final String WAKE = "homey_geofence_retry";
+    public static final String PREF_SHARING = "pref_geofenceRestSharing";
+    public static final String PREF_TTL = "pref_geofenceRestTtlMinutes";
+    private static final ExecutorService LOCAL = Executors.newSingleThreadExecutor();
+    private static final Object DELIVERY_LOCK = new Object();
+    // Accessed only by the serialized delivery path, never by a UI or storage transaction.
+    private static String supportedGeneration;
+    private static String supportedCredential;
+
+    /** Utility class. */
+    private GeofenceRestIntegration() { }
+
+    /** Reconciles local intent off the caller thread and schedules only pending work. */
+    public static void schedule(Context context) {
+        Context app = context.getApplicationContext();
+        LOCAL.execute(() -> reconcileAndSchedule(app));
+    }
+
+    /** Processes explicit consent transitions in order, even during an older in-flight sync. */
+    public static void onConsentChanged(Context context, boolean enabled) {
+        Context app = context.getApplicationContext();
+        LOCAL.execute(() -> {
+            try {
+                transact(app, enabled, (geo, live, state, now) -> state.next(now));
+            } catch (Exception storageFailure) {
+                enqueueDelivery(app);
+            }
+            reconcileAndSchedule(app);
+        });
+    }
+
+    /** Observes WorkManager state to refresh the settings summary without polling Homey. */
+    public static void observeDelivery(Context context, androidx.lifecycle.LifecycleOwner owner, Runnable changed) {
+        WorkManager.getInstance(context).getWorkInfosForUniqueWorkLiveData(DELIVERY)
+                .observe(owner, work -> changed.run());
+    }
+
+    /** Persists a callback for the current monitoring session before completing the service start. */
+    public static void reportTransitions(Context context, List<String> requestIds, String presence,
+                                         long receivedAt, Runnable finished) {
+        Context app = context.getApplicationContext();
+        LOCAL.execute(() -> {
+            try {
+                transact(app, (geo, live, state, now) -> {
+                    String token = geo.monitorToken();
+                    if (token != null) {
+                        String prefix = token + "/";
+                        for (String requestId : requestIds) {
+                            if (requestId.startsWith(prefix)) {
+                                state.observe(requestId.substring(prefix.length()), presence, receivedAt, geo.eventTtlMs());
+                            }
+                        }
+                    }
+                    return null;
+                });
+                reconcileAndSchedule(app);
+            } catch (Exception storageFailure) {
+                enqueueDelivery(app);
+            } finally {
+                finished.run();
+            }
+        });
+    }
+
+    /** Publishes a localized UI status token asynchronously without making a network request. */
+    public static void readStatus(Context context, java.util.function.Consumer<String> consumer) {
+        Context app = context.getApplicationContext();
+        LOCAL.execute(() -> {
+            String result;
+            try {
+                result = transact(app, (geo, live, state, now) -> state.status(now));
+                if (result == null) result = new GeoUtil(app).isGeofenceRestSharingEnabled() ? "unpaired" : "off";
+            } catch (HomeyConnectionStore.GeofenceHistoryLost lost) {
+                result = "repair";
+            } catch (Exception error) {
+                result = "error";
+            }
+            String status = result;
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> consumer.accept(status));
+        });
+    }
+
+    /** Reconciles opt-out and schedules one delivery chain plus an independent freshness job. */
+    private static void reconcileAndSchedule(Context context) {
+        try {
+            Boolean pending = transact(context, (geo, live, state, now) -> {
+                GeofenceState.Attempt attempt = state.next(now);
+                setWake(context, state.wakeAt(now), now);
+                return attempt != null;
+            });
+            if (new GeoUtil(context).isGeofenceRestSharingEnabled()) ensureRefresh(context);
+            if (Boolean.TRUE.equals(pending)) enqueueDelivery(context);
+        } catch (HomeyConnectionStore.GeofenceHistoryLost lost) {
+            // Recover only with an explicitly confirmed new binding.
+        } catch (Exception error) {
+            enqueueDelivery(context);
+        }
+    }
+
+    /** Coalesces delivery signals into a single network-constrained task. */
+    private static void enqueueDelivery(Context context) {
+        WorkManager.getInstance(context).enqueueUniqueWork(DELIVERY, ExistingWorkPolicy.REPLACE,
+                new OneTimeWorkRequest.Builder(DeliveryWorker.class)
+                        .setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                        .build());
+    }
+
+    /** Schedules a single replaceable retry/expiry wakeup at the persisted deadline. */
+    private static void setWake(Context context, long at, long now) {
+        if (at <= now) return;
+        WorkManager.getInstance(context).enqueueUniqueWork(WAKE, ExistingWorkPolicy.REPLACE,
+                new OneTimeWorkRequest.Builder(WakeWorker.class)
+                        .setInitialDelay(at - now, TimeUnit.MILLISECONDS).build());
+    }
+
+    /** Refreshes monitored presence even when battery uploads are disabled. */
+    private static void ensureRefresh(Context context) {
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(REFRESH, ExistingPeriodicWorkPolicy.KEEP,
+                new PeriodicWorkRequest.Builder(RefreshWorker.class, 15, TimeUnit.MINUTES).build());
+    }
+
+    /** Runs a small transaction against current binding and local configuration. Never performs HTTP. */
+    private static <T> T transact(Context context, Transaction<T> change) throws Exception {
+        return transact(context, null, change);
+    }
+
+    /** Applies a captured consent transition or the current persisted preference. */
+    private static <T> T transact(Context context, Boolean consent, Transaction<T> change) throws Exception {
+        HomeyConnectionStore storage = HomeyConnectionStore.get(context);
+        synchronized (storage) {
+            JSONObject installation = storage.installation();
+            HomeyConnectionStore.Route route = HomeyConnectionStore.Route.LOCAL.name().equals(installation.opt("route"))
+                    ? HomeyConnectionStore.Route.LOCAL : HomeyConnectionStore.Route.RELAY;
+            HomeyConnectionStore.Binding binding = storage.read(route);
+            if (binding == null || binding.tuple == null) return null;
+            Live live = new Live(binding, installation);
+            JSONObject previous = storage.geofences(live.generation.identity());
+            JsonObject data = JsonParser.parseString(previous.toString()).getAsJsonObject();
+            String before = data.toString();
+            GeofenceState state = new GeofenceState(data);
+            GeoUtil geo = new GeoUtil(context);
+            long now = System.currentTimeMillis();
+            boolean sharing = consent == null ? geo.isGeofenceRestSharingEnabled() : consent;
+            List<GeofenceState.Fence> fences = new ArrayList<>();
+            List<LocationInfo> locations = geo.getLocations();
+            for (LocationInfo fence : locations) {
+                String name = fence.getName() == null ? "" : fence.getName().trim();
+                fences.add(new GeofenceState.Fence(fence.getId(), name, fence.isEnabled(),
+                        fence.getLatLng().latitude + "/" + fence.getLatLng().longitude + "/" + fence.getRadius()));
+            }
+            state.configure(live.generation, sharing, fences, geo.monitorToken(locations), now);
+            if (!live.credential.equals(GeofenceState.string(data, "credentialEpoch"))) {
+                state.repaired();
+                data.addProperty("credentialEpoch", live.credential);
+            }
+            T result = change.run(geo, live, state, now);
+            if (!before.equals(data.toString())) storage.saveGeofences(new JSONObject(data.toString()));
+            return result;
+        }
+    }
+
+    /** A local transaction callback. */
+    private interface Transaction<T> {
+        /** Reads or mutates the current state without network access. */
+        T run(GeoUtil geo, Live live, GeofenceState state, long now);
+    }
+
+    /** Captures the current binding and authentication generation. */
+    private static final class Live {
+        final HomeyConnectionStore.Binding binding;
+        final GeofenceState.Generation generation;
+        final String homey, credential;
+
+        /** Reads the binding and credential epoch from the same locked installation. */
+        Live(HomeyConnectionStore.Binding binding, JSONObject installation) {
+            this.binding = binding;
+            this.generation = new GeofenceState.Generation(binding.tuple.deviceId, binding.tuple.installationId,
+                    binding.tuple.bindingVersion, installation.optString("geofenceBindingEpoch"));
+            this.homey = installation.optString("homeyId");
+            this.credential = installation.optString("geofenceCredentialEpoch");
+        }
+    }
+
+    /** Contains only the request and current transport identity for one attempt. */
+    private static final class Delivery {
+        final GeofenceState.Attempt attempt;
+        final Live live;
+
+        /** Detaches the request and destination from mutable storage. */
+        Delivery(GeofenceState.Attempt attempt, Live live) {
+            this.attempt = attempt;
+            this.live = live;
+        }
+    }
+
+    /** Uses current verified routing and confirms advertised protocol support before sharing names. */
+    private static HomeyRestClient.Reply send(Context context, Delivery delivery) {
+        Live live = delivery.live;
+        HomeyRestClient client = new HomeyRestClient(new HomeyRoutingTransport(context,
+                HomeyConnectionStore.get(context)), System::currentTimeMillis, Thread::sleep);
+        if (!live.generation.identity().equals(supportedGeneration)
+                || !live.credential.equals(supportedCredential)) {
+            HomeyRestClient.Reply info = client.exchange(live.binding.origin, live.binding.key,
+                    HomeyRestClient.Operation.INFO, null, 8_000);
+            if (info.status != 200 || info.transportFailure != null) return info;
+            try {
+                JSONObject body = HomeyRestClient.strictObject(info.body);
+                if (!Integer.valueOf(1).equals(body.opt("protocolVersion"))
+                        || !HomeyRestClient.APP_ID.equals(body.opt("appId"))
+                        || !live.homey.equals(body.opt("homeyId"))) {
+                    return new HomeyRestClient.Reply(0, null, HomeyRestClient.Code.ROUTE_ERROR);
+                }
+                JSONArray features = body.optJSONArray("features");
+                boolean supported = false;
+                for (int i = 0; features != null && i < features.length(); i++) {
+                    supported |= "geofences.v1".equals(features.opt(i));
+                }
+                if (!supported) return new HomeyRestClient.Reply(503, null, null, "900", 0);
+                supportedGeneration = live.generation.identity();
+                supportedCredential = live.credential;
+            } catch (Exception invalidInfo) {
+                return new HomeyRestClient.Reply(0, null, HomeyRestClient.Code.INVALID_RESPONSE);
+            }
+        }
+        try {
+            Boolean current = transact(context, (geo, actual, state, now) ->
+                    sameConnection(live, actual) && state.reserve(delivery.attempt, now));
+            if (!Boolean.TRUE.equals(current)) {
+                return new HomeyRestClient.Reply(0, null, HomeyRestClient.Code.CANCELLED);
+            }
+        } catch (Exception storageError) {
+            return new HomeyRestClient.Reply(0, null, HomeyRestClient.Code.CANCELLED);
+        }
+        int deadline = GeofenceDelivery.deadlineMs(delivery.attempt, System.currentTimeMillis());
+        if (deadline == 0) return new HomeyRestClient.Reply(0, null, HomeyRestClient.Code.EXPIRED);
+        return client.exchange(live.binding.origin, live.binding.key,
+                delivery.attempt.event() ? HomeyRestClient.Operation.GEOFENCE_EVENT
+                        : HomeyRestClient.Operation.GEOFENCE_SYNC, delivery.attempt.body, deadline);
+    }
+
+    /** Rejects a response from an old binding or credential before committing any changes. */
+    private static boolean sameConnection(Live sent, Live current) {
+        return sent.generation.identity().equals(current.generation.identity())
+                && sent.credential.equals(current.credential)
+                && Objects.equals(sent.binding.key, current.binding.key);
+    }
+
+    /** Drains available work serially without holding the installation monitor while HTTP runs. */
+    public static final class DeliveryWorker extends Worker {
+        /** Created by WorkManager for the protected REST outbox. */
+        public DeliveryWorker(Context context, WorkerParameters parameters) { super(context, parameters); }
+
+        /** Sends bounded batches; expired and delayed entries never block other eligible fences. */
+        @Override public Result doWork() {
+            Context context = getApplicationContext();
+            synchronized (DELIVERY_LOCK) {
+                try {
+                    for (int i = 0; i < 16 && !isStopped(); i++) {
+                        Delivery delivery = transact(context, (geo, live, state, now) -> {
+                            GeofenceState.Attempt attempt = state.next(now);
+                            setWake(context, state.wakeAt(now), now);
+                            return attempt == null ? null : new Delivery(attempt, live);
+                        });
+                        if (delivery == null) return Result.success();
+                        GeofenceDelivery.deliver(delivery.attempt, attempt -> send(context, delivery),
+                                (attempt, outcome, delay) -> {
+                                    try {
+                                        transact(context, (geo, actual, state, now) -> {
+                                            if (sameConnection(delivery.live, actual)) {
+                                                state.complete(attempt, outcome, now, delay);
+                                            }
+                                            return null;
+                                        });
+                                    } catch (Exception failure) {
+                                        throw new IllegalStateException("Geofence receipt storage failed", failure);
+                                    }
+                                }, System::currentTimeMillis,
+                                () -> ThreadLocalRandom.current().nextLong(250));
+                    }
+                    if (!isStopped()) reconcileAndSchedule(context);
+                    return Result.success();
+                } catch (HomeyConnectionStore.GeofenceHistoryLost lost) {
+                    return Result.success();
+                } catch (Exception storageFailure) {
+                    return Result.retry();
+                }
+            }
+        }
+    }
+
+    /** Rechecks durable retry/expiry state without itself needing a network constraint. */
+    public static final class WakeWorker extends Worker {
+        /** Created by WorkManager for a persisted backoff deadline. */
+        public WakeWorker(Context context, WorkerParameters parameters) { super(context, parameters); }
+
+        /** Signals the protected delivery worker when a request becomes eligible. */
+        @Override public Result doWork() {
+            reconcileAndSchedule(getApplicationContext());
+            return Result.success();
+        }
+    }
+
+    /** Refreshes only trustworthy last-known presence without querying location. */
+    public static final class RefreshWorker extends Worker {
+        /** Created by WorkManager for the best-effort presence interval. */
+        public RefreshWorker(Context context, WorkerParameters parameters) { super(context, parameters); }
+
+        /** Persists silent reports and keeps retry scheduling alive across reboot. */
+        @Override public Result doWork() {
+            Context context = getApplicationContext();
+            try {
+                new android.os.Handler(android.os.Looper.getMainLooper())
+                        .post(() -> new GeoUtil(context).startGeofences());
+                String status = transact(context, (geo, live, state, now) -> {
+                    state.refresh(geo.isMonitoringContinuous(), now);
+                    return state.status(now);
+                });
+                reconcileAndSchedule(context);
+                if ("off".equals(status) && !new GeoUtil(context).isGeofenceRestSharingEnabled()) {
+                    WorkManager.getInstance(context).cancelUniqueWork(REFRESH);
+                }
+                return Result.success();
+            } catch (HomeyConnectionStore.GeofenceHistoryLost lost) {
+                WorkManager.getInstance(context).cancelUniqueWork(REFRESH);
+                return Result.success();
+            } catch (Exception failure) {
+                return Result.retry();
+            }
+        }
+    }
+}

@@ -39,7 +39,6 @@ import nl.inversion.homeytools.Utils.PurchaseUtil;
 import nl.inversion.homeytools.Utils.SharedPrefHelper;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;
 import nl.inversion.homeytools.Utils.WebhookUtil;
-import nl.inversion.homeytools.containers.LocationInfo;
 
 public class WebhookEventList extends AppCompatActivity implements HomeyWebhookConnector.Callback {
 
@@ -179,7 +178,6 @@ public class WebhookEventList extends AppCompatActivity implements HomeyWebhookC
         super.onResume();
 
         if (adapter != null) {
-            adapter.refreshGeofenceUsage();
             adapter.notifyDataSetChanged();
         }
 
@@ -206,12 +204,9 @@ public class WebhookEventList extends AppCompatActivity implements HomeyWebhookC
         startWebhookEventEditor(webhookEvent, WebhookEventEditor.ACTION.COPY);
     }
 
+    /** Deletes a webhook independently of REST geofences. */
     private void removeWebhookEvent(final WebhookEvent webhookEvent) {
-
-        List<LocationInfo> locations = new GeoUtil(this).getLocations();
-
-        if (webhookEvents.size() == 1 && !locations.isEmpty()) showLastWebhookEventWarningDialog();
-        else showDeleteWarningDialog(webhookEvent);
+        showDeleteWarningDialog(webhookEvent);
     }
 
     private void showDeleteWarningDialog(final WebhookEvent webhookEvent) {
@@ -232,15 +227,6 @@ public class WebhookEventList extends AppCompatActivity implements HomeyWebhookC
                 },
                 (dialog, which) -> {
                     // Do nothing
-                });
-    }
-
-    private void showLastWebhookEventWarningDialog() {
-        DialogUtil.simpleAlertWithOkDialog(
-                this,
-                getString(R.string.mainActivity_dialog_removeLastWebhook_title),
-                getString(R.string.mainActivity_dialog_removeLastWebhook_message), (dialog, which) -> {
-
                 });
     }
 
@@ -362,7 +348,6 @@ public class WebhookEventList extends AppCompatActivity implements HomeyWebhookC
 
         switch (requestCode) {
             case REQUEST_CODE_WEBHOOK_EDITOR:
-                boolean hadWebhookEvents = webhookEvents != null && !webhookEvents.isEmpty();
                 webhookEvents = webhookUtil.getWebhookEvents();
                 if (!webhookEvents.isEmpty()) {
                     showNoWebhooksLayout(false);
@@ -370,18 +355,6 @@ public class WebhookEventList extends AppCompatActivity implements HomeyWebhookC
                     adapter.notifyDataSetInvalidated();
                     createListView();
 
-                    if (!hadWebhookEvents
-                            && !sharedPrefHelper.isWebhookEventGeofenceNoticeShown()) {
-                        sharedPrefHelper.setWebhookEventGeofenceNoticeShown(true);
-                        DialogUtil.simpleAlertWithOkDialog(
-                                this,
-                                getString(R.string.mainActivity_dialog_firstWebhookEvent_title),
-                                getString(R.string.mainActivity_dialog_firstWebhookEvent_message),
-                                (dialog, which) -> {
-                                    // Informational message only.
-                                }
-                        );
-                    }
                 } else {
                     showNoWebhooksLayout(true);
                 }

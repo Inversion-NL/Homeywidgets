@@ -44,8 +44,7 @@
                 android:layout_centerVertical="true"
                 android:layout_marginTop="5dp"
                 android:layout_marginBottom="5dp"
-                android:layout_toEndOf="@+id/checkboxGroup"
-                android:layout_toStartOf="@+id/buttonLayout">
+                android:layout_toEndOf="@+id/checkboxGroup">
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/geofenceName"
@@ -65,63 +64,6 @@
 
             </RelativeLayout>
 
-            <LinearLayout
-                android:id="@+id/buttonLayout"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
-                android:layout_marginStart="8dp"
-                android:gravity="center_vertical"
-                android:orientation="vertical"
-                android:layout_alignParentEnd="true">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal|end"
-                    android:orientation="horizontal">
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/geofenceTriggerEnterHeader"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_vertical"
-                        android:text="@string/geofenceList_row_checkbox_enter_text" />
-
-                    <androidx.appcompat.widget.AppCompatCheckBox
-                        android:id="@+id/enableTriggerEnter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_vertical"
-                        android:clickable="false"
-                        android:gravity="center_vertical" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal|end"
-                    android:orientation="horizontal">
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/geofenceTriggerExitHeader"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_vertical"
-                        android:text="@string/geofenceList_row_checkbox_exit_text" />
-
-                    <androidx.appcompat.widget.AppCompatCheckBox
-                        android:id="@+id/enableTriggerExit"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_vertical"
-                        android:clickable="false"
-                        android:gravity="center_vertical" />
-
-                </LinearLayout>
-            </LinearLayout>
         </RelativeLayout>
 
     </com.google.android.material.card.MaterialCardView>

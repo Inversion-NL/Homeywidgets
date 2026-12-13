@@ -293,6 +293,7 @@ public class GeofenceListActivity extends AppCompatActivity {
         });
     }
 
+    /** Creates a disabled copy with a new stable REST ID. */
     private void copyGeofence(LocationInfo locationInfo) {
 
         // Create a new instance of LocationInfo because otherwise
@@ -302,9 +303,7 @@ public class GeofenceListActivity extends AppCompatActivity {
                 locationInfo.getId(),
                 locationInfo.getName(),
                 locationInfo.getLatLng(),
-                locationInfo.getRadius(),
-                locationInfo.isTriggerEnter(),
-                locationInfo.isTriggerExit()
+                locationInfo.getRadius()
         );
 
 
@@ -317,16 +316,7 @@ public class GeofenceListActivity extends AppCompatActivity {
         String id = UUID.randomUUID().toString();
         temp.setId(id);
 
-        // Clear the separately assigned webhook events.
-        temp.setWebhookEventEnterIds(new ArrayList<>());
-        temp.setWebhookEventExitIds(new ArrayList<>());
-
-        // Disable the Geofence
         temp.setEnabled(false);
-
-        // Disable the triggers
-        temp.setTriggerEnter(false);
-        temp.setTriggerExit(false);
 
         locations.add(temp);
 

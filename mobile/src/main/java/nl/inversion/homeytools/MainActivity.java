@@ -75,8 +75,16 @@ public class MainActivity extends AppCompatActivity {
         wearHelper.syncWebhookEvents(webhookUtil.getAllWebhookEventsAsSerial());
         if (savedInstanceState != null) offeredWatchId = savedInstanceState.getString(STATE_OFFERED_WATCH);
         permissionUtil = new PermissionUtil(this, this);
-        findViewById(R.id.dashboard_permission_chip).setOnClickListener(v ->
-                permissionUtil.requestGeofencePermissions(granted -> updatePermissionChip()));
+        findViewById(R.id.dashboard_permission_chip).setOnClickListener(v -> {
+            GeoUtil geoUtil = new GeoUtil(this);
+            List<com.google.android.gms.location.Geofence> enabled = geoUtil.getEnabledGeofences();
+            if (geoUtil.isGeofenceEnabled() && enabled != null && !enabled.isEmpty()) {
+                permissionUtil.requestGeofencePermissions(granted -> updatePermissionChip());
+            } else {
+                Toast.makeText(this, R.string.mainActivity_permissions_all_granted,
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
 
         findViewById(R.id.card_geofences).setOnClickListener(v ->
                 startActivity(new Intent(this, GeofenceListActivity.class)));
@@ -162,7 +170,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updatePermissionChip() {
-        boolean permissionsGranted = permissionUtil.canAccessAllGeofenceLocations();
+        GeoUtil geoUtil = new GeoUtil(this);
+        List<com.google.android.gms.location.Geofence> enabled = geoUtil.getEnabledGeofences();
+        boolean permissionCheckRequired = geoUtil.isGeofenceEnabled()
+                && enabled != null && !enabled.isEmpty();
+        boolean permissionsGranted = !permissionCheckRequired
+                || permissionUtil.canAccessAllGeofenceLocations();
         View chip = findViewById(R.id.dashboard_permission_chip);
         chip.setClickable(!permissionsGranted);
         chip.setFocusable(!permissionsGranted);
@@ -414,15 +427,6 @@ public class MainActivity extends AppCompatActivity {
             if (resultCode != RESULT_OK) finish();
         } else if (requestCode == REQUEST_CODE_SETTINGS && new GeoUtil(this).isGeofenceEnabled()) {
             new GeoUtil(this).startGeofences();
-        } else if (requestCode == REQUEST_CODE_WEBHOOK_EVENT_EDITOR
-                && !webhookUtil.getWebhookEvents().isEmpty()
-                && !sharedPrefHelper.isWebhookEventGeofenceNoticeShown()) {
-            sharedPrefHelper.setWebhookEventGeofenceNoticeShown(true);
-            DialogUtil.simpleAlertWithOkDialog(
-                    this,
-                    getString(R.string.mainActivity_dialog_firstWebhookEvent_title),
-                    getString(R.string.mainActivity_dialog_firstWebhookEvent_message),
-                    (dialog, which) -> { });
         }
     }
 }

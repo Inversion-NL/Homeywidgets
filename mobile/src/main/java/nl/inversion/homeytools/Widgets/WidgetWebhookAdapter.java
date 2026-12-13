@@ -8,37 +8,22 @@ import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.TextView;
 
-import java.util.LinkedHashSet;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.function.Consumer;
 
 import nl.inversion.api.Containers.WebhookEvent;
 import nl.inversion.homeytools.R;
-import nl.inversion.homeytools.Utils.GeoUtil;
-import nl.inversion.homeytools.containers.LocationInfo;
 
 public class WidgetWebhookAdapter extends BaseAdapter {
     private final Context context;
     private final List<WebhookEvent> events;
     private final Consumer<WebhookEvent> onSelect;
-    private final Map<String, List<String>> geofenceNames = new HashMap<>();
 
     public WidgetWebhookAdapter(Context context, List<WebhookEvent> events,
             Consumer<WebhookEvent> onSelect) {
         this.context = context;
         this.events = events;
         this.onSelect = onSelect;
-        for (LocationInfo location : new GeoUtil(context).getLocations()) {
-            Set<String> eventIds = new LinkedHashSet<>(location.getWebhookEventEnterIds());
-            eventIds.addAll(location.getWebhookEventExitIds());
-            for (String id : eventIds) {
-                geofenceNames.computeIfAbsent(id, key -> new ArrayList<>()).add(location.getName());
-            }
-        }
     }
 
     @Override
@@ -64,11 +49,7 @@ public class WidgetWebhookAdapter extends BaseAdapter {
         WebhookEvent event = getItem(position);
         ((TextView) view.findViewById(R.id.webhookEventName)).setText(event.getName());
 
-        List<String> names = geofenceNames.get(event.getId());
-        CharSequence subtitle = names == null || names.isEmpty()
-                ? event.getDescription()
-                : context.getString(R.string.configureWidgetActivity_geofence,
-                        TextUtils.join(", ", names));
+        CharSequence subtitle = event.getDescription();
         TextView description = view.findViewById(R.id.webhookEventDescription);
         description.setText(subtitle);
         description.setVisibility(TextUtils.isEmpty(subtitle) ? View.GONE : View.VISIBLE);

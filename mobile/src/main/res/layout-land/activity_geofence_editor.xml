@@ -124,66 +124,6 @@
                 app:layout_constraintTop_toTopOf="@+id/seekBar"
                 tools:text="300" />
 
-            <CheckBox
-                android:id="@+id/geofence_triggerEnter_checkbox"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="@string/geofenceEditor_checkboxEnter_text"
-                app:layout_constraintStart_toStartOf="@+id/geofence_radius_header"
-                app:layout_constraintTop_toBottomOf="@+id/seekBar" />
-
-            <Button
-                android:id="@+id/selectEnterWebhooks"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/geofenceEditor_button_selectEnterWebhooks_text"
-                app:layout_constraintStart_toStartOf="@id/geofence_radius_header"
-                app:layout_constraintTop_toBottomOf="@id/geofence_triggerEnter_checkbox" />
-
-            <TextView
-                android:id="@+id/enterWebhookSelectionSummary"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:ellipsize="end"
-                android:maxLines="2"
-                app:layout_constraintBottom_toBottomOf="@id/selectEnterWebhooks"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/selectEnterWebhooks"
-                app:layout_constraintTop_toTopOf="@id/selectEnterWebhooks"
-                tools:text="Webhook name" />
-
-            <CheckBox
-                android:id="@+id/geofence_triggerExit_checkbox"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="@string/geofenceEditor_checkboxExit_text"
-                app:layout_constraintStart_toStartOf="@+id/geofence_radius_header"
-                app:layout_constraintTop_toBottomOf="@id/selectEnterWebhooks" />
-
-            <Button
-                android:id="@+id/selectExitWebhooks"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/geofenceEditor_button_selectExitWebhooks_text"
-                app:layout_constraintStart_toStartOf="@id/geofence_radius_header"
-                app:layout_constraintTop_toBottomOf="@id/geofence_triggerExit_checkbox" />
-
-            <TextView
-                android:id="@+id/exitWebhookSelectionSummary"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:ellipsize="end"
-                android:maxLines="2"
-                app:layout_constraintBottom_toBottomOf="@id/selectExitWebhooks"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/selectExitWebhooks"
-                app:layout_constraintTop_toTopOf="@id/selectExitWebhooks"
-                tools:text="Webhook name" />
-
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>

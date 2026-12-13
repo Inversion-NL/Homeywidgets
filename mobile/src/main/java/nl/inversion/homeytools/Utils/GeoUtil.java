@@ -9,7 +9,6 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.preference.PreferenceManager;
-import android.widget.Toast;
 
 import androidx.core.app.ActivityCompat;
 
@@ -23,21 +22,15 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import nl.inversion.homeytools.R;
+import nl.inversion.homeytools.HomeyIntegration.GeofenceRestIntegration;
+import java.util.UUID;
 import nl.inversion.homeytools.Services.GeofenceTransitionIntentService;
 import nl.inversion.homeytools.containers.LocationInfo;
-import timber.log.Timber;
 
 public class GeoUtil {
 
     @SuppressWarnings("HardCodedStringLiteral")
     public static final String PREF_GEOFENCE_ENABLED = "pref_geofenceEnabled";
-    @SuppressWarnings("HardCodedStringLiteral")
-    private final String PREF_GEOFENCE_NOTIFICATIONS_ENABLED = "pref_geofenceNotificationEnabled";
-    @SuppressWarnings({"HardCodedStringLiteral", "FieldCanBeLocal"})
-    private final String PREF_GEOFENCE_NOTIFICATIONS_VIBRATE = "pref_geofenceNotification_vibrate";
-    @SuppressWarnings({"HardCodedStringLiteral", "FieldCanBeLocal"})
-    private final String PREF_GEOFENCE_ERROR_NOTIFICATIONS_ENABLED = "pref_notification_sound_error";
     @SuppressWarnings("HardCodedStringLiteral")
     private final String PREF_GEOFENCE_LOCATIONS = "pref_GeofenceLocations";
 
@@ -48,7 +41,9 @@ public class GeoUtil {
     private final SharedPreferences.Editor editor;
 
     private final GeofencingClient mGeofencingClient;
-    private final PendingIntent mGeofencePendingIntent;
+    private static volatile String monitorSession;
+    private static volatile boolean monitorReady;
+    private static volatile String registeredGeometry;
 
     @SuppressLint("CommitPrefEdits")
     public GeoUtil(Context context) {
@@ -57,46 +52,112 @@ public class GeoUtil {
         prefs = PreferenceManager.getDefaultSharedPreferences(context);
         editor = prefs.edit();
 
-        mGeofencePendingIntent = null;
         mGeofencingClient = LocationServices.getGeofencingClient(context);
     }
 
-    /**
-     * Remove the active Geofences from the client
-     */
+    /** Invalidates the current monitoring generation before asking Play Services to remove it. */
     public void RemoveGeofences() {
-        Timber.i("Removing Geofences");
-        if (mGeofencingClient != null)
-            mGeofencingClient.removeGeofences(getGeofencePendingIntent());
+        monitoringLost();
+        mGeofencingClient.removeGeofences(getGeofencePendingIntent());
     }
 
-    /**
-     * Add the Geofences to the client and start them
-     */
+    /** Registers the current geometry once per process/generation without fabricating presence. */
+    @SuppressLint("MissingPermission")
     public void startGeofences() {
-        if (isGeofenceEnabled()) {
-            final List<Geofence> mGeofenceList = getEnabledGeofences();
-            if (mGeofenceList != null && !mGeofenceList.isEmpty()) {
-                if (ActivityCompat.checkSelfPermission(
-                        context,
-                        Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
-                    return;
-                if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    // Access background location required for SDK29 and higher
-                    // https://developer.android.com/training/location/geofencing#RequestGeofences
-                    if (ActivityCompat.checkSelfPermission(
-                            context,
-                            Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED)
-                        return;
-                }
-
-                Timber.i("Starting Geofences");
-                if (mGeofencingClient != null) {
-                    RemoveGeofences(); //clear existing ones
-                    mGeofencingClient.addGeofences(getGeofencingRequest(mGeofenceList), getGeofencePendingIntent());
-                }
-            }
+        if (!canMonitor()) {
+            monitoringLost();
+            return;
         }
+        List<LocationInfo> locations = getLocations();
+        String fingerprint = monitoredGeometry(locations);
+        if (fingerprint.isEmpty()) {
+            if (monitorSession != null) RemoveGeofences();
+            return;
+        }
+        final String session;
+        synchronized (GeoUtil.class) {
+            if (fingerprint.equals(registeredGeometry) && monitorSession != null) return;
+            registeredGeometry = fingerprint;
+            monitorReady = false;
+            session = UUID.randomUUID().toString();
+            monitorSession = session;
+        }
+        GeofenceRestIntegration.schedule(context);
+        List<Geofence> fences = new ArrayList<>();
+        for (LocationInfo fence : locations) {
+            if (fence.isEnabled()) fences.add(fence.toGeofence(session + "/" + fence.getId()));
+        }
+        PendingIntent pending = getGeofencePendingIntent();
+        // Adding a replacement generation after removal prevents stale callbacks from reopening it.
+        mGeofencingClient.removeGeofences(pending).addOnCompleteListener(removed -> {
+            if (!session.equals(monitorSession)) return;
+            if (!removed.isSuccessful() || !canMonitor()) {
+                monitoringLost();
+                return;
+            }
+            mGeofencingClient.addGeofences(getGeofencingRequest(fences), pending).addOnCompleteListener(added -> {
+                synchronized (GeoUtil.class) {
+                    if (!session.equals(monitorSession)) return;
+                    monitorReady = added.isSuccessful();
+                }
+                if (added.isSuccessful()) {
+                    GeofenceRestIntegration.schedule(context);
+                } else {
+                    monitoringLost();
+                }
+            });
+        });
+    }
+
+    /** Reports continuity only while platform location and required permissions are available. */
+    public boolean isMonitoringContinuous() {
+        return monitorReady && monitorToken() != null;
+    }
+
+    /** Returns the callback namespace only for the current saved geometry and permissions. */
+    public String monitorToken() {
+        return monitorToken(getLocations());
+    }
+
+    /** Returns a trusted token for the exact local catalog snapshot supplied by a transaction. */
+    public String monitorToken(List<LocationInfo> locations) {
+        synchronized (GeoUtil.class) {
+            return monitorSession != null && canMonitor() && monitoredGeometry(locations).equals(registeredGeometry)
+                    ? monitorSession : null;
+        }
+    }
+
+    /** Compares the enabled fences and geometry, ignoring labels and list ordering. */
+    private static String monitoredGeometry(List<LocationInfo> locations) {
+        List<String> geometry = new ArrayList<>();
+        for (LocationInfo fence : locations) {
+            if (fence.isEnabled()) geometry.add(fence.getId() + "/" + fence.getLatLng() + "/" + fence.getRadius());
+        }
+        java.util.Collections.sort(geometry);
+        return geometry.isEmpty() ? "" : geometry.toString();
+    }
+
+    /** Invalidates callbacks and schedules a silent unknown report off the main thread. */
+    public void monitoringLost() {
+        synchronized (GeoUtil.class) {
+            if (monitorSession == null) return;
+            monitorSession = null;
+            monitorReady = false;
+            registeredGeometry = null;
+        }
+        GeofenceRestIntegration.schedule(context);
+    }
+
+    /** Checks local monitoring prerequisites without requesting new permissions or a location fix. */
+    private boolean canMonitor() {
+        android.location.LocationManager manager = context.getSystemService(android.location.LocationManager.class);
+        return isGeofenceEnabled() && manager != null
+                && androidx.core.location.LocationManagerCompat.isLocationEnabled(manager)
+                && ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
+                    == PackageManager.PERMISSION_GRANTED
+                && (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+                    || ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                        == PackageManager.PERMISSION_GRANTED);
     }
 
     /**
@@ -107,11 +168,6 @@ public class GeoUtil {
      * @return A PendingIntent for the IntentService that handles geofence transitions.
      */
     private PendingIntent getGeofencePendingIntent() {
-        // Reuse the PendingIntent if we already have it.
-        if (mGeofencePendingIntent != null) {
-            return mGeofencePendingIntent;
-        }
-
         Intent intent = new Intent(context, GeofenceTransitionIntentService.class);
         // Mutable: Play services adds the geofence transition extras to this intent
         return PendingIntent.getForegroundService(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
@@ -128,28 +184,33 @@ public class GeoUtil {
         return builder.build();
     }
 
-    public boolean isGeofenceNotificationsEnabled() {
-        return prefs.getBoolean(PREF_GEOFENCE_NOTIFICATIONS_ENABLED, false);
+    /** Returns the explicit user consent for bound Homey geofence REST sharing. */
+    public boolean isGeofenceRestSharingEnabled() {
+        return prefs.getBoolean(GeofenceRestIntegration.PREF_SHARING, false);
     }
 
-    @SuppressWarnings({"unused", "RedundantSuppression"})
-    public void setGeofenceNotificationsEnabled(boolean enabled) {
-        editor.putBoolean(PREF_GEOFENCE_NOTIFICATIONS_ENABLED, enabled);
-        editor.apply();
+    /** Returns the selected offline event lifetime in milliseconds, constrained to one hour. */
+    public long eventTtlMs() {
+        try {
+            long minutes = Long.parseLong(prefs.getString(GeofenceRestIntegration.PREF_TTL, "5"));
+            return Math.max(1, Math.min(60, minutes)) * 60_000L;
+        } catch (NumberFormatException invalid) {
+            return 300_000L;
+        }
     }
 
-    public boolean isGeofenceWebhookErrorNotificationEnabled() {
-        return prefs.getBoolean(PREF_GEOFENCE_ERROR_NOTIFICATIONS_ENABLED, false);
-    }
-
+    /** Returns whether Android monitoring is enabled locally. */
     public boolean isGeofenceEnabled() {
         return prefs.getBoolean(PREF_GEOFENCE_ENABLED, false);
     }
 
+    /** Persists the monitoring switch and reconciles unknown presence when disabled. */
     @SuppressWarnings("SameParameterValue")
     public void setGeofenceEnabled(boolean enabled) {
         editor.putBoolean(PREF_GEOFENCE_ENABLED, enabled);
         editor.apply();
+        if (!enabled) monitoringLost();
+        GeofenceRestIntegration.schedule(context);
     }
 
     public List<Geofence> getEnabledGeofences() {
@@ -164,29 +225,20 @@ public class GeoUtil {
         return mGeofenceList;
     }
 
+    /** Returns valid local fences without mutating storage or triggering UI from a worker. */
     public List<LocationInfo> getLocations() {
         List<LocationInfo> returnValue = new ArrayList<>();
         List<LocationInfo> locations;
-        boolean incorrectDetected = false;
 
         if (prefs.contains(PREF_GEOFENCE_LOCATIONS)) {
             String jsonLocations = prefs.getString(PREF_GEOFENCE_LOCATIONS, null);
             Gson gson = new Gson();
             LocationInfo[] locationItem = gson.fromJson(jsonLocations, LocationInfo[].class);
+            if (locationItem == null) return returnValue;
             locations = Arrays.asList(locationItem);
 
             for (LocationInfo l : locations) {
-                if (l.toGeofence() != null) {
-                    returnValue.add(l);
-                } else {
-                    incorrectDetected = true;
-                }
-            }
-            if (incorrectDetected) {
-                saveLocations(returnValue);
-                Toast.makeText(context,
-                        R.string.sharedPrefHelper_error_errorCreatingGeofences,
-                        Toast.LENGTH_LONG).show();
+                if (l != null && l.toGeofence() != null) returnValue.add(l);
             }
         } else return new ArrayList<>();
 
@@ -203,11 +255,14 @@ public class GeoUtil {
         return null;
     }
 
+    /** Saves local geometry and signals the bound REST catalog. */
     public void saveLocations(List<LocationInfo> locations) {
         Gson gson = new Gson();
         String jsonLocations = gson.toJson(locations);
         editor.putString(PREF_GEOFENCE_LOCATIONS, jsonLocations);
         editor.apply();
+        // Configuration changes are synchronized asynchronously; geometry stays local.
+        GeofenceRestIntegration.schedule(context);
     }
 
     public void saveLocation(LocationInfo locationInfo ) {
@@ -232,18 +287,12 @@ public class GeoUtil {
         List<LocationInfo> locations = getLocations();
 
         for (LocationInfo l : locations) {
-            Timber.d("Loaded %s", l.getId());
             if (l.getId().equals(locationInfo.getId())) {
                 locations.remove(l);
                 break;
             }
         }
         saveLocations(locations);
-    }
-
-    @SuppressWarnings("WeakerAccess")
-    public boolean getGeofenceNotificationVibrate() {
-        return prefs.getBoolean(PREF_GEOFENCE_NOTIFICATIONS_VIBRATE, true);
     }
 
     @SuppressWarnings({"unused", "RedundantSuppression"})

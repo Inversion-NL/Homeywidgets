@@ -50,40 +50,43 @@ final class HomeyRoutingTransport implements HomeyRestClient.Transport {
     /** Returns the last successfully selected route label. */
     static String activeLabel() { return active; }
 
-    /** Sends at most one mutation per call and changes routes only after connectivity failure. */
+    /** Sends at most one mutation using a single deadline for storage, discovery and delivery. */
     @Override
     public Reply send(URI origin, String key, Operation operation, String body, int deadlineMs) throws IOException {
-        JSONObject state;
+        long end = SystemClock.elapsedRealtime() + deadlineMs;
         try {
-            state = storage.installation();
+            JSONObject state = storage.installation();
             JSONObject pending = state.optJSONObject("claimConnection");
             if (pending != null && (operation == Operation.INFO || operation == Operation.CLAIM)
                     && origin.toString().equals(pending.opt("origin")) && java.util.Objects.equals(key, pending.opt("key"))) {
-                return route(pending, key, operation, body, deadlineMs);
+                return route(pending, key, operation, body, end);
             }
             if (!state.optBoolean("automaticRoute") || !origin.toString().equals(state.opt("origin"))) {
-                return https.exchange(origin, key, operation, body, deadlineMs);
+                int remaining = remaining(end);
+                return remaining <= 0 ? new Reply(0, "", Code.TIMEOUT)
+                        : https.exchange(origin, key, operation, body, remaining);
             }
-            return route(state, key, operation, body, deadlineMs);
+            return route(state, key, operation, body, end);
         } catch (JSONException | GeneralSecurityException invalid) {
             return new Reply(0, "", Code.STORAGE_ERROR);
         }
     }
 
     /** Probes the changed route before exposing a mutation to it, within the caller's deadline. */
-    private Reply route(JSONObject state, String key, Operation op, String body, int deadlineMs)
+    private Reply route(JSONObject state, String key, Operation op, String body, long end)
             throws JSONException, IOException, GeneralSecurityException {
         String expected = state.getString("homeyId");
         URI local = PhoneBindingProtocol.route(state, "localUrl", expected);
         URI relay = PhoneBindingProtocol.route(state, "cloudUrl", expected);
-        long end = SystemClock.elapsedRealtime() + deadlineMs;
         boolean useLocal = local != null && (relay == null || !cooling(local)) && permitsLocal();
         URI chosen = useLocal ? local : relay;
         if (chosen == null) return new Reply(0, "", Code.OFFLINE);
         if (op != Operation.INFO && verified(useLocal, chosen, expected)) {
             return deliver(useLocal, chosen, local, key, op, body, end);
         }
-        Reply info = https.exchange(chosen, key, Operation.INFO, null, Math.min(3500, deadlineMs));
+        int probeBudget = remaining(end);
+        if (probeBudget <= 0) return new Reply(0, "", Code.TIMEOUT);
+        Reply info = https.exchange(chosen, key, Operation.INFO, null, Math.min(3500, probeBudget));
         record(useLocal, info);
         if (useLocal && unavailable(info) && relay != null) {
             cool(local);

@@ -53,7 +53,8 @@ final class PhonePairing {
         before.remove("automaticRoute");
         before.remove("localUrl");
         before.remove("cloudUrl");
-        before.put("route", route.name()).put("origin", origin.toString()).put("key", key).put("homeyId", homeyId);
+        before.put("route", route.name()).put("origin", origin.toString()).put("key", key).put("homeyId", homeyId)
+                .put("geofenceCredentialEpoch", java.util.UUID.randomUUID().toString());
         storage.saveInstallation(before);
     }
 
@@ -178,7 +179,8 @@ final class PhonePairing {
                 state.put(name, pending.get(name));
             }
         }
-        state.put("binding", binding.envelope());
+        state.put("binding", binding.envelope())
+                .put("geofenceBindingEpoch", java.util.UUID.randomUUID().toString());
         clearClaim(state);
         storage.saveInstallation(state);
         return binding;
@@ -213,7 +215,7 @@ final class PhonePairing {
         String homeyId = state.getString("homeyId");
         if (!homeyId.equals(identity(origin, candidate))) throw new JSONException("Wrong Homey");
         Boolean available = validateBinding(state, origin, candidate);
-        state.put("key", candidate);
+        state.put("key", candidate).put("geofenceCredentialEpoch", java.util.UUID.randomUUID().toString());
         storage.saveInstallation(state);
         return available;
     }

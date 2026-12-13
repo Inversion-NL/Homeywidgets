@@ -49,13 +49,10 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 
-import nl.inversion.api.Containers.WebhookEvent;
 import nl.inversion.homeytools.R;
 import nl.inversion.homeytools.UI.DialogUtil;
-import nl.inversion.homeytools.UI.WebhookEventsPicker;
 import nl.inversion.homeytools.Utils.GeoUtil;
 import nl.inversion.homeytools.Utils.PermissionUtil;
-import nl.inversion.homeytools.Utils.WebhookUtil;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;
 import nl.inversion.homeytools.containers.LocationInfo;
 import timber.log.Timber;
@@ -67,12 +64,8 @@ public class GeofenceEditor extends AppCompatActivity
     private int action;
 
     private static final String MAP_VIEW_BUNDLE_KEY = "MapViewBundleKey";
-    private static final String ENTER_WEBHOOK_IDS_KEY = "EnterWebhookIds";
-    private static final String EXIT_WEBHOOK_IDS_KEY = "ExitWebhookIds";
     private static final String ENABLE_AFTER_PERMISSION_KEY = "EnableAfterPermission";
     private boolean enableGeofencingAfterPermission;
-    private ArrayList<String> restoredEnterWebhookIds;
-    private ArrayList<String> restoredExitWebhookIds;
     private MapView mapView;
     private GoogleMap googleMap;
     private Marker mMarker;
@@ -135,27 +128,6 @@ public class GeofenceEditor extends AppCompatActivity
         }
         placesClient = Places.createClient(this);
 
-        Button selectEnterWebhooks = findViewById(R.id.selectEnterWebhooks);
-        selectEnterWebhooks.setOnClickListener(v -> {
-            getDataFromTextFields();
-            showWebhookPickerDialog(true);
-        });
-
-        Button selectExitWebhooks = findViewById(R.id.selectExitWebhooks);
-        selectExitWebhooks.setOnClickListener(v -> {
-            getDataFromTextFields();
-            showWebhookPickerDialog(false);
-        });
-
-        CheckBox triggerEnter = findViewById(R.id.geofence_triggerEnter_checkbox);
-        CheckBox triggerExit = findViewById(R.id.geofence_triggerExit_checkbox);
-        triggerEnter.setOnCheckedChangeListener((buttonView, isChecked) ->
-                selectEnterWebhooks.setEnabled(isChecked));
-        triggerExit.setOnCheckedChangeListener((buttonView, isChecked) ->
-                selectExitWebhooks.setEnabled(isChecked));
-        selectEnterWebhooks.setEnabled(triggerEnter.isChecked());
-        selectExitWebhooks.setEnabled(triggerExit.isChecked());
-
         AppCompatImageView search = findViewById(R.id.search);
         search.setOnClickListener(view -> {
 
@@ -167,8 +139,6 @@ public class GeofenceEditor extends AppCompatActivity
         });
 
         if (savedInstanceState != null) {
-            restoredEnterWebhookIds = savedInstanceState.getStringArrayList(ENTER_WEBHOOK_IDS_KEY);
-            restoredExitWebhookIds = savedInstanceState.getStringArrayList(EXIT_WEBHOOK_IDS_KEY);
         }
 
         Bundle extras = getIntent().getExtras();
@@ -211,63 +181,6 @@ public class GeofenceEditor extends AppCompatActivity
         geoUtil.setGeofenceEnabled(true);
         enableGeofencingAfterPermission = false;
         return true;
-    }
-
-    private void showWebhookPickerDialog(boolean entering) {
-        List<WebhookEvent> webhookEvents = new WebhookUtil(this).getWebhookEvents();
-        List<String> selectedWebhookIds = entering
-                ? locationInfo.getWebhookEventEnterIds()
-                : locationInfo.getWebhookEventExitIds();
-        int titleResource = entering
-                ? R.string.geofenceEditor_enterWebhookPicker_title
-                : R.string.geofenceEditor_exitWebhookPicker_title;
-
-        WebhookEventsPicker picker = new WebhookEventsPicker(
-                this, webhookEvents, selectedWebhookIds, titleResource);
-        picker.setOnDismissListener(ids -> {
-            if (entering) locationInfo.setWebhookEventEnterIds(ids);
-            else locationInfo.setWebhookEventExitIds(ids);
-            updateWebhookSelectionSummaries();
-        });
-        picker.show();
-    }
-
-    private void updateWebhookSelectionSummaries() {
-        if (locationInfo == null) return;
-
-        WebhookUtil webhookUtil = new WebhookUtil(this);
-        List<WebhookEvent> webhookEvents = webhookUtil.getWebhookEvents();
-        setWebhookSelectionSummary(
-                R.id.enterWebhookSelectionSummary,
-                locationInfo.getWebhookEventEnterIds(),
-                webhookEvents);
-        setWebhookSelectionSummary(
-                R.id.exitWebhookSelectionSummary,
-                locationInfo.getWebhookEventExitIds(),
-                webhookEvents);
-    }
-
-    private void setWebhookSelectionSummary(
-            int viewId,
-            List<String> selectedIds,
-            List<WebhookEvent> webhookEvents
-    ) {
-        TextView summary = findViewById(viewId);
-        if (selectedIds.isEmpty()) {
-            summary.setText(null);
-        } else if (selectedIds.size() > 1) {
-            summary.setText(R.string.geofenceEditor_multipleWebhooks);
-        } else {
-            String selectedId = selectedIds.get(0);
-            String selectedName = null;
-            for (WebhookEvent webhookEvent : webhookEvents) {
-                if (webhookEvent.getId().equals(selectedId)) {
-                    selectedName = webhookEvent.getName();
-                    break;
-                }
-            }
-            summary.setText(selectedName);
-        }
     }
 
     @SuppressWarnings("HardCodedStringLiteral")
@@ -355,7 +268,6 @@ public class GeofenceEditor extends AppCompatActivity
     private void editGeofence() {
         locationInfo = geoUtil.getLocation(locationInfoId);
         if (locationInfo != null) {
-            applyRestoredWebhookSelections();
             setLocationTextFields();
         }
     }
@@ -429,26 +341,6 @@ public class GeofenceEditor extends AppCompatActivity
             }
         });
 
-        CheckBox triggerEnter = findViewById(R.id.geofence_triggerEnter_checkbox);
-        triggerEnter.setChecked(locationInfo.isTriggerEnter());
-
-        CheckBox triggerExit = findViewById(R.id.geofence_triggerExit_checkbox);
-        triggerExit.setChecked(locationInfo.isTriggerExit());
-
-        updateWebhookSelectionSummaries();
-    }
-
-    private void applyRestoredWebhookSelections() {
-        if (locationInfo == null) return;
-
-        if (restoredEnterWebhookIds != null) {
-            locationInfo.setWebhookEventEnterIds(restoredEnterWebhookIds);
-            restoredEnterWebhookIds = null;
-        }
-        if (restoredExitWebhookIds != null) {
-            locationInfo.setWebhookEventExitIds(restoredExitWebhookIds);
-            restoredExitWebhookIds = null;
-        }
     }
 
     private void saveGeofence() {
@@ -474,63 +366,36 @@ public class GeofenceEditor extends AppCompatActivity
         SeekBar radiusSeekbar = findViewById(R.id.seekBar);
         int radius = Math.max(minRadius, Math.min(maxRadius, radiusSeekbar.getProgress() + minRadius));
 
-        CheckBox triggerEnter = findViewById(R.id.geofence_triggerEnter_checkbox);
-        CheckBox triggerExit = findViewById(R.id.geofence_triggerExit_checkbox);
 
         if (mMarker != null ) {
             if (locationInfo == null) {
                 locationInfo = new LocationInfo(
                         UUID.randomUUID().toString(),
                         geofenceName.getText().toString(),
-                        mMarker.getPosition(), radius,
-                        triggerEnter.isChecked(),
-                        triggerExit.isChecked()
+                        mMarker.getPosition(), radius
                 );
                 locationInfo.setEnabled(enabled.isChecked());
-                applyRestoredWebhookSelections();
             } else {
                 locationInfo.setEnabled(enabled.isChecked());
                 locationInfo.setName(geofenceName.getText().toString().trim());
                 locationInfo.setRadius(radius);
-                locationInfo.setTriggerEnter(triggerEnter.isChecked());
-                locationInfo.setTriggerExit(triggerExit.isChecked());
                 locationInfo.setLatLng(mMarker.getPosition());
             }
         }
 
     }
 
+    /** Validates local metadata before it can enter the REST catalog. */
     private boolean checkDataFields() {
-
         getDataFromTextFields();
-
-        CheckBox enabled = findViewById(R.id.enabled);
-        CheckBox triggerEnter = findViewById(R.id.geofence_triggerEnter_checkbox);
-        CheckBox triggerExit = findViewById(R.id.geofence_triggerExit_checkbox);
-        EditText geofenceName = findViewById(R.id.geofence_name_input);
-
-        if (!triggerEnter.isChecked() && !triggerExit.isChecked() && enabled.isChecked()) {
-            sendToast(getString(R.string.geofenceEditor_message_geofence_noTrigger));
+        EditText input = findViewById(R.id.geofence_name_input);
+        String name = input.getText().toString().trim();
+        if (name.isEmpty() || name.codePointCount(0, name.length()) > 100
+                || name.codePoints().anyMatch(Character::isISOControl)) {
+            sendToast(getString(R.string.geofence_rest_invalid_name));
             return false;
         }
-
-        if (geofenceName.getText().toString().trim().isEmpty()) {
-            sendToast(getString(R.string.geofenceEditor_message_geofence_noName));
-            return false;
-        }
-
-        if (enabled.isChecked()) {
-            boolean missingEnterWebhook = triggerEnter.isChecked()
-                    && locationInfo.getWebhookEventEnterIds().isEmpty();
-            boolean missingExitWebhook = triggerExit.isChecked()
-                    && locationInfo.getWebhookEventExitIds().isEmpty();
-            if (missingEnterWebhook || missingExitWebhook) {
-                sendToast(getString(R.string.geofenceEditor_message_noWebhookEvents));
-                return false;
-            }
-        }
-
-        return true;
+        return locationInfo != null;
     }
 
     private void sendToast(String text) {
@@ -626,15 +491,6 @@ public class GeofenceEditor extends AppCompatActivity
         outState.putBoolean(ENABLE_AFTER_PERMISSION_KEY, enableGeofencingAfterPermission);
 
         mapView.onSaveInstanceState(mapViewBundle);
-
-        if (locationInfo != null) {
-            outState.putStringArrayList(
-                    ENTER_WEBHOOK_IDS_KEY,
-                    new ArrayList<>(locationInfo.getWebhookEventEnterIds()));
-            outState.putStringArrayList(
-                    EXIT_WEBHOOK_IDS_KEY,
-                    new ArrayList<>(locationInfo.getWebhookEventExitIds()));
-        }
 
         super.onSaveInstanceState(outState);
     }

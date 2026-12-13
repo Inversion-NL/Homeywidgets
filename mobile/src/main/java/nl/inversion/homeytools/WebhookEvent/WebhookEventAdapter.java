@@ -12,18 +12,11 @@ import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.TextView;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 import nl.inversion.api.Containers.WebhookEvent;
 import nl.inversion.homeytools.Interfaces.WebhookListClickListener;
 import nl.inversion.homeytools.R;
-import nl.inversion.homeytools.Utils.GeoUtil;
-import nl.inversion.homeytools.containers.LocationInfo;
 
 public class WebhookEventAdapter extends BaseAdapter {
 
@@ -31,8 +24,6 @@ public class WebhookEventAdapter extends BaseAdapter {
     private final Context context;
     private final WebhookListClickListener listener;
 
-    private final GeoUtil geoUtil;
-    private final Map<String, List<String>> geofenceNamesByWebhookId = new HashMap<>();
 
     public WebhookEventAdapter(
             Context context,
@@ -42,9 +33,7 @@ public class WebhookEventAdapter extends BaseAdapter {
 
             super();
             this.context = context;
-            geoUtil = new GeoUtil(context);
             this.data = data;
-            refreshGeofenceUsage();
             this.listener = listener;
 
     }
@@ -82,7 +71,7 @@ public class WebhookEventAdapter extends BaseAdapter {
 
         holder.webhookEventName = convertView.findViewById(R.id.webhookEventName);
         holder.webhookEventDescription = convertView.findViewById(R.id.webhookEventDescription);
-        holder.webhookEventUsage = convertView.findViewById(R.id.webhookEventUsage);
+        convertView.findViewById(R.id.webhookEventUsage).setVisibility(GONE);
         holder.remove = convertView.findViewById(R.id.button_sendWebhook);
 
         holder.webhookEventName.setText(webhookEvent.getName());
@@ -93,43 +82,10 @@ public class WebhookEventAdapter extends BaseAdapter {
             holder.webhookEventDescription.setVisibility(GONE);
         }
 
-        List<String> geofenceNames = geofenceNamesByWebhookId.get(webhookEvent.getId());
-        if (geofenceNames == null || geofenceNames.isEmpty()) {
-            holder.webhookEventUsage.setVisibility(GONE);
-        } else {
-            holder.webhookEventUsage.setVisibility(View.VISIBLE);
-            if (geofenceNames.size() == 1) {
-                holder.webhookEventUsage.setText(context.getString(
-                        R.string.mainActivity_webhookUsedBy_one, geofenceNames.get(0)));
-            } else {
-                holder.webhookEventUsage.setText(context.getString(
-                        R.string.mainActivity_webhookUsedBy_multiple, geofenceNames.size()));
-            }
-        }
-
         holder.remove.setOnClickListener(v -> handleSendButtonClick(webhookEvent));
 
         convertView.setTag(holder);
         return convertView;
-    }
-
-    public void refreshGeofenceUsage() {
-        geofenceNamesByWebhookId.clear();
-
-        for (LocationInfo location : geoUtil.getLocations()) {
-            Set<String> selectedWebhookIds = new HashSet<>();
-            selectedWebhookIds.addAll(location.getWebhookEventEnterIds());
-            selectedWebhookIds.addAll(location.getWebhookEventExitIds());
-
-            for (String webhookId : selectedWebhookIds) {
-                List<String> names = geofenceNamesByWebhookId.get(webhookId);
-                if (names == null) {
-                    names = new ArrayList<>();
-                    geofenceNamesByWebhookId.put(webhookId, names);
-                }
-                names.add(location.getName());
-            }
-        }
     }
 
     private void handleSendButtonClick(WebhookEvent webhookEvent) {
@@ -140,7 +96,6 @@ public class WebhookEventAdapter extends BaseAdapter {
     static class ViewHolder {
         TextView webhookEventName;
         TextView webhookEventDescription;
-        TextView webhookEventUsage;
         Button remove;
     }
 }

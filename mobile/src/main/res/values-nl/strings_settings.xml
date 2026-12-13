@@ -3,6 +3,8 @@
     <string name="settingsActivity_category_geofence_title">"Geofencing"</string>
     <string name="settingsActivity_category_geofence_enableGeofencingSwitch_title">"Geofencing"</string>
     <string name="settingsActivity_category_geofence_enableGeofencingSwitch_summary">"In- of uitschakelen geofencing"</string>
+    <string name="settingsActivity_category_geofence_restSharing_title">Geofences delen met Homey</string>
+    <string name="settingsActivity_category_geofence_restSharing_summary">Sta toe dat de gekoppelde Homey geofence-statussen ontvangt</string>
     <string name="settingsActivity_category_geofence_notificationsSwitch_title">"Geofence meldingen"</string>
     <string name="settingsActivity_category_geofence_notificationsSwitch_summary">"Ontvang een melding als je een geofence binnenkomt of verlaat"</string>
     <string name="settingsActivity_category_geofence_notificationsVibrate_title">Trillen</string>

@@ -5,8 +5,6 @@
     <string name="geofenceListActivity_ad_banner" translatable="false">ca-app-pub-8022853989944660/4892031541</string>
     <string name="geofenceListActivity_title">Geofencing</string>
     <string name="geofenceList_toolbar_addGeofence">Add geofence</string>
-    <string name="geofenceList_row_checkbox_enter_text">Enter</string>
-    <string name="geofenceList_row_checkbox_exit_text">Exit</string>
     <string name="geofenceList_noGeofences_explanation">It doesn\'t seem you have any geofences configured yet!</string>
     <string name="geofenceList_noGeofences_buttonAdd">Add geofence</string>
     <string name="geofenceList_message_addGeofencesFirst">Please add a geofences first</string>

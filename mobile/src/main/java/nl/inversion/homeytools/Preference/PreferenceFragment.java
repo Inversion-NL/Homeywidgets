@@ -29,6 +29,7 @@ import java.util.Collections;
 import java.util.List;
 
 import nl.inversion.homeytools.HomeyWidgetsApplication;
+import nl.inversion.homeytools.HomeyIntegration.GeofenceRestIntegration;
 import nl.inversion.homeytools.R;
 import nl.inversion.homeytools.Utils.BatteryStatusScheduler;
 import nl.inversion.homeytools.Utils.BatteryStatusUtil;
@@ -74,16 +75,19 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         wearHelper = new WearHelper(requireContext());
 
         handleGeofenceEnable();
+        handleGeofenceRestSharing();
         handleBatteryStatus();
         handleDarkTheme();
         setAppVersion();
     }
 
+    /** Refreshes Watch options and locally recorded geofence status when returning to Settings. */
     @Override
     public void onResume() {
         super.onResume();
         wearHelper.addWatchAppListener(watchAppListener);
         refreshWearInstallOptions();
+        updateGeofenceStatus();
     }
 
     @Override
@@ -125,6 +129,49 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
             });
             category.addPreference(install);
         }
+    }
+
+    /** Connects consent and TTL preferences to the geofence outbox and status summary. */
+    private void handleGeofenceRestSharing() {
+        SwitchPreferenceCompat sharing = findPreference(GeofenceRestIntegration.PREF_SHARING);
+        if (sharing != null) {
+            sharing.setOnPreferenceChangeListener((preference, value) -> {
+                android.content.Context app = requireContext().getApplicationContext();
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(
+                        () -> GeofenceRestIntegration.onConsentChanged(app, (Boolean) value));
+                return true;
+            });
+        }
+        ListPreference ttl = findPreference(GeofenceRestIntegration.PREF_TTL);
+        if (ttl != null) {
+            String[] values = {"1", "5", "15", "30", "60"};
+            CharSequence[] entries = new CharSequence[values.length];
+            for (int i = 0; i < entries.length; i++) {
+                int minutes = Integer.parseInt(values[i]);
+                entries[i] = getResources().getQuantityString(R.plurals.geofence_rest_minutes, minutes, minutes);
+            }
+            ttl.setEntries(entries);
+            ttl.setEntryValues(values);
+        }
+        GeofenceRestIntegration.observeDelivery(requireContext(), this, this::updateGeofenceStatus);
+    }
+
+    /** Updates the safe status text whenever the outbox changes or Settings resumes. */
+    private void updateGeofenceStatus() {
+        if (!isAdded()) return;
+        GeofenceRestIntegration.readStatus(requireContext(), status -> {
+            Preference summary = findPreference("pref_geofenceRestStatus");
+            if (!isAdded() || summary == null) return;
+            switch (status) {
+                case "pending": summary.setSummary(R.string.geofence_rest_pending); break;
+                case "synced": summary.setSummary(R.string.geofence_rest_synced); break;
+                case "unknown": summary.setSummary(R.string.geofence_rest_unknown); break;
+                case "error": summary.setSummary(R.string.geofence_rest_error); break;
+                case "unpaired": summary.setSummary(R.string.geofence_rest_unpaired); break;
+                case "repair": summary.setSummary(R.string.geofence_rest_repair); break;
+                default: summary.setSummary(R.string.geofence_rest_off);
+            }
+        });
     }
 
     /** Applies the shared interval after the preference framework saves it. */
@@ -191,18 +238,28 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
             geofenceEnabled.setOnPreferenceChangeListener((preference, newValue) -> {
                 boolean enabled = (Boolean) newValue;
                 if (enabled) {
+                    GeoUtil geoUtil = new GeoUtil(activity);
+                    List<com.google.android.gms.location.Geofence> enabledGeofences =
+                            geoUtil.getEnabledGeofences();
+                    if (enabledGeofences == null || enabledGeofences.isEmpty()) {
+                        geoUtil.setGeofenceEnabled(false);
+                        geoUtil.RemoveGeofences();
+                        geofenceEnabled.setChecked(false);
+                        Toast.makeText(activity, R.string.geofencing_noEnabledGeofences_text,
+                                Toast.LENGTH_SHORT).show();
+                        return false;
+                    }
+
                     requestNotificationPermissionIfNeeded();
                     permissionUtil.requestGeofencePermissions(granted -> {
-                        if (granted && !new GeoUtil(activity).getEnabledGeofences().isEmpty()) {
-                            new GeoUtil(activity).setGeofenceEnabled(true);
-                            new GeoUtil(activity).startGeofences();
+                        if (granted) {
+                            geoUtil.setGeofenceEnabled(true);
+                            geoUtil.startGeofences();
                             geofenceEnabled.setChecked(true);
                         } else {
-                            new GeoUtil(activity).setGeofenceEnabled(false);
-                            new GeoUtil(activity).RemoveGeofences();
+                            geoUtil.setGeofenceEnabled(false);
+                            geoUtil.RemoveGeofences();
                             geofenceEnabled.setChecked(false);
-                            if (granted) Toast.makeText(activity,
-                                    R.string.geofencing_noEnabledGeofences_text, Toast.LENGTH_SHORT).show();
                         }
                     });
                     return false;

@@ -40,6 +40,7 @@
     <string name="mainActivity_permissions_ok">✓ Alles in orde</string>
     <string name="mainActivity_permissions_missing">Rechten nodig</string>
     <string name="mainActivity_permissions_granted">Rechten toegestaan</string>
+    <string name="mainActivity_permissions_all_granted">Alle benodigde rechten zijn toegestaan</string>
     <string name="mainActivity_permissions_required">Controleer locatietoegang</string>
     <string name="mainActivity_overview">Overzicht</string>
     <string name="mainActivity_widgets_title">Widgets</string>
