@@ -1,13 +1,20 @@
-# Geofences — REST integration (post-PoC)
+# Geofences — Android REST integration
 
-Design agreed 2026-12-10. Preserve the existing Android map editor: when creating a geofence on site, preselect the phone's current valid location; the user only needs a name and radius. Retain search/manual location selection, enabled state and configurable offline event TTL (default 5 minutes). Editing an existing fence must not move its saved center automatically.
+Design agreed 2026-12-10; refreshed 2026-12-13 for the current bound REST v1 protocol. Status: DESIGN ONLY; existing Android geofence editor/monitoring still uses legacy webhooks. Homey implementation first, then Android integration. Neither REST geofence implementation nor physical acceptance is complete.
 
-After the REST migration, remove the legacy enter/exit action selection controls. Android manages and monitors fences; Homey owns automation. Synchronize saved create/edit/rename/enable/disable/delete immediately; retain the latest pending configuration offline and show "synced" only after a REST acknowledgement. Do not send coordinates or radius. Homey persists the per-phone fence list and uses it as a dynamic autocomplete selector in WHEN/AND Flow cards, even when the phone is offline. Stable IDs preserve Flow identity on rename; no trigger for removed/disabled fences. Configuration sync and initial state restoration do not fire transition Flows.
+## Canonical contract (dev)
 
-Canonical shared contract and acceptance tests are in the Homey repository:
-- [Architecture](https://github.com/Inversion-NL/HomeyTools-Homey/blob/main/docs/ARCHITECTURE.md#geofence-integration-post-poc)
-- [Protocol](https://github.com/Inversion-NL/HomeyTools-Homey/blob/main/docs/PROTOCOL.md#geofence-configuration-sync-post-poc)
-- [Flow cards](https://github.com/Inversion-NL/HomeyTools-Homey/blob/main/docs/FLOW_CARDS.md#dynamic-geofence-selector-post-poc)
-- [Acceptance tests](https://github.com/Inversion-NL/HomeyTools-Homey/blob/main/docs/TEST_PLAN.md#geofence-integration-acceptance-post-poc-open)
+Read [Homey docs/GEOFENCES.md](https://github.com/Inversion-NL/HomeyTools-Homey/blob/dev/docs/GEOFENCES.md) before implementation. This is the single authority for exact wire schema, IDs, revisions, sequence, TTL, errors, lifecycle, consent, freshness, Flow cards and acceptance tests. It extends the existing [bound REST v1 protocol](https://github.com/Inversion-NL/HomeyTools-Homey/blob/dev/docs/PROTOCOL.md). Do not use the older main-branch proposals as implementation instructions.
 
-This is a design note, not implemented or live-tested behavior. Do not expand the REST transport PoC or remove existing webhook controls prematurely.
+## Android implementation scope
+
+- Reuse the existing map editor, list, local storage and Google Play Services monitoring. New fence preselects current valid position if available; retain manual/search fallback and radius. Existing center changes only on explicit edit. Stable UUID per fence; copy gets new UUID, rename retains it. Keep geometry on Android.
+- Explicit geofence sharing opt-in independent of battery sharing; existing per-fence enabled state. Pairing never enables sharing. Config sync on saved create/edit/copy/rename/enable/disable/delete, and consent changes; persist latest pending snapshot, acknowledge exact revision only, show pending/synced/error. Opt-out cancels events and sends only empty catalog to revoke sharing, retry on reconnection.
+- Reuse current Java Homey transport, protected /v1, binding tuple, TLS, routing and key repair. Check feature geofences.v1 before REST cutover. Add /v1/geofences/sync (silent catalog and state) and /v1/geofences/event (genuine transitions). No coordinates/radius, names/keys/payloads in logs, new authentication or public endpoints.
+- Persist counters and latest pending config/event per fence; exact retry, bounded queue/backoff, default 5min configurable TTL (1–60min design bound); drop expired/superseded events, reconcile state silently. Do not send periodic duplicate events. Preserve existing battery sharing and binding behavior.
+- Existing INITIAL_TRIGGER_DWELL and initial callbacks establish silent baseline; normalize genuine DWELL to enter and suppress duplicate ENTER/DWELL. No initial, re-registration, restart, permission-loss or recovery trigger. Unknown is not outside. Refresh last-known state only when monitoring continuity is trustworthy; otherwise invalidate unknown. Proposed freshness 60min; best-effort refresh target 15min via existing WorkManager scheduling where feasible, independent of battery consent; respect Doze. No new alarms/foreground services/extra wakeups or permissions without approval.
+- Keep existing geofence webhook UI until owner-approved end-to-end REST acceptance; avoid duplicate delivery; remove only old geofence enter/exit action selection after cutover, not unrelated widgets/actions. No Wear scope.
+
+## Tests and handoff
+
+Follow [canonical acceptance cases](https://github.com/Inversion-NL/HomeyTools-Homey/blob/dev/docs/GEOFENCES.md#acceptance-and-implementation-order) and AGENTS.md. Homey must publish implemented contract and shared fixtures before Android implementation. Run focused critical review once, record actual evidence and physical test gaps; no installs, live uploads or code pushes without explicit approval.
