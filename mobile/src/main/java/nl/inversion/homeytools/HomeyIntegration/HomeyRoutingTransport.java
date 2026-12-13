@@ -41,10 +41,14 @@ final class HomeyRoutingTransport implements HomeyRestClient.Transport {
         https = new HomeyRestClient(transport, System::currentTimeMillis, Thread::sleep);
     }
 
-    /** Returns the current process's last observed route labels without displaying addresses or keys. */
-    static String status() {
-        return "Local HTTPS: " + localStatus + " · Athom relay: " + relayStatus + " · " + active;
-    }
+    /** Returns the last observed local HTTPS outcome, or an em dash before testing. */
+    static String localResult() { return localStatus; }
+
+    /** Returns the last observed relay outcome, or an em dash before testing. */
+    static String relayResult() { return relayStatus; }
+
+    /** Returns the last successfully selected route label. */
+    static String activeLabel() { return active; }
 
     /** Sends at most one mutation per call and changes routes only after connectivity failure. */
     @Override

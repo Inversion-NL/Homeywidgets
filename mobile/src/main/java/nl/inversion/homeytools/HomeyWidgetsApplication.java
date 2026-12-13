@@ -12,6 +12,7 @@ public class HomeyWidgetsApplication extends MultiDexApplication {
     public static final String THEME_MODE_DARK = "dark";
     public static final String THEME_MODE_SYSTEM = "system";
 
+    /** Restores the app theme and applies the saved interval to authorized background jobs. */
     @Override
     public void onCreate() {
         super.onCreate();
@@ -21,6 +22,7 @@ public class HomeyWidgetsApplication extends MultiDexApplication {
                 .getString(PREF_THEME_MODE, THEME_MODE_SYSTEM);
         AppCompatDelegate.setDefaultNightMode(getNightMode(themeMode));
         nl.inversion.homeytools.Utils.BatteryStatusScheduler.ensureScheduled(this);
+        nl.inversion.homeytools.HomeyIntegration.AutomaticBatteryUpdates.onIntervalChanged(this);
         nl.inversion.homeytools.Utils.PermissionUtil.reconcileGeofencePermissionState(this);
     }
 

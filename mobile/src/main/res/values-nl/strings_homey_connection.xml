@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="homey_title">Homey-verbinding en koppeling</string>
-    <string name="homey_summary">Koppel deze telefoon en beheer de Homey-verbinding</string>
+    <string name="homey_title">Homey-integratie</string>
+    <string name="homey_summary">Beheer de verbinding, koppeling en synchronisatie</string>
     <string name="homey_intro">Koppel deze telefoon aan Homey. Je kiest afzonderlijk welke batterijgegevens je deelt.</string>
     <string name="homey_config">Homey-verbinding en API-key</string>
     <string name="homey_local">Lokale HTTPS</string>
@@ -120,4 +120,31 @@
     <string name="homey_pair_identity_status">Homey %1$s · %2$s</string>
     <string name="homey_pair_manual">Koppelcode handmatig invoeren</string>
     <string name="homey_pair_code_hint">Plak de koppelcode uit Homey</string>
+    <string name="homey_integration_title">Homey-integratie</string>
+    <string name="homey_integration_homey">Homey</string>
+    <string name="homey_integration_saved">Verbinding ingesteld</string>
+    <string name="homey_integration_mode">Verbindingsmodus</string>
+    <string name="homey_integration_automatic">Automatisch</string>
+    <string name="homey_integration_active">Actieve route</string>
+    <string name="homey_integration_test">Verbinding testen</string>
+    <string name="homey_integration_auth">Authenticatie</string>
+    <string name="homey_integration_status">Status</string>
+    <string name="homey_integration_replace">API-sleutel vervangen</string>
+    <string name="homey_integration_verified">Geverifieerd</string>
+    <string name="homey_integration_missing">Ontbreekt</string>
+    <string name="homey_integration_repair">Koppeling herstellen</string>
+    <string name="homey_integration_sync">Gegevenssynchronisatie</string>
+    <string name="homey_integration_last">Laatste geslaagde update</string>
+    <string name="homey_integration_sync_ok">Synchronisatie werkt normaal</string>
+    <string name="homey_integration_sync_off">Batterijsynchronisatie staat uit. Beheer dit in Tools.</string>
+    <string name="homey_integration_sync_paused">Synchronisatie gepauzeerd</string>
+    <string name="homey_integration_sync_waiting">Wacht op een geslaagde update</string>
+    <string name="homey_integration_available">Beschikbaar</string>
+    <string name="homey_integration_unavailable">Niet beschikbaar</string>
+    <string name="homey_integration_battery_consent">Batterijgegevens verzamelen en de geselecteerde metingen naar je gekoppelde Homey sturen?</string>
+    <string name="homey_sync_settings_category">Synchronisatie</string>
+    <string name="homey_sync_settings_interval">Update-interval</string>
+    <string name="homey_sync_statistics_title">Synchronisatiestatistieken</string>
+    <string name="homey_sync_statistics_ms">%1$d ms</string>
+    <string name="homey_sync_statistics_summary">Actieve route: %1$s\nLocal HTTPS: %2$s\nAthom relay: %3$s\nLaatste geslaagde update: %4$s\nGeslaagde uploads: %5$d\nMislukte uploads: %6$d\nHTTP-pogingen: %7$d\nNieuwe pogingen: %8$d\nUploadduur gem. / min. / max.: %9$s / %10$s / %11$s</string>
 </resources>

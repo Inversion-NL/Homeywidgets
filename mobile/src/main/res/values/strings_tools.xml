@@ -6,7 +6,7 @@
     <string name="tools_intro">Android data and features you can connect to Homey.</string>
     <string name="tools_battery_description">Phone and Wear OS battery information</string>
     <string name="tools_battery_collect">Collect phone battery data</string>
-    <string name="tools_battery_hint">Controls battery measurements on this phone.</string>
+    <string name="tools_battery_hint">Collects battery data and syncs selected measurements with your paired Homey.</string>
     <string name="tools_active">Active</string>
     <string name="tools_inactive">Off</string>
     <string name="tools_coming_title">More tools coming soon</string>

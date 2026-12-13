@@ -127,22 +127,16 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         }
     }
 
+    /** Applies the shared interval after the preference framework saves it. */
     private void handleBatteryStatus() {
-        SwitchPreferenceCompat enabled = findPreference(BatteryStatusUtil.PREF_ENABLED);
-        if (enabled != null) {
-            enabled.setOnPreferenceChangeListener((preference, newValue) -> {
-                BatteryStatusScheduler.setEnabled(activity, (Boolean) newValue);
-                return true;
-            });
-        }
-
         ListPreference interval = findPreference(BatteryStatusUtil.PREF_INTERVAL_MINUTES);
         if (interval != null) {
             interval.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
             interval.setOnPreferenceChangeListener((preference, newValue) -> {
-                if (BatteryStatusScheduler.isEnabled(activity)) {
-                    BatteryStatusScheduler.schedule(activity);
-                }
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    BatteryStatusScheduler.ensureScheduled(activity);
+                    nl.inversion.homeytools.HomeyIntegration.AutomaticBatteryUpdates.onIntervalChanged(activity);
+                });
                 return true;
             });
         }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="homey_title">Homey connection and pairing</string>
-    <string name="homey_summary">Pair this phone and manage the Homey connection</string>
+    <string name="homey_title">Homey integration</string>
+    <string name="homey_summary">Manage connection, pairing and synchronization</string>
     <string name="homey_intro">Pair this phone with Homey. Choose separately which battery data to share.</string>
     <string name="homey_config">Homey connection and API key</string>
     <string name="homey_local">Local HTTPS</string>
@@ -120,4 +120,31 @@
     <string name="homey_pair_identity_status">Homey %1$s · %2$s</string>
     <string name="homey_pair_manual">Enter pairing code manually</string>
     <string name="homey_pair_code_hint">Paste the pairing code from Homey</string>
+    <string name="homey_integration_title">Homey integration</string>
+    <string name="homey_integration_homey">Homey</string>
+    <string name="homey_integration_saved">Connection configured</string>
+    <string name="homey_integration_mode">Connection mode</string>
+    <string name="homey_integration_automatic">Automatic</string>
+    <string name="homey_integration_active">Active route</string>
+    <string name="homey_integration_test">Test connection</string>
+    <string name="homey_integration_auth">Authentication</string>
+    <string name="homey_integration_status">Status</string>
+    <string name="homey_integration_replace">Replace API key</string>
+    <string name="homey_integration_verified">Verified</string>
+    <string name="homey_integration_missing">Missing</string>
+    <string name="homey_integration_repair">Repair pairing</string>
+    <string name="homey_integration_sync">Data synchronization</string>
+    <string name="homey_integration_last">Last successful update</string>
+    <string name="homey_integration_sync_ok">Synchronization working normally</string>
+    <string name="homey_integration_sync_off">Battery synchronization is off. Manage it in Tools.</string>
+    <string name="homey_integration_sync_paused">Synchronization paused</string>
+    <string name="homey_integration_sync_waiting">Waiting for a successful update</string>
+    <string name="homey_integration_available">Available</string>
+    <string name="homey_integration_unavailable">Unavailable</string>
+    <string name="homey_integration_battery_consent">Collect battery data and send the selected readings to your paired Homey?</string>
+    <string name="homey_sync_settings_category">Synchronisation</string>
+    <string name="homey_sync_settings_interval">Update interval</string>
+    <string name="homey_sync_statistics_title">Synchronisation statistics</string>
+    <string name="homey_sync_statistics_ms">%1$d ms</string>
+    <string name="homey_sync_statistics_summary">Active route: %1$s\nLocal HTTPS: %2$s\nAthom relay: %3$s\nLast successful update: %4$s\nSuccessful uploads: %5$d\nFailed uploads: %6$d\nHTTP attempts: %7$d\nRetries: %8$d\nUpload duration avg / min / max: %9$s / %10$s / %11$s</string>
 </resources>

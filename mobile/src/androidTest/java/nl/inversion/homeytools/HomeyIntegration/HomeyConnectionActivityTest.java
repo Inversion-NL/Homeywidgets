@@ -57,7 +57,7 @@ public class HomeyConnectionActivityTest {
         try (ActivityScenario<SettingsActivity> scenario = ActivityScenario.launch(SettingsActivity.class)) {
             scrollToHomeyConnection(scenario);
             onView(withText(R.string.homey_title)).perform(click());
-            onView(withText(R.string.homey_intro)).check(matches(isDisplayed()));
+            onView(withText(R.string.homey_integration_homey)).check(matches(isDisplayed()));
             androidx.test.espresso.Espresso.pressBack();
             scrollToHomeyConnection(scenario);
             onView(withText(R.string.homey_summary)).check(matches(isDisplayed()));
@@ -81,7 +81,7 @@ public class HomeyConnectionActivityTest {
         try (ActivityScenario<HomeyConnectionActivity> scenario = ActivityScenario.launch(HomeyConnectionActivity.class)) {
             for (int night : new int[]{AppCompatDelegate.MODE_NIGHT_YES, AppCompatDelegate.MODE_NIGHT_NO}) {
                 scenario.onActivity(activity -> AppCompatDelegate.setDefaultNightMode(night));
-                onView(withText(R.string.homey_intro)).check(matches(isDisplayed()));
+                onView(withText(R.string.homey_integration_homey)).check(matches(isDisplayed()));
                 scenario.onActivity(activity -> assertEquals(
                         night == AppCompatDelegate.MODE_NIGHT_YES
                                 ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO,
@@ -94,7 +94,7 @@ public class HomeyConnectionActivityTest {
     }
 
     @Test
-    public void rotationRetainsSimulationAndOpeningStartsWithNoResults() {
+    public void rotationRetainsIntegrationAndOpeningStartsWithNoResults() {
         try (ActivityScenario<HomeyConnectionActivity> scenario = ActivityScenario.launch(HomeyConnectionActivity.class)) {
             scenario.onActivity(activity -> {
                 assertTrue((activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) != 0);
@@ -102,44 +102,31 @@ public class HomeyConnectionActivityTest {
                 assertEquals("", model.results.getValue());
             });
             scenario.recreate();
-            onView(withText(R.string.homey_simulation)).check(matches(isDisplayed()));
+            onView(withText(R.string.homey_integration_homey)).check(matches(isDisplayed()));
         }
     }
 
-    /** Exercises the same pairing UI with the simulated owner code and no external network. */
+    /** Opens the local statistics popup by long-pressing the synchronisation card. */
     @Test
-    public void pairsFromMaterialScreenUsingOfflineFixture() throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        HomeyConnectionStore storage = HomeyConnectionStore.forRoute(context, Route.SIMULATION);
-        Binding previous = storage.read(Route.SIMULATION);
-        long oldGeneration = previous == null || previous.tuple == null ? 0 : previous.tuple.bindingVersion;
+    public void longPressShowsSyncStatistics() {
         try (ActivityScenario<HomeyConnectionActivity> scenario = ActivityScenario.launch(HomeyConnectionActivity.class)) {
-            awaitIdle(scenario);
-            onView(withText(R.string.homey_pair_scan))
-                    .perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
-            awaitIdle(scenario);
-            scenario.onActivity(activity -> {
-                HomeyConnectionModel model = new androidx.lifecycle.ViewModelProvider(activity).get(HomeyConnectionModel.class);
-                assertTrue(model.pairingStatus.getValue().contains(activity.getString(R.string.homey_pair_bound)));
-            });
-            Binding current = storage.read(Route.SIMULATION);
-            assertNotNull(current);
-            assertNotNull(current.tuple);
-            assertTrue(current.tuple.bindingVersion > oldGeneration);
+            onView(withText(R.string.homey_integration_sync)).perform(
+                    androidx.test.espresso.action.ViewActions.scrollTo(),
+                    androidx.test.espresso.action.ViewActions.longClick());
+            onView(withText(R.string.homey_sync_statistics_title)).check(matches(isDisplayed()));
         }
     }
 
-    /** Waits for the local encrypted store and offline response executor to become idle. */
-    private static void awaitIdle(ActivityScenario<HomeyConnectionActivity> scenario) throws InterruptedException {
-        java.util.concurrent.atomic.AtomicBoolean busy = new java.util.concurrent.atomic.AtomicBoolean(true);
-        long deadline = android.os.SystemClock.elapsedRealtime() + 10_000;
-        do {
-            scenario.onActivity(activity ->
-                    busy.set(new androidx.lifecycle.ViewModelProvider(activity).get(HomeyConnectionModel.class).isBusy()));
-            if (!busy.get()) return;
-            Thread.sleep(25);
-        } while (android.os.SystemClock.elapsedRealtime() < deadline);
-        fail("Pairing screen remained busy");
+    /** Offers scan and paste for repair without starting network activity or retaining developer controls. */
+    @Test
+    public void pairingActionOffersScanAndPaste() {
+        try (ActivityScenario<HomeyConnectionActivity> scenario = ActivityScenario.launch(HomeyConnectionActivity.class)) {
+            androidx.test.espresso.Espresso.onIdle();
+            onView(withText(R.string.homey_integration_repair))
+                    .perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
+            onView(withText(R.string.homey_pair_scan)).check(matches(isDisplayed()));
+            onView(withText(R.string.homey_pair_manual)).check(matches(isDisplayed()));
+        }
     }
 
     /** Checks that the paired connection is encrypted and cannot be read as a different route. */

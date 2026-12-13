@@ -105,12 +105,85 @@ public final class AutomaticBatteryUpdates {
 
     /** Returns the periodic scheduling interval in minutes. */
     synchronized int interval() {
-        return state.optInt("interval", 15);
+        return BatteryStatusScheduler.getIntervalMinutes(context);
     }
 
     /** Returns effective opt-in, including a pending stop or storage failure. */
     synchronized boolean enabled() {
         return !storageFailed && !optOutPending && state.optBoolean("enabled");
+    }
+
+    /** Resolves the Tools switch off-thread, reflecting Homey consent once the phone is paired. */
+    public static void readBatteryToolState(Context context, java.util.function.Consumer<Boolean> result) {
+        AutomaticBatteryUpdates updates = get(context);
+        CONSENT_WRITES.execute(() -> {
+            boolean checked = BatteryStatusScheduler.isEnabled(updates.context);
+            try {
+                Binding binding = HomeyConnectionStore.get(updates.context).read(Route.RELAY);
+                if (binding != null && binding.tuple != null) checked &= updates.enabled() && updates.route() != Route.SIMULATION;
+            } catch (IOException | GeneralSecurityException | JSONException unavailable) {
+                checked = false;
+            }
+            result.accept(checked);
+        });
+    }
+
+    /** Captures the binding generation of the Tools consent prompt. */
+    public static long batteryToolRevision(Context context) {
+        return get(context).bindingRevision();
+    }
+
+    /** Reads whether the server flagged this connection for device repair. */
+    synchronized boolean bindingNeedsRepair(Route route) {
+        return state.optBoolean(route.name() + "_bindingRepair");
+    }
+
+    /** Moves user-authorized Homey sending to the Battery switch in Tools. */
+    public static void onBatteryToolChanged(Context context, boolean enabled, long confirmedRevision, Runnable completed) {
+        AutomaticBatteryUpdates updates = get(context);
+        if (!enabled) updates.suppressSending();
+        CONSENT_WRITES.execute(() -> {
+            try {
+                updates.setFromBatteryTool(enabled, confirmedRevision);
+            } finally {
+                completed.run();
+            }
+        });
+    }
+
+    /** Saves the Tools choice and keeps the automatic route designated for live pairing. */
+    private synchronized void setFromBatteryTool(boolean enabled, long confirmedRevision) {
+        if (!enabled || !BatteryStatusScheduler.isEnabled(context)) {
+            setEnabled(false);
+            return;
+        }
+        if (bindingRevision != confirmedRevision) return;
+        if (route() != Route.RELAY) {
+            if (!setEnabled(false) || !configure(Route.RELAY)) return;
+        }
+        if (setEnabled(true)) {
+            scheduleFirstUpload();
+        } else if (!sendPaused(Route.RELAY)) {
+            // Preserve explicit Tools consent while the user is still selecting battery metrics.
+            try {
+                Binding binding = HomeyConnectionStore.get(context).read(Route.RELAY);
+                if (binding != null && binding.tuple != null && !collectionAllowed()) {
+                    put("enabled", true);
+                    if (persist()) ensureScheduled();
+                }
+            } catch (IOException | GeneralSecurityException | JSONException unavailable) {
+                // Storage faults leave delivery off.
+            }
+        }
+    }
+
+    /** Reads whether credentials are paused for the displayed live connection. */
+    synchronized boolean authFailed(Route route) { return state.optBoolean(authKey(route)); }
+
+    /** Applies the saved Settings interval to already authorized Homey synchronization. */
+    public static void onIntervalChanged(Context context) {
+        Context app = context.getApplicationContext();
+        CONSENT_WRITES.execute(() -> get(app).ensureScheduled());
     }
 
     /** Reports whether the selected route needs a successful binding repair. */
@@ -182,17 +255,27 @@ public final class AutomaticBatteryUpdates {
             }
         }
         if (!enabled() || authPaused() || compatibilityPaused()) return;
-        work().enqueueUniqueWork(SELECTION, ExistingWorkPolicy.REPLACE,
+        enqueueSelectionWork(ExistingWorkPolicy.REPLACE);
+    }
+
+    /** Starts a fresh upload on opt-in without waiting for the periodic interval. */
+    synchronized void scheduleFirstUpload() {
+        if (!enabled() || !collectionAllowed() || sendPaused(route())) return;
+        enqueueSelectionWork(ExistingWorkPolicy.KEEP);
+    }
+
+    /** Reuses the unique selection job and its bounded worker contention retry. */
+    private void enqueueSelectionWork(ExistingWorkPolicy policy) {
+        work().enqueueUniqueWork(SELECTION, policy,
                 new OneTimeWorkRequest.Builder(HomeyBatteryUploadWorker.class)
                         .setInputData(new androidx.work.Data.Builder().putBoolean("selection", true).putBoolean("boundV1", true).build())
                         .build());
     }
 
-    /** Saves the explicit route and interval while automatic sharing is off. */
-    synchronized boolean configure(Route route, int minutes) {
+    /** Saves the explicit route while automatic sharing is off. */
+    synchronized boolean configure(Route route) {
         if (enabled()) return false;
         put("route", route.name());
-        put("interval", minutes);
         return persist();
     }
 
@@ -256,7 +339,7 @@ public final class AutomaticBatteryUpdates {
                 HomeyBatteryUploadWorker.class, interval(), TimeUnit.MINUTES)
                 .setInputData(new androidx.work.Data.Builder().putBoolean("boundV1", true).build())
                 .setInitialDelay(interval(), TimeUnit.MINUTES).build();
-        work().enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.KEEP, request);
+        work().enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.UPDATE, request);
     }
 
     /** Requests at most one immediate background run under the current consent. */

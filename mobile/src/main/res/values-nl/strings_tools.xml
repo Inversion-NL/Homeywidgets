@@ -6,7 +6,7 @@
     <string name="tools_intro">Koppel Android-gegevens en functies aan Homey.</string>
     <string name="tools_battery_description">Batterijgegevens van telefoon en Wear OS</string>
     <string name="tools_battery_collect">Verzamel batterijgegevens van de telefoon</string>
-    <string name="tools_battery_hint">Regelt de batterijmetingen op deze telefoon.</string>
+    <string name="tools_battery_hint">Verzamelt batterijgegevens en synchroniseert geselecteerde metingen met je gekoppelde Homey.</string>
     <string name="tools_active">Actief</string>
     <string name="tools_inactive">Uit</string>
     <string name="tools_coming_title">Meer hulpmiddelen op komst</string>

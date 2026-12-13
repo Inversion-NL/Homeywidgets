@@ -49,7 +49,7 @@ public class AutomaticBatteryUpdatesTest {
                 pairing.stage(PhoneBindingProtocol.scan(HomeySimulationTransport.ownerCode(now), now), now);
                 pairing.claim(now);
             }
-            assertTrue(updates.configure(Route.SIMULATION, 15));
+            assertTrue(updates.configure(Route.SIMULATION));
             preferences.edit().putBoolean(collection, true).remove(metrics).commit();
             assertFalse(updates.setEnabled(true));
             preferences.edit().putStringSet(metrics, Collections.singleton("phone/battery_percent")).commit();
@@ -84,7 +84,8 @@ public class AutomaticBatteryUpdatesTest {
                 HomeyRestClient.releaseBatteryUpload();
             }
 
-            updates.runNow();
+            // A fresh opt-in also requests delivery before the first periodic interval.
+            updates.scheduleFirstUpload();
             long deadline = android.os.SystemClock.elapsedRealtime() + 15_000;
             while (updates.number("success") == 0 && android.os.SystemClock.elapsedRealtime() < deadline) {
                 Thread.sleep(100);
@@ -123,10 +124,10 @@ public class AutomaticBatteryUpdatesTest {
             assertEquals(-1, updates.number("lastSuccess"));
 
             assertTrue(updates.setEnabled(false));
-            assertTrue(updates.configure(Route.RELAY, 60));
+            assertTrue(updates.configure(Route.RELAY));
             assertEquals(0, updates.number("failure"));
 
-            assertTrue(updates.configure(Route.SIMULATION, 15));
+            assertTrue(updates.configure(Route.SIMULATION));
 
             java.util.Set<String> all = new java.util.HashSet<>();
             for (String name : BatterySnapshot.NAMES) all.add("phone/" + name);
@@ -167,7 +168,7 @@ public class AutomaticBatteryUpdatesTest {
             assertFalse(updates.compatibilityPaused());
         } finally {
             updates.setEnabled(false);
-            updates.configure(Route.SIMULATION, 15);
+            updates.configure(Route.SIMULATION);
 
             updates.connectionVerified(Route.SIMULATION);
             updates.resetStatistics();
