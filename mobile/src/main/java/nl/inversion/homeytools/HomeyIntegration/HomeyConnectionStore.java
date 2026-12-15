@@ -146,6 +146,21 @@ final class HomeyConnectionStore {
         }
     }
 
+    /** Keeps consent and the outbox independent of pairing's whole-installation writes. */
+    synchronized JSONObject androidAuto() throws IOException, GeneralSecurityException, JSONException {
+        JSONObject state = readEncrypted(androidAutoFile(), record + "_android_auto");
+        return state == null ? new JSONObject() : state;
+    }
+
+    /** Commits consent, ordering watermark and pending payload together before dispatch. */
+    synchronized void saveAndroidAuto(JSONObject state) throws IOException, GeneralSecurityException, JSONException {
+        writeVerified(androidAutoFile(), record + "_android_auto", state);
+    }
+
+    private AtomicFile androidAutoFile() {
+        return new AtomicFile(new File(directory, record + "_android_auto"));
+    }
+
     /** Keeps geofence ciphertext independent of whole-record pairing updates. */
     private AtomicFile geofenceFile() {
         return new AtomicFile(new File(directory, record + "_geofences"));

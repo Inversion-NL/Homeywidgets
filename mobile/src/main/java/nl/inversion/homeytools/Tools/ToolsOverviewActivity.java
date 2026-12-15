@@ -8,6 +8,8 @@ import androidx.appcompat.widget.SwitchCompat;
 
 import nl.inversion.homeytools.BatteryStatus.BatteryStatusActivity;
 import nl.inversion.homeytools.R;
+import nl.inversion.homeytools.HomeyIntegration.AndroidAutoSync;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import nl.inversion.homeytools.Utils.BatteryStatusScheduler;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;
 
@@ -24,11 +26,36 @@ public final class ToolsOverviewActivity extends AppCompatActivity {
         if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         SwitchCompat androidAutoSwitch = findViewById(R.id.tools_android_auto_enabled);
-        android.content.SharedPreferences preferences =
-                androidx.preference.PreferenceManager.getDefaultSharedPreferences(this);
-        androidAutoSwitch.setChecked(preferences.getBoolean(AndroidAutoActivity.ENABLED, false));
-        androidAutoSwitch.setOnCheckedChangeListener((button, checked) ->
-                preferences.edit().putBoolean(AndroidAutoActivity.ENABLED, checked).apply());
+        androidAutoSwitch.setEnabled(false);
+        AndroidAutoSync sync = AndroidAutoSync.get(this);
+        sync.status().observe(this, state -> {
+            androidAutoSwitch.setOnCheckedChangeListener(null);
+            androidAutoSwitch.setChecked(state.enabled);
+            androidAutoSwitch.setEnabled(true);
+            androidAutoSwitch.setOnCheckedChangeListener((button, checked) -> {
+                if (!checked) {
+                    // Keep the last confirmed choice visible until the durable withdrawal is saved.
+                    button.setChecked(true);
+                    button.setEnabled(false);
+                    sync.consent(state, false);
+                    return;
+                }
+                // Restore the committed value until the binding-scoped choice is saved.
+                button.setChecked(false);
+                if (!state.paired) {
+                    new MaterialAlertDialogBuilder(this)
+                            .setMessage(state.error.isEmpty() ? R.string.auto_pair_first : R.string.auto_storage_error)
+                            .setPositiveButton(android.R.string.ok, null).show();
+                    return;
+                }
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.tools_android_auto_enable)
+                        .setMessage(R.string.auto_consent)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.auto_share, (dialog, which) -> sync.consent(state, true))
+                        .show();
+            });
+        });
         findViewById(R.id.tools_open_android_auto).setOnClickListener(v ->
                 startActivity(new Intent(this, AndroidAutoActivity.class)));
 

@@ -49,6 +49,7 @@ final class HomeyRestClient {
         INVALID_ECHO("POST", "/v1/test"),
         CLAIM("POST", "/v1/pairing/claim"), VALIDATE("POST", "/v1/binding/validate"),
         SNAPSHOT("POST", "/v1/battery/snapshot"), STATUS("POST", "/v1/battery/status"),
+        ANDROID_AUTO("POST", "/v1/android-auto"),
         GEOFENCE_SYNC("POST", "/v1/geofences/sync"),
         GEOFENCE_EVENT("POST", "/v1/geofences/event");
 

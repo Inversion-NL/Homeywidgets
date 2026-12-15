@@ -17,8 +17,19 @@
     <string name="tools_battery_temperature">%1$.1f °C / %2$.1f °F</string>
     <string name="tools_android_auto_title" translatable="false">Android Auto</string>
     <string name="tools_android_auto_description">Current projection status</string>
-    <string name="tools_android_auto_enable">Detect Android Auto connection</string>
-    <string name="tools_android_auto_hint">Shows the status on this phone while the status screen is open.</string>
+    <string name="tools_android_auto_enable">Share Android Auto status</string>
+    <string name="tools_android_auto_hint">Share whether this phone is connected to Android Auto with Homey, including in the background.</string>
+    <string name="auto_consent">Homey Tools shares connection changes and a status update about every 15 minutes with your paired Homey, even when the app is closed. No location or vehicle data is shared. If you stop sharing while offline, the last status may remain valid for up to an hour.</string>
+    <string name="auto_share">Share</string>
+    <string name="auto_pair_first">Pair this phone with Homey first.</string>
+    <string name="auto_storage_error">Sharing settings could not be read or saved.</string>
+    <string name="auto_last_sync">Last successful sync: %1$s</string>
+    <string name="auto_pending">Update pending</string>
+    <string name="auto_disabling">Waiting for Homey to confirm that sharing has stopped</string>
+    <string name="auto_synced">Synced with Homey</string>
+    <string name="auto_off">Sharing is off</string>
+    <string name="auto_error">Sync issue: %1$s</string>
+    <string name="auto_repair">Check your API key or pairing in Homey settings.</string>
     <string name="tools_android_auto_disabled">Detection is off. Enable it in Tools to see the status.</string>
     <string name="tools_android_auto_checking">Checking Android Auto connection…</string>
     <string name="tools_android_auto_connected">Connected to Android Auto</string>

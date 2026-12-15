@@ -22,6 +22,7 @@ public class HomeyWidgetsApplication extends Application {
                 .getString(PREF_THEME_MODE, THEME_MODE_SYSTEM);
         AppCompatDelegate.setDefaultNightMode(getNightMode(themeMode));
         nl.inversion.homeytools.Utils.BatteryStatusScheduler.ensureScheduled(this);
+        nl.inversion.homeytools.HomeyIntegration.AndroidAutoSync.get(this).restore();
         nl.inversion.homeytools.HomeyIntegration.AutomaticBatteryUpdates.onIntervalChanged(this);
         nl.inversion.homeytools.Utils.PermissionUtil.reconcileGeofencePermissionState(this);
     }

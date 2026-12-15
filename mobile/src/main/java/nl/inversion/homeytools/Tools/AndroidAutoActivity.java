@@ -4,15 +4,16 @@ import android.os.Bundle;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.car.app.connection.CarConnection;
-import androidx.preference.PreferenceManager;
+import java.text.DateFormat;
+import java.util.Date;
+
+import nl.inversion.homeytools.HomeyIntegration.AndroidAutoSync;
 
 import nl.inversion.homeytools.R;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;
 
 /** Shows the current Android Auto projection state while the status screen is visible. */
 public final class AndroidAutoActivity extends AppCompatActivity {
-    static final String ENABLED = "tools_android_auto_enabled";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -22,29 +23,26 @@ public final class AndroidAutoActivity extends AppCompatActivity {
         if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         TextView status = findViewById(R.id.android_auto_status);
-        if (!PreferenceManager.getDefaultSharedPreferences(this).getBoolean(ENABLED, false)) {
-            status.setText(R.string.tools_android_auto_disabled);
-            return;
-        }
-
-        new CarConnection(this).getType().observe(this, type -> {
-            int message = R.string.tools_android_auto_unknown;
-            if (type != null) {
-                switch (type) {
-                    case CarConnection.CONNECTION_TYPE_PROJECTION:
-                        message = R.string.tools_android_auto_connected;
-                        break;
-                    case CarConnection.CONNECTION_TYPE_NOT_CONNECTED:
-                        message = R.string.tools_android_auto_disconnected;
-                        break;
-                    case CarConnection.CONNECTION_TYPE_NATIVE:
-                        message = R.string.tools_android_auto_native;
-                        break;
-                    default:
-                        break;
-                }
+        TextView summary = findViewById(R.id.android_auto_sync);
+        TextView last = findViewById(R.id.android_auto_last_sync);
+        AndroidAutoSync sync = AndroidAutoSync.get(this);
+        sync.connection().observe(this, message -> status.setText(message));
+        sync.status().observe(this, state -> {
+            int label = state.enabled
+                    ? (state.pending ? R.string.auto_pending : R.string.auto_synced)
+                    : (state.pending ? R.string.auto_disabling : R.string.auto_off);
+            String text = getString(label);
+            if (!state.paired) {
+                text = getString(state.error.isEmpty() ? R.string.auto_pair_first : R.string.auto_storage_error);
+            } else if (!state.error.isEmpty()) {
+                text += "\n" + getString(R.string.auto_error, state.error);
+                if (state.error.startsWith("BINDING_") || "UNKNOWN_DEVICE".equals(state.error)
+                        || "AUTH_REQUIRED".equals(state.error)) text += "\n" + getString(R.string.auto_repair);
             }
-            status.setText(message);
+            summary.setText(text);
+            String when = state.lastSuccess > 0
+                    ? DateFormat.getDateTimeInstance().format(new Date(state.lastSuccess)) : "—";
+            last.setText(getString(R.string.auto_last_sync, when));
         });
     }
 
