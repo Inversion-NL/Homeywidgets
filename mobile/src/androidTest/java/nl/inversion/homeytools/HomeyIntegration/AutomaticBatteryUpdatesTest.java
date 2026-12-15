@@ -133,7 +133,7 @@ public class AutomaticBatteryUpdatesTest {
             for (String name : BatterySnapshot.NAMES) all.add("phone/" + name);
             preferences.edit().putStringSet(metrics, all).commit();
             assertTrue(updates.setEnabled(true));
-            updates.runNow();
+            AutomaticBatteryUpdates.requestRunNow(context);
             long snapshotDeadline = android.os.SystemClock.elapsedRealtime() + 15_000;
             while (updates.number("success") == 0 && android.os.SystemClock.elapsedRealtime() < snapshotDeadline) {
                 Thread.sleep(100);

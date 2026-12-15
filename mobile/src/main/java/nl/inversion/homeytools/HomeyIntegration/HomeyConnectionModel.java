@@ -61,6 +61,7 @@ public final class HomeyConnectionModel extends AndroidViewModel {
     final MutableLiveData<Integration> integration = new MutableLiveData<>();
 
     private final MutableLiveData<Boolean> welcomeReady = new MutableLiveData<>(false);
+    private final MutableLiveData<String> welcomeMessage = new MutableLiveData<>();
 
     /** Keeps route selection separate so discovery can supply a verified route later. */
     private static Route welcomeRoute() {
@@ -75,6 +76,9 @@ public final class HomeyConnectionModel extends AndroidViewModel {
 
     /** Observes whether the selected onboarding route already has a verified origin. */
     public androidx.lifecycle.LiveData<String> welcomeOrigin() { return configuredOrigin; }
+
+    /** Observes the latest action message without the diagnostic log header. */
+    public androidx.lifecycle.LiveData<String> welcomeMessage() { return welcomeMessage; }
 
     /** Observes localized action results that exclude credentials and QR content. */
     public androidx.lifecycle.LiveData<String> welcomeResults() { return results; }
@@ -260,6 +264,7 @@ public final class HomeyConnectionModel extends AndroidViewModel {
                         string(label), DateFormat.getDateTimeInstance().format(time), string(routeLabel(route)), message));
                 if (history.size() > 20) history.removeLast();
                 results.postValue(String.join("\n\n", history));
+                welcomeMessage.postValue(message);
             }
             busy.postValue(false);
         });
@@ -271,8 +276,10 @@ public final class HomeyConnectionModel extends AndroidViewModel {
             case "LOCAL_PERMISSION_REQUIRED": return string(R.string.homey_local_permission);
             case "HTTP_401": case "HTTP_403": return string(R.string.homey_auto_auth);
             case "PAIRING_EXPIRED": case "PAIRING_CONSUMED": case "PAIRING_MISMATCH":
-            case "BINDING_REQUIRED": case "BINDING_MISMATCH": case "UNKNOWN_DEVICE":
             case "CLAIM_RETRY_EXHAUSTED": return string(R.string.homey_pair_owner_repair);
+            case "BINDING_REQUIRED": case "BINDING_MISMATCH": case "UNKNOWN_DEVICE":
+                return string(R.string.homey_integration_binding_rejected);
+            case "TIMEOUT": return string(R.string.homey_integration_timeout);
             case "HTTP_429": case "RETRY_WAIT":
                 return string(R.string.homey_pair_wait);
             default: return string(R.string.homey_failed) + " · " + rejection.getMessage();

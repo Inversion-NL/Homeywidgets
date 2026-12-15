@@ -1,6 +1,10 @@
 <resources>
     <string name="geofenceListActivity_ad_banner" translatable="false">ca-app-pub-8022853989944660/4892031541</string>
     <string name="geofenceListActivity_title">"Geofences"</string>
+    <string name="geofenceList_mapOverview">Kaartoverzicht</string>
+    <string name="geofenceList_toggleMapOverview">Kaartoverzicht in-/uitklappen</string>
+    <string name="geofenceList_fab_add">Geofence toevoegen</string>
+    <string name="geofenceList_overflow">Geofence-acties</string>
     <string name="geofenceList_toolbar_addGeofence">"Geofence toevoegen"</string>
     <string name="geofenceList_noGeofences_explanation">Het lijkt er op dat je geen Geofences hebt toegevoegd!</string>
     <string name="geofenceList_noGeofences_buttonAdd">Geofence toevoegen</string>
@@ -10,4 +14,19 @@
     <string name="geofenceList_dialog_oneOrMoreEnabledGeofences_title">Geofencing inschakelen?</string>
     <string name="geofenceList_dialog_oneOrMoreEnabledGeofences_message1">U heeft 1 of meer ingeschakelde geofences maar geofencing is niet ingeschakeld</string>
     <string name="geofenceList_dialog_oneOrMoreEnabledGeofences_message2">Wilt u geofencing nu inschakelen?</string>
+    <string name="geofenceList_monitoring">Geofencing</string>
+    <string name="geofenceList_yourGeofences">Jouw geofences</string>
+    <string name="geofenceList_radius">Radius %1$d m</string>
+    <string name="geofenceList_inside">Binnen geofence</string>
+    <string name="geofenceList_outside">Buiten geofence</string>
+    <string name="geofenceList_searching">Zoeken…</string>
+    <string name="geofenceList_unknown">Locatiestatus onbekend</string>
+    <string name="geofenceList_disabled">Uitgeschakeld</string>
+    <string name="geofenceList_rowActions">Acties voor %1$s</string>
+    <string name="geofenceList_expanded">Uitgeklapt</string>
+    <string name="geofenceList_collapsed">Ingeklapt</string>
+    <plurals name="geofenceList_activeCount">
+        <item quantity="one">%d actieve geofence</item>
+        <item quantity="other">%d actieve geofences</item>
+    </plurals>
 </resources>

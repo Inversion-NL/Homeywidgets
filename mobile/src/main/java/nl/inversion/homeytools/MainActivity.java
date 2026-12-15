@@ -2,6 +2,8 @@ package nl.inversion.homeytools;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.format.DateFormat;
+import android.text.format.DateUtils;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.LayoutInflater;
@@ -16,7 +18,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Lifecycle;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -25,13 +31,13 @@ import java.util.Objects;
 import java.util.Set;
 
 import nl.inversion.api.Containers.Webhook;
-import nl.inversion.api.Containers.WebhookEvent;
+import nl.inversion.api.Containers.Event;
 import nl.inversion.api.HomeyWebhookConnector;
 import nl.inversion.api.HomeyWebhookErrorUtil;
 import nl.inversion.homeytools.Geofence.GeofenceListActivity;
+import nl.inversion.homeytools.HomeyIntegration.AutomaticBatteryUpdates;
 import nl.inversion.homeytools.Tools.ToolsOverviewActivity;
 import nl.inversion.homeytools.Preference.SettingsActivity;
-import nl.inversion.homeytools.Purchase.PurchaseActivity;
 import nl.inversion.homeytools.Report.ReportActivity;
 import nl.inversion.homeytools.UI.DialogUtil;
 import nl.inversion.homeytools.UI.FavoriteActionsDialog;
@@ -44,15 +50,15 @@ import nl.inversion.homeytools.Utils.WearHelper;
 import nl.inversion.homeytools.Utils.WidgetUtil;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;
 import nl.inversion.homeytools.Utils.WebhookUtil;
-import nl.inversion.homeytools.WebhookEvent.WebhookEventEditor;
-import nl.inversion.homeytools.WebhookEvent.WebhookEventList;
+import nl.inversion.homeytools.Events.EventEditor;
+import nl.inversion.homeytools.Events.EventList;
 import nl.inversion.homeytools.Welcome.WelcomeActivity;
 import nl.inversion.homeytools.containers.DashboardFavorite;
 
 public class MainActivity extends AppCompatActivity {
 
     private static final int REQUEST_CODE_WELCOME = 777;
-    private static final int REQUEST_CODE_WEBHOOK_EVENT_EDITOR = 999;
+    private static final int REQUEST_CODE_EVENT_EDITOR = 999;
     private static final int REQUEST_CODE_SETTINGS = 888;
     private DashboardTips.Tip currentTip;
 
@@ -61,6 +67,8 @@ public class MainActivity extends AppCompatActivity {
     private PermissionUtil permissionUtil;
     private WearHelper wearHelper;
     private String offeredWatchId;
+    private long lastSyncAt = -1;
+    private final Runnable lastSyncTick = this::refreshLastSyncLabel;
     private static final String STATE_OFFERED_WATCH = "offeredWatchId";
 
     @Override
@@ -68,11 +76,12 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         WindowInsetsUtil.applySystemBarInsets(this);
+        AutomaticBatteryUpdates.observeLastLiveSuccess(this, this, this::updateLastSyncTime);
 
         sharedPrefHelper = new SharedPrefHelper(this);
         webhookUtil = new WebhookUtil(this);
         wearHelper = new WearHelper(this);
-        wearHelper.syncWebhookEvents(webhookUtil.getAllWebhookEventsAsSerial());
+        wearHelper.syncEvents(webhookUtil.getAllEventsAsSerial());
         if (savedInstanceState != null) offeredWatchId = savedInstanceState.getString(STATE_OFFERED_WATCH);
         permissionUtil = new PermissionUtil(this, this);
         findViewById(R.id.dashboard_permission_chip).setOnClickListener(v -> {
@@ -88,8 +97,8 @@ public class MainActivity extends AppCompatActivity {
 
         findViewById(R.id.card_geofences).setOnClickListener(v ->
                 startActivity(new Intent(this, GeofenceListActivity.class)));
-        findViewById(R.id.card_webhook_events).setOnClickListener(v ->
-                startActivity(new Intent(this, WebhookEventList.class)));
+        findViewById(R.id.card_events).setOnClickListener(v ->
+                startActivity(new Intent(this, EventList.class)));
         findViewById(R.id.card_widgets).setOnClickListener(v ->
                 startActivity(new Intent(this, nl.inversion.homeytools.Widgets.WidgetListActivity.class)));
         findViewById(R.id.card_tools).setOnClickListener(v ->
@@ -117,7 +126,14 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        BatteryStatusScheduler.refreshOnOpen(this);
+        BatteryStatusScheduler.requestRefresh(this);
+        AutomaticBatteryUpdates.readLastLiveSuccess(this, this::updateLastSyncTime);
+    }
+
+    @Override
+    protected void onStop() {
+        findViewById(R.id.dashboard_last_sync).removeCallbacks(lastSyncTick);
+        super.onStop();
     }
 
     @Override
@@ -146,18 +162,27 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    /** Refreshes dashboard counts and displays the persisted battery sync interval. */
     private void updateDashboard() {
-        GeoUtil geoUtil = new GeoUtil(this);
-        List<com.google.android.gms.location.Geofence> enabled = geoUtil.getEnabledGeofences();
-        int activeGeofences = enabled == null ? 0 : enabled.size();
-        ((TextView) findViewById(R.id.dashboard_geofence_count)).setText(
-                getResources().getQuantityString(
-                        R.plurals.mainActivity_geofence_count, activeGeofences, activeGeofences));
+        ((TextView) findViewById(R.id.dashboard_update_status)).setText(
+                getString(R.string.mainActivity_update_interval,
+                        formatUpdateInterval(BatteryStatusScheduler.getIntervalMinutes(this))));
 
-        int events = webhookUtil.getWebhookEvents().size();
+        GeoUtil geoUtil = new GeoUtil(this);
+        TextView geofenceStatus = findViewById(R.id.dashboard_geofence_count);
+        if (!geoUtil.isGeofenceEnabled()) {
+            geofenceStatus.setText(R.string.geofenceList_disabled);
+        } else {
+            List<com.google.android.gms.location.Geofence> enabled = geoUtil.getEnabledGeofences();
+            int activeGeofences = enabled == null ? 0 : enabled.size();
+            geofenceStatus.setText(getResources().getQuantityString(
+                    R.plurals.mainActivity_geofence_count, activeGeofences, activeGeofences));
+        }
+
+        int events = webhookUtil.getEvents().size();
         ((TextView) findViewById(R.id.dashboard_webhook_count)).setText(
                 getResources().getQuantityString(
-                        R.plurals.mainActivity_webhook_event_count, events, events));
+                        R.plurals.mainActivity_event_count, events, events));
 
         int widgets = new WidgetUtil(this).getNumberOfWidgets();
         ((TextView) findViewById(R.id.dashboard_widget_count)).setText(
@@ -169,6 +194,52 @@ public class MainActivity extends AppCompatActivity {
         updateTipVisibility();
     }
 
+    /** Formats a supported interval in the compact dashboard wording. */
+    private void updateLastSyncTime(long timestamp) {
+        if (!getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) return;
+        lastSyncAt = timestamp;
+        refreshLastSyncLabel();
+    }
+
+    /** Updates relative text while the dashboard is visible, using the last stored success. */
+    private void refreshLastSyncLabel() {
+        TextView label = findViewById(R.id.dashboard_last_sync);
+        label.removeCallbacks(lastSyncTick);
+        CharSequence time = getText(R.string.mainActivity_last_sync_never);
+        if (lastSyncAt > 0) {
+            time = formatLastSyncTime(lastSyncAt, System.currentTimeMillis());
+            label.postDelayed(lastSyncTick, DateUtils.MINUTE_IN_MILLIS);
+        }
+        label.setText(getString(R.string.mainActivity_last_sync, time));
+    }
+
+    /** Uses relative text except for yesterday, where the clock time is more useful. */
+    private CharSequence formatLastSyncTime(long timestamp, long now) {
+        timestamp = Math.min(timestamp, now);
+        ZoneId zone = ZoneId.systemDefault();
+        LocalDate today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate();
+        LocalDate synced = Instant.ofEpochMilli(timestamp).atZone(zone).toLocalDate();
+        if (synced.equals(today.minusDays(1))) {
+            return getString(R.string.mainActivity_last_sync_yesterday,
+                    DateFormat.getTimeFormat(this).format(new Date(timestamp)));
+        }
+        if (now - timestamp < DateUtils.MINUTE_IN_MILLIS) {
+            return getText(R.string.mainActivity_last_sync_just_now);
+        }
+        return DateUtils.getRelativeTimeSpanString(timestamp, now, DateUtils.MINUTE_IN_MILLIS, 0);
+    }
+
+    private String formatUpdateInterval(int minutes) {
+        if (minutes % 60 == 0) {
+            int hours = minutes / 60;
+            return getResources().getQuantityString(
+                    R.plurals.mainActivity_update_hours, hours, hours);
+        }
+        return getResources().getQuantityString(
+                R.plurals.mainActivity_update_minutes, minutes, minutes);
+    }
+
+    /** Updates the permission chip without prompting when no geofence needs access. */
     private void updatePermissionChip() {
         GeoUtil geoUtil = new GeoUtil(this);
         List<com.google.android.gms.location.Geofence> enabled = geoUtil.getEnabledGeofences();
@@ -220,7 +291,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void chooseFavoriteEvents() {
         List<DashboardFavorite> actions = new ArrayList<>();
-        for (WebhookEvent event : webhookUtil.getWebhookEvents()) {
+        for (Event event : webhookUtil.getEvents()) {
             if (event.getId() != null) addWebhookFavorite(actions, event);
         }
         addRefreshFavorite(actions);
@@ -232,10 +303,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void addWebhookFavorite(
-            List<DashboardFavorite> favorites, WebhookEvent event) {
+            List<DashboardFavorite> favorites, Event event) {
         favorites.add(new DashboardFavorite(
                 favorites.size() + 1,
-                DashboardFavorite.TYPE_WEBHOOK_EVENT,
+                DashboardFavorite.TYPE_EVENT,
                 event.getName(),
                 event.getId()));
     }
@@ -244,8 +315,7 @@ public class MainActivity extends AppCompatActivity {
         favorites.add(new DashboardFavorite(
                 favorites.size() + 1,
                 DashboardFavorite.TYPE_REFRESH,
-                getString(R.string.mainActivity_refresh_now) + "\n"
-                        + getString(R.string.mainActivity_refresh_coming_soon),
+                getString(R.string.mainActivity_refresh_now),
                 null));
     }
 
@@ -253,9 +323,9 @@ public class MainActivity extends AppCompatActivity {
         GridLayout container = findViewById(R.id.dashboard_favorites_container);
         container.removeAllViews();
 
-        List<WebhookEvent> events = webhookUtil.getWebhookEvents();
-        Map<String, WebhookEvent> eventsById = new HashMap<>();
-        for (WebhookEvent event : events) {
+        List<Event> events = webhookUtil.getEvents();
+        Map<String, Event> eventsById = new HashMap<>();
+        for (Event event : events) {
             if (event.getId() != null) eventsById.put(event.getId(), event);
         }
 
@@ -263,9 +333,9 @@ public class MainActivity extends AppCompatActivity {
         Set<String> addedEventIds = new HashSet<>();
 
         for (DashboardFavorite favorite : sharedPrefHelper.getDashboardFavorites()) {
-            if (DashboardFavorite.TYPE_WEBHOOK_EVENT.equals(favorite.getType())) {
+            if (DashboardFavorite.TYPE_EVENT.equals(favorite.getType())) {
                 // The quick action is a webhook
-                WebhookEvent event = eventsById.get(favorite.getEventId());
+                Event event = eventsById.get(favorite.getEventId());
                 if (event != null && addedEventIds.add(event.getId())) {
                     addWebhookFavorite(favorites, event);
                 }
@@ -278,7 +348,7 @@ public class MainActivity extends AppCompatActivity {
         FavoriteWebhookShortcutActivity.publish(this, favorites);
 
         for (DashboardFavorite favorite : favorites) {
-            WebhookEvent event = eventsById.get(favorite.getEventId());
+            Event event = eventsById.get(favorite.getEventId());
             addFavoriteAction(container, favorite, event);
         }
 
@@ -307,24 +377,33 @@ public class MainActivity extends AppCompatActivity {
     private void addFavoriteAction(
             GridLayout container,
             DashboardFavorite favorite,
-            WebhookEvent event) {
+            Event event) {
         View card = LayoutInflater.from(this).inflate(
                 R.layout.row_dashboard_favorite, container, false);
         TextView title = card.findViewById(R.id.quick_action_title);
         android.widget.ImageView icon = card.findViewById(R.id.quick_action_icon);
         title.setText(favorite.getText());
 
-        if (DashboardFavorite.TYPE_WEBHOOK_EVENT.equals(favorite.getType())
+        if (DashboardFavorite.TYPE_EVENT.equals(favorite.getType())
                 && event != null) {
             icon.setImageResource(R.drawable.ic_dashboard_play);
             card.setOnClickListener(v -> sendFavoriteEvent(event));
-        } else {
+        } else if (DashboardFavorite.TYPE_REFRESH.equals(favorite.getType())) {
             icon.setImageResource(R.drawable.ic_dashboard_refresh);
-            card.setClickable(false);
-            card.setFocusable(false);
-            card.setForeground(null);
+            card.setFocusable(true);
+            card.setOnClickListener(v -> requestFavoriteSync());
         }
         addActionCardToGrid(container, card);
+    }
+
+    /** Requests the existing phone and opted-in Homey battery updates without waiting for delivery. */
+    private void requestFavoriteSync() {
+        if (!BatteryStatusScheduler.requestRefresh(this)) {
+            Toast.makeText(this, R.string.mainActivity_refresh_disabled, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        AutomaticBatteryUpdates.requestRunNow(this);
+        Toast.makeText(this, R.string.mainActivity_refresh_requested, Toast.LENGTH_SHORT).show();
     }
 
     private void addActionCardToGrid(GridLayout container, View card) {
@@ -346,7 +425,7 @@ public class MainActivity extends AppCompatActivity {
         container.addView(card, cardParams);
     }
 
-    final void sendFavoriteEvent(WebhookEvent event) {
+    final void sendFavoriteEvent(Event event) {
         Webhook webhook = webhookUtil.getWebhookById(event.getWebhookId());
         if (webhook == null) {
             DialogUtil.simpleAlertDialog(
@@ -388,10 +467,10 @@ public class MainActivity extends AppCompatActivity {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
-    private void openWebhookEventEditor() {
-        Intent intent = new Intent(this, WebhookEventEditor.class);
-        intent.putExtra("action", WebhookEventEditor.ACTION.ADD);
-        startActivityForResult(intent, REQUEST_CODE_WEBHOOK_EVENT_EDITOR);
+    private void openEventEditor() {
+        Intent intent = new Intent(this, EventEditor.class);
+        intent.putExtra("action", EventEditor.ACTION.ADD);
+        startActivityForResult(intent, REQUEST_CODE_EVENT_EDITOR);
     }
 
     @Override
@@ -406,11 +485,8 @@ public class MainActivity extends AppCompatActivity {
         if (itemId == R.id.action_settings) {
             startActivityForResult(new Intent(this, SettingsActivity.class), REQUEST_CODE_SETTINGS);
             return true;
-        } else if (itemId == R.id.action_add_webhook_event) {
-            openWebhookEventEditor();
-            return true;
-        } else if (itemId == R.id.action_purchase) {
-            startActivity(new Intent(this, PurchaseActivity.class));
+        } else if (itemId == R.id.action_add_event) {
+            openEventEditor();
             return true;
         } else if (itemId == R.id.action_report) {
             startActivity(new Intent(this, ReportActivity.class));

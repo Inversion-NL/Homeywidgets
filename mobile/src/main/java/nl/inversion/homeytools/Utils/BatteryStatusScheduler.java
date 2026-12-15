@@ -18,19 +18,30 @@ public final class BatteryStatusScheduler {
     public static final String WORK_NAME = "battery_status_periodic_work";
     private static final String ON_OPEN_WORK_NAME = "battery_status_on_open";
     public static final int DEFAULT_INTERVAL_MINUTES = 15;
+    private static final int[] SUPPORTED_INTERVAL_MINUTES = {
+            15, 30, 60, 240, 480, 720, 960, 1440
+    };
 
     private BatteryStatusScheduler() {
     }
 
+    /**
+     * Returns the persisted interval when it is one of the user-facing choices.
+     * Invalid or obsolete values are normalized to the default 15-minute interval.
+     */
     public static int getIntervalMinutes(Context context) {
         String value = PreferenceManager.getDefaultSharedPreferences(context)
                 .getString(BatteryStatusUtil.PREF_INTERVAL_MINUTES,
                         String.valueOf(DEFAULT_INTERVAL_MINUTES));
         try {
-            return Math.max(DEFAULT_INTERVAL_MINUTES, Integer.parseInt(value));
+            int parsed = Integer.parseInt(value);
+            for (int supported : SUPPORTED_INTERVAL_MINUTES) {
+                if (parsed == supported) return parsed;
+            }
         } catch (NumberFormatException ignored) {
-            return DEFAULT_INTERVAL_MINUTES;
+            // Fall through to the safe default.
         }
+        return DEFAULT_INTERVAL_MINUTES;
     }
 
     public static void schedule(Context context) {
@@ -46,13 +57,15 @@ public final class BatteryStatusScheduler {
                 request);
     }
 
-    public static void refreshOnOpen(Context context) {
-        if (!isEnabled(context)) return;
+    /** Requests one local battery refresh, sharing the same job for app-open and manual requests. */
+    public static boolean requestRefresh(Context context) {
+        if (!isEnabled(context)) return false;
 
         OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(BatteryStatusWorker.class)
                 .build();
         WorkManager.getInstance(context).enqueueUniqueWork(
                 ON_OPEN_WORK_NAME, ExistingWorkPolicy.KEEP, request);
+        return true;
     }
 
     public static void cancel(Context context) {

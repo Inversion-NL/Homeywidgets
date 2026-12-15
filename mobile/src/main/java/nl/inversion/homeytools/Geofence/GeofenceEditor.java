@@ -8,7 +8,6 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -22,6 +21,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatImageView;
+import androidx.appcompat.widget.SwitchCompat;
+import androidx.core.graphics.ColorUtils;
 
 import com.google.android.gms.common.api.Status;
 import com.google.android.gms.maps.CameraUpdateFactory;
@@ -29,6 +30,8 @@ import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.MapView;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.UiSettings;
+import com.google.android.gms.maps.model.Circle;
+import com.google.android.gms.maps.model.CircleOptions;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
@@ -39,6 +42,7 @@ import com.google.android.libraries.places.api.net.FetchPlaceRequest;
 import com.google.android.libraries.places.api.net.PlacesClient;
 import com.google.android.libraries.places.widget.PlaceAutocomplete;
 import com.google.android.libraries.places.widget.PlaceAutocompleteActivity;
+import com.google.android.material.color.MaterialColors;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -69,6 +73,7 @@ public class GeofenceEditor extends AppCompatActivity
     private MapView mapView;
     private GoogleMap googleMap;
     private Marker mMarker;
+    private Circle radiusCircle;
     private final ActivityResultLauncher<Intent> autocompleteLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), this::onAutocompleteResult);
 
@@ -197,23 +202,21 @@ public class GeofenceEditor extends AppCompatActivity
         uiSettings.setMyLocationButtonEnabled(true);
         uiSettings.setZoomControlsEnabled(true);
 
-        googleMap.setOnMapLongClickListener(latLng -> {
-            MarkerOptions markerOptions = new MarkerOptions();
-            markerOptions.position(latLng);
-            if (mMarker != null) mMarker.remove();
-            mMarker = googleMap.addMarker(markerOptions);
-        });
+        googleMap.setOnMapLongClickListener(center -> placeMarker(center, false));
 
         googleMap.setOnMarkerDragListener(new GoogleMap.OnMarkerDragListener() {
             @Override
             public void onMarkerDragStart(@NonNull Marker marker) {}
 
             @Override
-            public void onMarkerDrag(@NonNull Marker marker) {}
+            public void onMarkerDrag(@NonNull Marker marker) {
+                if (radiusCircle != null) radiusCircle.setCenter(marker.getPosition());
+            }
 
             @Override
             public void onMarkerDragEnd(@NonNull Marker marker) {
                 mMarker = marker;
+                if (radiusCircle != null) radiusCircle.setCenter(marker.getPosition());
             }
         });
 
@@ -222,16 +225,35 @@ public class GeofenceEditor extends AppCompatActivity
                 getMyLocation();
                 break;
 
+            case ACTION.COPY:
             case ACTION.EDIT:
-                LatLng latLng = locationInfo.getLatLng();
-                googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(latLng, GEOFENCE_MAP_ZOOM));
-
-                MarkerOptions markerOptions = new MarkerOptions();
-                markerOptions.position(latLng);
-                markerOptions.draggable(true);
-
-                mMarker = googleMap.addMarker(markerOptions);
+                if (locationInfo != null && locationInfo.getLatLng() != null) {
+                    LatLng center = locationInfo.getLatLng();
+                    placeMarker(center, true);
+                    googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(center, GEOFENCE_MAP_ZOOM));
+                }
                 break;
+        }
+    }
+
+    /** Places the editor marker and keeps a single radius overlay on its center. */
+    private void placeMarker(LatLng center, boolean draggable) {
+        if (mMarker != null) mMarker.remove();
+        mMarker = googleMap.addMarker(new MarkerOptions().position(center).draggable(draggable));
+        if (mMarker == null) return;
+
+        int radius = selectedRadius();
+        if (radiusCircle == null) {
+            int color = MaterialColors.getColor(mapView, androidx.appcompat.R.attr.colorPrimary);
+            radiusCircle = googleMap.addCircle(new CircleOptions()
+                    .center(center)
+                    .radius(radius)
+                    .strokeColor(color)
+                    .strokeWidth(2f * getResources().getDisplayMetrics().density)
+                    .fillColor(ColorUtils.setAlphaComponent(color, 51)));
+        } else {
+            radiusCircle.setCenter(center);
+            radiusCircle.setRadius(radius);
         }
     }
 
@@ -243,13 +265,9 @@ public class GeofenceEditor extends AppCompatActivity
         if (locationManager != null) {
             Location location = getMostAccurateLastKnownLocation(locationManager);
             if (location != null) {
-                LatLng latLng = new LatLng(location.getLatitude(), location.getLongitude());
-
-                MarkerOptions markerOptions = new MarkerOptions();
-                markerOptions.position(latLng);
-
-                mMarker = googleMap.addMarker(markerOptions);
-                googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(latLng, GEOFENCE_MAP_ZOOM));
+                LatLng center = new LatLng(location.getLatitude(), location.getLongitude());
+                placeMarker(center, false);
+                googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(center, GEOFENCE_MAP_ZOOM));
             }
         }
     }
@@ -272,75 +290,47 @@ public class GeofenceEditor extends AppCompatActivity
         }
     }
 
-    /**
-     * Method to add a new geofence
-     */
     private void addGeofence() {
-        int radius = 150;
-        final TextView radiusText = findViewById(R.id.geofence_radius_value);
-        radiusText.setText(String.valueOf(radius + minRadius));
-
-        SeekBar radiusSeekbar = findViewById(R.id.seekBar);
-        radiusSeekbar.setMax(maxRadius - minRadius);
-        radiusSeekbar.setProgress(radius);
-        radiusSeekbar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                int radius = progress + minRadius;
-                if (fromUser) radiusText.setText(String.valueOf(radius));
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-
-            }
-        });
-
-        // Default set enabled
-        CheckBox enabled = findViewById(R.id.enabled);
+        configureRadius(250);
+        SwitchCompat enabled = findViewById(R.id.enabled);
         enabled.setChecked(true);
-
     }
 
     private void setLocationTextFields() {
-
-        CheckBox enabled = findViewById(R.id.enabled);
+        SwitchCompat enabled = findViewById(R.id.enabled);
         enabled.setChecked(locationInfo.isEnabled());
-
-        int clampedRadius = Math.max(minRadius, Math.min(maxRadius, locationInfo.getRadius()));
 
         EditText geofenceName = findViewById(R.id.geofence_name_input);
         geofenceName.setText(locationInfo.getName());
+        configureRadius(locationInfo.getRadius());
+    }
 
-        final TextView radiusText = findViewById(R.id.geofence_radius_value);
-        radiusText.setText(String.valueOf(clampedRadius));
-
-        SeekBar radiusSeekbar = findViewById(R.id.seekBar);
-        radiusSeekbar.setMax(maxRadius - minRadius);
-        radiusSeekbar.setProgress(clampedRadius - minRadius);
-        radiusSeekbar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+    /** Updates the label and map overlay for touch, accessibility and restored slider progress. */
+    private void configureRadius(int radius) {
+        SeekBar seekBar = findViewById(R.id.seekBar);
+        TextView radiusText = findViewById(R.id.geofence_radius_value);
+        seekBar.setMax(maxRadius - minRadius);
+        seekBar.setProgress(Math.max(minRadius, Math.min(maxRadius, radius)) - minRadius);
+        radiusText.setText(getString(R.string.geofenceEditor_radiusValue, selectedRadius()));
+        seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                int radius = progress + minRadius;
-                if (fromUser) radiusText.setText(String.valueOf(radius));
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                int radiusMetres = progress + minRadius;
+                radiusText.setText(getString(R.string.geofenceEditor_radiusValue, radiusMetres));
+                if (radiusCircle != null) radiusCircle.setRadius(radiusMetres);
             }
 
             @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-
-            }
+            public void onStartTrackingTouch(SeekBar bar) {}
 
             @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-
-            }
+            public void onStopTrackingTouch(SeekBar bar) {}
         });
+    }
 
+    private int selectedRadius() {
+        SeekBar seekBar = findViewById(R.id.seekBar);
+        return Math.max(minRadius, Math.min(maxRadius, seekBar.getProgress() + minRadius));
     }
 
     private void saveGeofence() {
@@ -360,11 +350,9 @@ public class GeofenceEditor extends AppCompatActivity
 
     private void getDataFromTextFields() {
 
-        CheckBox enabled = findViewById(R.id.enabled);
+        SwitchCompat enabled = findViewById(R.id.enabled);
         EditText geofenceName = findViewById(R.id.geofence_name_input);
-
-        SeekBar radiusSeekbar = findViewById(R.id.seekBar);
-        int radius = Math.max(minRadius, Math.min(maxRadius, radiusSeekbar.getProgress() + minRadius));
+        int radius = selectedRadius();
 
 
         if (mMarker != null ) {
@@ -446,10 +434,7 @@ public class GeofenceEditor extends AppCompatActivity
                         LatLng latLng = response.getPlace().getLocation();
                         if (latLng == null) return;
 
-                        MarkerOptions markerOptions = new MarkerOptions();
-                        markerOptions.position(latLng);
-                        if (mMarker != null) mMarker.remove();
-                        mMarker = googleMap.addMarker(markerOptions);
+                        placeMarker(latLng, false);
                         googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(latLng, GEOFENCE_MAP_ZOOM));
                     })
                     .addOnFailureListener(e -> Timber.w(e, "Could not fetch place details"));
@@ -462,7 +447,7 @@ public class GeofenceEditor extends AppCompatActivity
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         // Inflate the menu; this adds items to the action bar if it is present.
-        getMenuInflater().inflate(R.menu.webhookeventeditoractivity_menu_toolbar, menu);
+        getMenuInflater().inflate(R.menu.eventeditoractivity_menu_toolbar, menu);
         return true;
     }
 

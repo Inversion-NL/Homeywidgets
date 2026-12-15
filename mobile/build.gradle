@@ -13,7 +13,6 @@ def googleMapViewApiKey = (
                 ?: project.findProperty('HomeyWidgets_GoogleMapViewApiKey')
                 ?: ''
 ).toString().replaceAll('^"|"$', '')
-def iapKey = project.findProperty('HomeyWidgets_IapKey') ?: '""'
 
 repositories {
     maven { url 'https://jitpack.io' }
@@ -29,29 +28,14 @@ android {
         versionName "0.5.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
-        multiDexEnabled true
     
         buildConfigField 'String', 'GITTY_GUEST_TOKEN', "\"${gittyGuestToken}\""
+        resValue 'string', "googleapikey", googleMapViewApiKey
     }
     buildTypes {
-        debug {
-        
-            buildConfigField 'String', 'googleapikey', "\"${googleMapViewApiKey}\""
-        
-            resValue 'string', "googleapikey", googleMapViewApiKey
-        
-            resValue 'string', "iapkey", iapKey
-        }
         release {
             minifyEnabled false
-        
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-        
-            buildConfigField 'String', 'googleapikey', "\"${googleMapViewApiKey}\""
-        
-            resValue 'string', "googleapikey", googleMapViewApiKey
-        
-            resValue 'string', "iapkey", iapKey
         }
     }
     packagingOptions {
@@ -90,6 +74,7 @@ android {
 }
 
 dependencies {
+    implementation 'androidx.car.app:app:1.8.0-rc01'
     implementation 'androidx.camera:camera-camera2:1.7.0'
     implementation 'androidx.camera:camera-view:1.7.0'
     implementation 'androidx.camera:camera-mlkit-vision:1.7.0'
@@ -106,12 +91,8 @@ dependencies {
     implementation project(':gittyreporter')
     implementation platform('com.google.firebase:firebase-bom:35.2.0')
 
-    implementation "android.arch.navigation:navigation-fragment:1.0.0"
-    implementation "android.arch.navigation:navigation-ui:1.0.0"
-
     implementation 'com.google.firebase:firebase-crashlytics:21.1.0'
     implementation 'com.google.firebase:firebase-analytics:24.0.0'
-    implementation 'com.google.firebase:firebase-ads:23.6.0'
 
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'androidx.vectordrawable:vectordrawable:1.2.0'
@@ -123,15 +104,11 @@ dependencies {
     implementation 'androidx.viewpager2:viewpager2:1.1.0'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
 
-    implementation 'com.android.support:multidex:1.0.3'
-
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'com.google.android.gms:play-services-wearable:20.0.1'
     implementation 'com.google.android.gms:play-services-location:21.4.0'
     implementation 'com.google.android.gms:play-services-maps:20.1.0'
     implementation 'com.google.android.libraries.places:places:6.1.0'
 
-    implementation 'com.anjlab.android.iab.v3:library:3.0.0'
-    implementation 'com.android.billingclient:billing:9.1.0'
     implementation 'com.jakewharton.timber:timber:5.0.1'
 }

@@ -34,7 +34,7 @@ public final class GeofenceRestIntegration {
     private static final String DELIVERY = "homey_geofence_delivery";
     private static final String REFRESH = "homey_geofence_refresh";
     private static final String WAKE = "homey_geofence_retry";
-    public static final String PREF_SHARING = "pref_geofenceRestSharing";
+    /** Preference key for the configurable event TTL in minutes. */
     public static final String PREF_TTL = "pref_geofenceRestTtlMinutes";
     private static final ExecutorService LOCAL = Executors.newSingleThreadExecutor();
     private static final Object DELIVERY_LOCK = new Object();
@@ -104,7 +104,7 @@ public final class GeofenceRestIntegration {
             String result;
             try {
                 result = transact(app, (geo, live, state, now) -> state.status(now));
-                if (result == null) result = new GeoUtil(app).isGeofenceRestSharingEnabled() ? "unpaired" : "off";
+                if (result == null) result = "unpaired";
             } catch (HomeyConnectionStore.GeofenceHistoryLost lost) {
                 result = "repair";
             } catch (Exception error) {
@@ -112,6 +112,24 @@ public final class GeofenceRestIntegration {
             }
             String status = result;
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> consumer.accept(status));
+        });
+    }
+
+    /** Returns fresh, trusted observations from the local bound snapshot without writing or sending. */
+    public static void readPresence(Context context, java.util.function.Consumer<java.util.Map<String, String>> consumer) {
+        Context app = context.getApplicationContext();
+        LOCAL.execute(() -> {
+            java.util.Map<String, String> presence = java.util.Collections.emptyMap();
+            try {
+                java.util.Map<String, String> snapshot = transact(app, null, false,
+                        (geo, live, state, now) -> state.knownPresence(
+                                geo.isMonitoringContinuous() ? geo.monitorToken() : null, now));
+                if (snapshot != null) presence = snapshot;
+            } catch (Exception unavailable) {
+                // A missing or unreadable local snapshot leaves presence unknown.
+            }
+            java.util.Map<String, String> result = presence;
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> consumer.accept(result));
         });
     }
 
@@ -123,7 +141,14 @@ public final class GeofenceRestIntegration {
                 setWake(context, state.wakeAt(now), now);
                 return attempt != null;
             });
-            if (new GeoUtil(context).isGeofenceRestSharingEnabled()) ensureRefresh(context);
+            // Freshness work is meaningful only for an active bound installation. Avoid waking
+            // an unpaired or repaired installation every 15 minutes.
+            Boolean bound = transact(context, (geo, live, state, now) -> true);
+            if (Boolean.TRUE.equals(bound)) {
+                ensureRefresh(context);
+            } else {
+                WorkManager.getInstance(context).cancelUniqueWork(REFRESH);
+            }
             if (Boolean.TRUE.equals(pending)) enqueueDelivery(context);
         } catch (HomeyConnectionStore.GeofenceHistoryLost lost) {
             // Recover only with an explicitly confirmed new binding.
@@ -161,6 +186,12 @@ public final class GeofenceRestIntegration {
 
     /** Applies a captured consent transition or the current persisted preference. */
     private static <T> T transact(Context context, Boolean consent, Transaction<T> change) throws Exception {
+        return transact(context, consent, true, change);
+    }
+
+    /** Prepares a reconciled snapshot and optionally persists it under the storage lock. */
+    private static <T> T transact(Context context, Boolean consent, boolean persist, Transaction<T> change)
+            throws Exception {
         HomeyConnectionStore storage = HomeyConnectionStore.get(context);
         synchronized (storage) {
             JSONObject installation = storage.installation();
@@ -175,7 +206,8 @@ public final class GeofenceRestIntegration {
             GeofenceState state = new GeofenceState(data);
             GeoUtil geo = new GeoUtil(context);
             long now = System.currentTimeMillis();
-            boolean sharing = consent == null ? geo.isGeofenceRestSharingEnabled() : consent;
+            // Geofence REST synchronization is mandatory; consent is no longer user-configurable.
+            boolean sharing = true;
             List<GeofenceState.Fence> fences = new ArrayList<>();
             List<LocationInfo> locations = geo.getLocations();
             for (LocationInfo fence : locations) {
@@ -189,7 +221,7 @@ public final class GeofenceRestIntegration {
                 data.addProperty("credentialEpoch", live.credential);
             }
             T result = change.run(geo, live, state, now);
-            if (!before.equals(data.toString())) storage.saveGeofences(new JSONObject(data.toString()));
+            if (persist && !before.equals(data.toString())) storage.saveGeofences(new JSONObject(data.toString()));
             return result;
         }
     }
@@ -351,9 +383,7 @@ public final class GeofenceRestIntegration {
                     return state.status(now);
                 });
                 reconcileAndSchedule(context);
-                if ("off".equals(status) && !new GeoUtil(context).isGeofenceRestSharingEnabled()) {
-                    WorkManager.getInstance(context).cancelUniqueWork(REFRESH);
-                }
+
                 return Result.success();
             } catch (HomeyConnectionStore.GeofenceHistoryLost lost) {
                 WorkManager.getInstance(context).cancelUniqueWork(REFRESH);

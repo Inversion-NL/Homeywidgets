@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.ListView;
-import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -14,9 +13,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.List;
 
-import nl.inversion.api.Containers.WebhookEvent;
+import nl.inversion.api.Containers.Event;
 import nl.inversion.homeytools.R;
-import nl.inversion.homeytools.Utils.PurchaseUtil;
 import nl.inversion.homeytools.Utils.WebhookUtil;
 import nl.inversion.homeytools.Utils.WidgetUtil;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;
@@ -25,9 +23,8 @@ public class WebhookWidgetConfigureActivity extends AppCompatActivity {
 
     int mAppWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
 
-    private List<WebhookEvent> webhookEvents;
+    private List<Event> events;
 
-    private PurchaseUtil purchaseUtil;
     private final ActivityResultLauncher<Intent> widgetEditor = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK) {
@@ -55,8 +52,7 @@ public class WebhookWidgetConfigureActivity extends AppCompatActivity {
         // out of the widget placement if the user presses the back button.
         setResult(RESULT_CANCELED);
 
-        webhookEvents = new WebhookUtil(this).getWebhookEvents();
-        purchaseUtil = new PurchaseUtil(this);
+        events = new WebhookUtil(this).getEvents();
 
         // Find the widget id from the intent.
         Intent intent = getIntent();
@@ -98,62 +94,11 @@ public class WebhookWidgetConfigureActivity extends AppCompatActivity {
         View header = getLayoutInflater().inflate(R.layout.widget_selector_header, listView, false);
         listView.addHeaderView(header, null, false);
         header.findViewById(R.id.widget_selector_empty).setVisibility(
-                webhookEvents.isEmpty() ? View.VISIBLE : View.GONE);
-        listView.setAdapter(new WidgetWebhookAdapter(this, webhookEvents, this::editNewWidget));
+                events.isEmpty() ? View.VISIBLE : View.GONE);
+        listView.setAdapter(new WidgetWebhookAdapter(this, events, this::editNewWidget));
     }
 
-    private void editNewWidget(WebhookEvent event) {
+    private void editNewWidget(Event event) {
         widgetEditor.launch(WidgetEditorActivity.newWidgetIntent(this, mAppWidgetId, event.getId()));
-    }
-
-    private void showMaxNumberLayout(int maxNumberOfWidgets) {
-        setTitle(R.string.configureWidgetActivity_explanation_limitReached);
-
-        ListView listView = findViewById(R.id.widget_listview);
-        listView.setVisibility(View.GONE);
-
-        TextView maxNumberOfWidgetsTextView = findViewById(R.id.maxNumberOfWidgets);
-        maxNumberOfWidgetsTextView.setVisibility(View.VISIBLE);
-
-        String text = getString(R.string.configureWidgetActivity_dialog_limit_reached_widgets_message1, maxNumberOfWidgets);
-        text = text.concat("\n\n" + getString(R.string.configureWidgetActivity_dialog_limit_reached_widgets_message2));
-        text = text.concat("\n" + getString(R.string.configureWidgetActivity_dialog_limit_reached_widgets_message3));
-        text = text.concat("\n" + getString(R.string.configureWidgetActivity_dialog_limit_reached_widgets_message4));
-        text = text.concat("\n\n" + getString(R.string.configureWidgetActivity_dialog_limit_reached_widgets_message5));
-        maxNumberOfWidgetsTextView.setText(text);
-    }
-
-    private boolean hitVersionLimits() {
-
-        List<String> ownedProducts = purchaseUtil.getListOfOwnedProducts();
-        int numberOfWidgets = new WidgetUtil(this).getNumberOfWidgets();
-
-        if (
-                ownedProducts.isEmpty() &&
-                        numberOfWidgets >= PurchaseUtil.PRODUCT_ADFREE_MAX_WIDGETS) {
-            showMaxNumberLayout(PurchaseUtil.PRODUCT_ADFREE_MAX_WIDGETS);
-            return true;
-        } else if (ownedProducts.contains(PurchaseUtil.PRODUCT_ID_FULL)) {
-            return false;
-        } else if (
-                ownedProducts.contains(PurchaseUtil.PRODUCT_ID_PRO) &&
-                        numberOfWidgets == PurchaseUtil.PRODUCT_PRO_MAX_WIDGETS) {
-            showMaxNumberLayout(PurchaseUtil.PRODUCT_PRO_MAX_WIDGETS);
-            // Within the limits of pro
-            return true;
-        } else if (
-                ownedProducts.contains(PurchaseUtil.PRODUCT_ID_PLUS) &&
-                        numberOfWidgets == PurchaseUtil.PRODUCT_PLUS_MAX_WIDGETS) {
-            showMaxNumberLayout(PurchaseUtil.PRODUCT_PLUS_MAX_WIDGETS);
-            // Within the limits of pro
-            return true;
-        } else if (
-                ownedProducts.contains(PurchaseUtil.PRODUCT_ID_AD_FREE) &&
-                        numberOfWidgets == PurchaseUtil.PRODUCT_ADFREE_MAX_WIDGETS) {
-            showMaxNumberLayout(PurchaseUtil.PRODUCT_ADFREE_MAX_WIDGETS);
-            // Within the limits of pro
-            return true;
-        }
-        return false;
     }
 }

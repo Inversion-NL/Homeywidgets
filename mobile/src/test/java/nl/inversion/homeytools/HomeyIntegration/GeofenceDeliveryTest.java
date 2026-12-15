@@ -243,6 +243,22 @@ public class GeofenceDeliveryTest {
         assertEquals("synced", state.status(now));
     }
 
+    /** Only fresh observations from the current monitor are shown in the overview. */
+    @Test public void overviewPresenceRequiresFreshCurrentMonitor() {
+        configure(true);
+        assertTrue(state.knownPresence("monitor", now).isEmpty());
+
+        observe(A, "inside");
+        observe(B, "outside");
+        String before = state.json().toString();
+        assertEquals("inside", state.knownPresence("monitor", now).get(A));
+        assertEquals("outside", state.knownPresence("monitor", now).get(B));
+        assertTrue(state.knownPresence("previous-monitor", now).isEmpty());
+        assertTrue(state.knownPresence(null, now).isEmpty());
+        assertTrue(state.knownPresence("monitor", now + 60 * 60_000L).isEmpty());
+        assertEquals(before, state.json().toString());
+    }
+
     /** Prepares identical local metadata for both generations. */
     private void configure(boolean sharing) {
         state.configure(binding, sharing, Arrays.asList(

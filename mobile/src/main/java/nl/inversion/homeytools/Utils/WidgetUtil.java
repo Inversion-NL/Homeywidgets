@@ -111,8 +111,8 @@ public class WidgetUtil {
     private void saveWidgets(List<WidgetInfo> widgetInfoList) {
         Timber.d("Saving %d widgets", widgetInfoList.size());
         Gson gson = new Gson();
-        String jsonWebhookEvents = gson.toJson(widgetInfoList);
-        editor.putString(PREF_WIDGETS_LIST, jsonWebhookEvents);
+        String jsonEvents = gson.toJson(widgetInfoList);
+        editor.putString(PREF_WIDGETS_LIST, jsonEvents);
         editor.apply();
     }
 

@@ -45,11 +45,11 @@ public class WearHelper {
         this.context = context.getApplicationContext();
     }
 
-    public void syncWebhookEvents(String serializedEvents) {
-        PutDataMapRequest request = PutDataMapRequest.create(Constants.WEAR.PATH.WEBHOOK_EVENTS);
+    public void syncEvents(String serializedEvents) {
+        PutDataMapRequest request = PutDataMapRequest.create(Constants.WEAR.PATH.EVENTS);
         request.getDataMap().putString(Constants.WEAR.DATA.WEBHOOK_LIST, serializedEvents);
         Wearable.getDataClient(context).putDataItem(request.asPutDataRequest().setUrgent())
-                .addOnFailureListener(error -> Timber.w(error, "Could not publish webhook events to Wear OS"));
+                .addOnFailureListener(error -> Timber.w(error, "Could not publish events to Wear OS"));
     }
 
     public Task<String> findWatchToRecommend(String currentOffer) {

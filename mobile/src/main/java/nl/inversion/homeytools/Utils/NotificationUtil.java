@@ -9,7 +9,7 @@ import android.graphics.BitmapFactory;
 
 import androidx.core.app.NotificationCompat;
 
-import nl.inversion.homeytools.WebhookEvent.WebhookEventList;
+import nl.inversion.homeytools.Events.EventList;
 import nl.inversion.homeytools.R;
 
 @SuppressWarnings({"RedundantSuppression"})
@@ -54,12 +54,12 @@ public class NotificationUtil {
         CreateChannel(CHANNEL_ID, PRIORITY.DEFAuLT, context);
 
         PendingIntent pendingIntent = PendingIntent.getActivity(context, 0,
-                new Intent(context, WebhookEventList.class)
+                new Intent(context, EventList.class)
                         .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE);
 
         PendingIntent pendingCloseIntent = PendingIntent.getActivity(context, 0,
-                new Intent(context, WebhookEventList.class)
+                new Intent(context, EventList.class)
                         .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
                         .setAction(NOTIFICATION_CLOSE_ACTION),
                 PendingIntent.FLAG_IMMUTABLE);

@@ -1,6 +1,5 @@
 <resources>
     <string name="geofenceEditor_title_addLocation">"Locatie toevoegen"</string>
-    <string name="geofenceEditor_webhookEventPicker_title">"Selecteer webhook event(s)"</string>
     <string name="geofenceEditor_message_geofence_noName">"Deze goefence moet een naam hebben"</string>
     <string name="geofenceEditor_dialog_deleteLocation_title">"Verwijder locatie?"</string>
     <string name="geofenceEditor_dialog_deleteLocation_message">"Weet je zeker dat je deze locatie wilt verwijderen?"</string>

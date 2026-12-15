@@ -1,0 +1,4 @@
+<resources>
+    <dimen name="geofence_map_height">144dp</dimen>
+    <dimen name="geofence_map_padding">24dp</dimen>
+</resources>

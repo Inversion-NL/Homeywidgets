@@ -7,7 +7,7 @@ import nl.inversion.homeytools.R;
 public class Welcome1 extends Fragment {
 
     public Welcome1() {
-        super(R.layout.fragment_welcome1);
+        super(R.layout.fragment_welcome_welcome_homey_tools);
     }
 
     static Welcome1 newInstance() {

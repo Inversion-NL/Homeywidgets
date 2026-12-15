@@ -20,7 +20,7 @@
     <string name="batteryStatus_charger_wireless">Wireless</string>
     <string name="batteryStatus_charger_dock">Dock</string>
     <string name="batteryStatus_update_interval_title">Battery update interval</string>
-    <string name="batteryStatus_update_interval_summary">How often battery information is collected</string>
+    <string name="sync_update_interval_summary">How often phone information is collected and send to Homey</string>
     <string name="mainActivity_battery_status">Battery</string>
     <string name="mainActivity_battery_status_summary">Battery information</string>
     <string name="batteryStatus_item_health">Battery health</string>

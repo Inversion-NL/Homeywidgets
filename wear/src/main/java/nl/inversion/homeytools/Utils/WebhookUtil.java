@@ -12,13 +12,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import nl.inversion.api.Containers.WebhookEvent;
+import nl.inversion.api.Containers.Event;
 
 /** Validates and stores webhook snapshots synced from the phone. */
 public class WebhookUtil {
 
     private static final String TAG = "WearWebhookUtil";
-    private static final String PREF_WEBHOOK_EVENTS = "pref_webhook_events";
+    private static final String PREF_EVENTS = "pref_webhook_events";
     private final SharedPreferences sharedPrefs;
     private final Gson gson = new Gson();
 
@@ -34,8 +34,8 @@ public class WebhookUtil {
      * Reads the locally stored webhook list.
      * @return a mutable list, empty if no valid snapshot is stored
      */
-    public List<WebhookEvent> getWebhookEvents() {
-        WebhookEvent[] events = readEvents(sharedPrefs.getString(PREF_WEBHOOK_EVENTS, null));
+    public List<Event> getEvents() {
+        Event[] events = readEvents(sharedPrefs.getString(PREF_EVENTS, null));
         return events == null ? new ArrayList<>() : new ArrayList<>(Arrays.asList(events));
     }
 
@@ -43,9 +43,9 @@ public class WebhookUtil {
      * Checks whether a valid snapshot has been stored, including an empty webhook list.
      * @return whether local preferences contain a valid webhook snapshot
      */
-    public boolean hasSyncedWebhookEvents() {
-        return sharedPrefs.contains(PREF_WEBHOOK_EVENTS)
-                && readEvents(sharedPrefs.getString(PREF_WEBHOOK_EVENTS, null)) != null;
+    public boolean hasSyncedEvents() {
+        return sharedPrefs.contains(PREF_EVENTS)
+                && readEvents(sharedPrefs.getString(PREF_EVENTS, null)) != null;
     }
 
     /**
@@ -54,15 +54,15 @@ public class WebhookUtil {
      * @param onlyIfMissing whether to retain an existing valid snapshot
      * @return whether the stored snapshot changed
      */
-    public boolean saveSyncedWebhookEvents(String serializedEvents, boolean onlyIfMissing) {
+    public boolean saveSyncedEvents(String serializedEvents, boolean onlyIfMissing) {
         if (readEvents(serializedEvents) == null) return false;
 
         synchronized (WebhookUtil.class) {
-            String previous = sharedPrefs.getString(PREF_WEBHOOK_EVENTS, null);
+            String previous = sharedPrefs.getString(PREF_EVENTS, null);
             if (serializedEvents.equals(previous) || (onlyIfMissing && readEvents(previous) != null)) {
                 return false;
             }
-            sharedPrefs.edit().putString(PREF_WEBHOOK_EVENTS, serializedEvents).apply();
+            sharedPrefs.edit().putString(PREF_EVENTS, serializedEvents).apply();
             return true;
         }
     }
@@ -72,10 +72,10 @@ public class WebhookUtil {
      * @param serializedEvents JSON webhook list, or {@code null} if absent
      * @return the decoded events, or {@code null} if absent or invalid
      */
-    private WebhookEvent[] readEvents(String serializedEvents) {
+    private Event[] readEvents(String serializedEvents) {
         if (serializedEvents == null) return null;
         try {
-            return gson.fromJson(serializedEvents, WebhookEvent[].class);
+            return gson.fromJson(serializedEvents, Event[].class);
         } catch (JsonParseException error) {
             Log.w(TAG, "Invalid webhook list");
             return null;

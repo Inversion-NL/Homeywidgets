@@ -184,9 +184,16 @@ public class GeoUtil {
         return builder.build();
     }
 
-    /** Returns the explicit user consent for bound Homey geofence REST sharing. */
+    /**
+     * Returns whether geofence sharing is active.
+     *
+     * <p>Geofence REST synchronization is mandatory for the bound Homey integration; there is no
+     * user-facing sharing switch. The geofencing master switch still controls monitoring.</p>
+     *
+     * @return always {@code true} when the integration is queried
+     */
     public boolean isGeofenceRestSharingEnabled() {
-        return prefs.getBoolean(GeofenceRestIntegration.PREF_SHARING, false);
+        return true;
     }
 
     /** Returns the selected offline event lifetime in milliseconds, constrained to one hour. */

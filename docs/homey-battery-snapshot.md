@@ -10,6 +10,8 @@ This is unpublished Android work based on `dev` at `d9f99f3`. GitHub `dev` conta
 
 In **Tools → Battery**, use the individual phone switches and save with the toolbar checkmark. The existing Tools collection switch remains a prerequisite. The automatic upload switch grants ongoing permission, starts off for new installations, and controls a single WorkManager schedule. Choose **Extended battery snapshot** explicitly. Existing users retain Legacy battery percentage until they choose extended mode. The automatic route and interval stay independent of the manual test controls. A manual live snapshot asks for consent to send once. The metric-status request only runs from the manual button.
 
+The dashboard favorite **Sync now** requests a one-time local battery refresh when collection is enabled and asks the existing automatic Homey worker to run under its current consent and route. WorkManager coalesces repeated requests. The dashboard confirms the request, while the synchronization card shows the upload result.
+
 Extended mode sends one protected POST to `/v1/battery/snapshot`. Status reads use protected GET `/v1/battery/status`. Both use the verified HTTPS origin, the existing Athom Apps-control key, the existing single phone's pairing UUID and the same app prefix. Keystore encryption, no-backup storage, platform TLS and disabled redirects still apply. The local preview omits the phone and message IDs. The diagnostics contain validated metric names/states and fixed error codes. Simulation uses a fictional reading and a separate transport, state and counters, with no live credentials or requests.
 
 ## Mapping
@@ -47,7 +49,7 @@ Aggregates are bounded and persist per route outside backups. WorkManager counts
 - `gradlew.bat :mobile:assembleDebug :mobile:assembleDebugAndroidTest :mobile:testDebugUnitTest :mobile:lintDebug --offline` passed. The mobile build also compiles its shared webhook dependency.
 - The full Android 17 emulator suite passed via ADB with 17 tests. It covered individual and bundled mapping, units, enums, null and disabled payloads, strict receipts, duplicate and retry behavior, expiry, partial/uncertain errors, 401/403, 404, 429 and offline recovery using controlled transports. WorkManager ran the legacy and extended simulation paths with a single periodic registration. Tests also checked saved-state reload, withdrawal preparation, mode compatibility and persistent counters.
 - An initial emulator instrumentation run stopped before reporting tests. A second run completed with three Espresso focus failures while the emulator System UI was unresponsive. Closing that system dialog restored focus and the full unchanged suite passed on rerun.
-- The Tools, Battery, Geofences and Webhook events screens opened in an emulator navigation smoke test. This did not exercise a live geofence transition or webhook send.
+- The Tools, Battery, Geofences and Events screens opened in an emulator navigation smoke test. This did not exercise a live geofence transition or webhook send.
 - A persistent-state reload in instrumentation is separate from an actual phone reboot. The Galaxy Z Fold 7 checks below, actual Homey traffic, Homey Flows/Insights, long-running scheduling, and live relay throttling still require physical validation. No Homey app or firmware was installed or changed by this Android task.
 
 ## Release privacy review

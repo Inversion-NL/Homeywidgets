@@ -60,13 +60,21 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <CheckBox
+            <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/enabled"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="16dp"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
                 android:text="@string/geofenceEditor_checkboxEnabled_text"
-                app:layout_constraintEnd_toEndOf="@+id/geofence_name_input"
-                app:layout_constraintStart_toStartOf="@+id/geofence_name_input"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="?attr/colorPrimary"
+                android:textStyle="bold"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
             <TextView
@@ -76,6 +84,7 @@
                 android:layout_marginTop="8dp"
                 android:layout_marginStart="16dp"
                 android:text="@string/geofenceEditor_name_header_text"
+                android:textColor="?attr/colorPrimary"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintBottom_toBottomOf="@+id/geofence_name_input"
                 app:layout_constraintTop_toTopOf="@+id/geofence_name_input"
@@ -88,6 +97,8 @@
                 android:layout_marginStart="45dp"
                 android:ems="10"
                 android:hint="@string/geofenceEditor_nameInput_hint"
+                android:textColor="?attr/colorPrimary"
+                android:textColorHint="?attr/colorSecondary"
                 android:importantForAutofill="no"
                 android:inputType="textCapSentences|textAutoCorrect"
                 android:maxLines="1"
@@ -101,26 +112,30 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:text="@string/geofenceEditor_radiusText_text"
+                android:textColor="?attr/colorPrimary"
                 app:layout_constraintBottom_toBottomOf="@+id/seekBar"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="@+id/seekBar" />
 
             <SeekBar
                 android:id="@+id/seekBar"
-                android:layout_width="192dp"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="33dp"
                 android:layout_marginTop="10dp"
                 android:max="500"
                 app:layout_constraintStart_toEndOf="@+id/geofence_radius_header"
+                app:layout_constraintEnd_toStartOf="@id/geofence_radius_value"
                 app:layout_constraintTop_toBottomOf="@+id/geofence_name_input" />
 
             <TextView
                 android:id="@+id/geofence_radius_value"
+                android:textColor="?attr/colorPrimary"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:layout_constraintBottom_toBottomOf="@+id/seekBar"
-                app:layout_constraintStart_toEndOf="@+id/seekBar"
+                android:layout_marginEnd="16dp"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="@+id/seekBar"
                 tools:text="300" />
 

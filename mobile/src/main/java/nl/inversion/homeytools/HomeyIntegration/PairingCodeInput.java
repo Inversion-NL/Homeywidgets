@@ -3,10 +3,17 @@ package nl.inversion.homeytools.HomeyIntegration;
 import android.content.Context;
 import android.text.InputFilter;
 import android.text.InputType;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 
+import androidx.appcompat.app.AlertDialog;
+
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.function.Consumer;
 
@@ -30,19 +37,35 @@ public final class PairingCodeInput {
 
     /** Requests the bearer credential separately from the owner pairing code. */
     public static void key(Context context, Consumer<String> submit) {
-        EditText key = new EditText(context);
-        key.setHint(R.string.homey_key);
-        key.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        key.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO);
-        key.setSaveEnabled(false);
-        new MaterialAlertDialogBuilder(context).setTitle(R.string.homey_key).setView(key)
+        View content = LayoutInflater.from(context).inflate(R.layout.dialog_homey_api_key, null);
+        TextInputLayout field = content.findViewById(R.id.homey_key_field);
+        EditText key = content.findViewById(R.id.homey_key_input);
+        AlertDialog dialog = new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.homey_key)
+                .setView(content)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                    String value = key.getText().toString().trim();
-                    key.setText("");
-                    if (value.matches("[!-~]{1,2048}")) submit.accept(value);
-                    else android.widget.Toast.makeText(context, R.string.homey_bad_key, android.widget.Toast.LENGTH_LONG).show();
-                }).show();
+                .setPositiveButton(android.R.string.ok, null)
+                .create();
+        dialog.setOnDismissListener(ignored -> key.setText(""));
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        }
+        key.requestFocus();
+        dialog.show();
+        View confirm = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        confirm.setOnClickListener(view -> {
+            String value = key.getText().toString().trim();
+            if (!value.matches("[!-~]{1,2048}")) {
+                field.setError(context.getString(R.string.homey_bad_key));
+                return;
+            }
+            key.setText("");
+            dialog.dismiss();
+            submit.accept(value);
+        });
+        key.setOnEditorActionListener((view, action, event) ->
+                action == EditorInfo.IME_ACTION_DONE && confirm.performClick());
     }
 
     /** Sends the entered text to the same handler used after scanning. */

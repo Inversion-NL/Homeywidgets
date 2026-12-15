@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 import nl.inversion.api.Containers.Webhook;
-import nl.inversion.api.Containers.WebhookEvent;
+import nl.inversion.api.Containers.Event;
 import nl.inversion.api.HomeyWebhookConnector;
 import nl.inversion.homeytools.R;
 import nl.inversion.homeytools.Utils.WebhookUtil;
@@ -196,10 +196,10 @@ public class WebhookEditor extends AppCompatActivity {
             return;
         }
 
-        List<WebhookEvent> events = webhookUtil.getWebhookEventsByWebhookId(webhook.getId());
+        List<Event> events = webhookUtil.getEventsByWebhookId(webhook.getId());
         if (!events.isEmpty()) {
             StringBuilder message = new StringBuilder(getString(R.string.webhookEditor_in_use));
-            for (WebhookEvent event : events) message.append("\n• ").append(event.getName());
+            for (Event event : events) message.append("\n• ").append(event.getName());
             new AlertDialog.Builder(this)
                     .setMessage(message.toString())
                     .setPositiveButton(R.string.yes, null)

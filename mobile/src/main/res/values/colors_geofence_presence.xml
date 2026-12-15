@@ -1,0 +1,4 @@
+<resources>
+    <color name="geofence_presence_inside_container">#D7EFD9</color>
+    <color name="geofence_presence_inside_text">#145C22</color>
+</resources>

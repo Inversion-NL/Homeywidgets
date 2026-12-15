@@ -4,54 +4,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <PreferenceCategory
-        android:title="@string/settingsActivity_category_geofence_title">
-
-        <SwitchPreferenceCompat
-            android:key="pref_geofenceEnabled"
-            android:title="@string/settingsActivity_category_geofence_enableGeofencingSwitch_title"
-            android:summary="@string/settingsActivity_category_geofence_enableGeofencingSwitch_summary"
-            android:defaultValue="false" />
-
-        <SwitchPreferenceCompat
-            android:key="pref_geofenceRestSharing"
-            android:title="@string/settingsActivity_category_geofence_restSharing_title"
-            android:summary="@string/settingsActivity_category_geofence_restSharing_summary"
-            android:defaultValue="false" />
-
-        <ListPreference
-            android:key="pref_geofenceRestTtlMinutes"
-            android:title="@string/geofence_rest_ttl"
-            android:defaultValue="5"
-            app:useSimpleSummaryProvider="true" />
+        android:title="@string/settingsActivity_category_app_title">
 
         <Preference
-            android:key="pref_geofenceRestStatus"
-            android:title="@string/geofence_rest_status"
-            android:selectable="false" />
-
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:title="@string/homey_sync_settings_category">
-
-
-        <ListPreference
-            android:key="pref_battery_status_interval_minutes"
-            android:title="@string/homey_sync_settings_interval"
-            android:summary="@string/batteryStatus_update_interval_summary"
-            android:entries="@array/battery_update_interval_entries"
-            android:entryValues="@array/battery_update_interval_values"
-            android:defaultValue="15" />
-
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:key="pref_wear_install"
-        android:title="@string/wear_settings_category"
-        app:isPreferenceVisible="false" />
-
-    <PreferenceCategory
-        android:title="@string/settingsActivity_category_app_title">
+            android:key="pref_homey_connection"
+            android:title="@string/homey_title"
+            android:summary="@string/homey_summary" />
 
         <Preference
             android:key="pref_githubReport"
@@ -70,31 +28,62 @@
             android:entryValues="@array/theme_mode_values"
             android:defaultValue="system" />
 
-        <Preference
-            android:key="pref_permissions"
-            android:title="@string/settingsActivity_category_permissions_appPermission_title" />
-
         <SwitchPreferenceCompat
             android:key="pref_privacy_disableAnalytics"
-            android:title="@string/settingsActivity_app_disableAnalytics_title"
-            android:summary="@string/settingsActivity_app_disableAnalytics_summary"
-            android:defaultValue="false"/>
+            android:title="@string/settingsActivity_app_enableAnalytics_title"
+            android:summary="@string/settingsActivity_app_enableAnalytics_summary"
+            android:defaultValue="true"/>
 
         <Preference
             android:key="pref_privacy_statement"
-            android:title="@string/settingsActivity_app_privacyStatement_title" />
+            android:title="@string/settingsActivity_app_privacyStatement_title"
+            android:summary="@string/settingsActivity_app_privacyStatement_summary" />
 
         <Preference
             android:key="pref_app_buildVersion"
             android:title="@string/settingsActivity_app_build_title"
             android:summary="v0.0.0"/>
 
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/settingsActivity_category_geofence_title">
+
+        <SwitchPreferenceCompat
+            android:key="pref_geofenceEnabled"
+            android:title="@string/settingsActivity_category_geofence_enableGeofencingSwitch_title"
+            android:summary="@string/settingsActivity_category_geofence_enableGeofencingSwitch_summary"
+            android:defaultValue="false" />
+
+        <ListPreference
+            android:key="pref_geofenceRestTtlMinutes"
+            android:title="@string/geofence_rest_ttl"
+            android:defaultValue="5"
+            app:useSimpleSummaryProvider="true" />
 
         <Preference
-            android:key="pref_homey_connection"
-            android:title="@string/homey_title"
-            android:summary="@string/homey_summary" />
+            android:key="pref_geofenceRestStatus"
+            android:title="@string/geofence_rest_status"
+            android:selectable="false" />
 
     </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/homey_sync_settings_category">
+
+        <ListPreference
+            android:key="pref_battery_status_interval_minutes"
+            android:title="@string/homey_sync_settings_interval"
+            android:summary="@string/sync_update_interval_summary"
+            android:entries="@array/battery_update_interval_entries"
+            android:entryValues="@array/battery_update_interval_values"
+            android:defaultValue="15" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="pref_wear_install"
+        android:title="@string/wear_settings_category"
+        app:isPreferenceVisible="false" />
 
 </androidx.preference.PreferenceScreen>

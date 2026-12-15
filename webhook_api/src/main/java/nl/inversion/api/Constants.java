@@ -18,8 +18,8 @@ public class Constants {
             String DATA_UPDATED = "data_updated";
         }
         interface PATH {
-            String WEBHOOK_EVENTS = "/webhookEvents";
-            String WEBHOOK_EVENTS_REQUEST = "/webhookEvents/request";
+            String EVENTS = "/webhookEvents";
+            String EVENTS_REQUEST = "/webhookEvents/request";
             String WEBHOOK_START = "/webhookStart";
             String BATTERY_STATUS = "/wearBatteryStatus";
         }

@@ -20,7 +20,7 @@
     <string name="batteryStatus_charger_wireless">Draadloos</string>
     <string name="batteryStatus_charger_dock">Dock</string>
     <string name="batteryStatus_update_interval_title">Batterij-interval</string>
-    <string name="batteryStatus_update_interval_summary">Hoe vaak de batterijgegevens worden opgehaald</string>
+    <string name="sync_update_interval_summary">Hoe vaak de telefoon gegevens worden opgehaald en verstuurd naar Homey</string>
     <string name="mainActivity_battery_status">Batterij</string>
     <string name="mainActivity_battery_status_summary">Batterijgegevens</string>
     <string name="batteryStatus_item_health">Batterijgezondheid</string>

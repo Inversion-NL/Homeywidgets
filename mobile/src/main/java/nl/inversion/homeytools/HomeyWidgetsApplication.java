@@ -1,11 +1,11 @@
 package nl.inversion.homeytools;
 
+import android.app.Application;
 import android.preference.PreferenceManager;
 
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.multidex.MultiDexApplication;
 
-public class HomeyWidgetsApplication extends MultiDexApplication {
+public class HomeyWidgetsApplication extends Application {
 
     public static final String PREF_THEME_MODE = "pref_themeMode";
     public static final String THEME_MODE_LIGHT = "light";

@@ -13,6 +13,8 @@ Run broader UI and real Homey integration tests, background/geofence and battery
 ## Implementation status
 This is a policy, not an implemented test suite or CI gate. Add automated Gradle/CI enforcement incrementally. Verify local Codex subagent support; otherwise report fallback.
 
+For geofence REST behavior, run `gradlew.bat :mobile:testDebugUnitTest --tests "*GeofenceDeliveryTest"`. See [geofence verification](geofences.md#android-implementation-and-verification) for the local results and pending physical acceptance.
+
 
 ## Manual Homey REST PoC verification
 
@@ -26,7 +28,3 @@ Both routes used the same user-created Homey API key with `homey.app.control`. T
 The project owner subsequently reported successful manual phone battery uploads over both Local HTTPS and Athom relay. This is manual validation. Background scheduling, recovery and Flow effects require separate validation.
 
 See [Automatic Homey battery uploads](homey-automatic-battery-poc.md) for the background PoC and the 24–48 hour device test.
-
-## Android geofence REST verification
-
-For geofence REST behavior, run `gradlew.bat :mobile:testDebugUnitTest --tests "*GeofenceDeliveryTest"`. See [geofence verification](geofences.md#android-implementation-and-verification) for the local results and pending physical acceptance.

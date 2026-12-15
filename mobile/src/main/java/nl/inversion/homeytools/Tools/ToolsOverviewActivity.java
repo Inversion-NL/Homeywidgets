@@ -23,6 +23,15 @@ public final class ToolsOverviewActivity extends AppCompatActivity {
         WindowInsetsUtil.applySystemBarInsets(this);
         if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
+        SwitchCompat androidAutoSwitch = findViewById(R.id.tools_android_auto_enabled);
+        android.content.SharedPreferences preferences =
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(this);
+        androidAutoSwitch.setChecked(preferences.getBoolean(AndroidAutoActivity.ENABLED, false));
+        androidAutoSwitch.setOnCheckedChangeListener((button, checked) ->
+                preferences.edit().putBoolean(AndroidAutoActivity.ENABLED, checked).apply());
+        findViewById(R.id.tools_open_android_auto).setOnClickListener(v ->
+                startActivity(new Intent(this, AndroidAutoActivity.class)));
+
         batterySwitch = findViewById(R.id.tools_battery_enabled);
         findViewById(R.id.tools_open_battery).setOnClickListener(v ->
                 startActivity(new Intent(this, BatteryStatusActivity.class)));

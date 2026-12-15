@@ -3,6 +3,8 @@ package nl.inversion.homeytools.HomeyIntegration;
 import android.content.Context;
 import android.util.AtomicFile;
 
+import androidx.core.content.ContextCompat;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.ExistingWorkPolicy;
 import androidx.work.OneTimeWorkRequest;
@@ -27,6 +29,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.function.LongConsumer;
 
 import nl.inversion.homeytools.BatteryStatus.BatteryMetric;
 import nl.inversion.homeytools.BatteryStatus.BatterySelection;
@@ -111,6 +114,27 @@ public final class AutomaticBatteryUpdates {
     /** Returns effective opt-in, including a pending stop or storage failure. */
     synchronized boolean enabled() {
         return !storageFailed && !optOutPending && state.optBoolean("enabled");
+    }
+
+    /** Refreshes the dashboard timestamp when one of the existing upload jobs changes state. */
+    public static void observeLastLiveSuccess(Context context, LifecycleOwner owner, LongConsumer result) {
+        Context app = context.getApplicationContext();
+        WorkManager.getInstance(app).getWorkInfosByTagLiveData(HomeyBatteryUploadWorker.class.getName())
+                .observe(owner, work -> readLastLiveSuccess(app, result));
+    }
+
+    /** Reads the latest successful real Homey upload off the main thread and returns it on main. */
+    public static void readLastLiveSuccess(Context context, LongConsumer result) {
+        Context app = context.getApplicationContext();
+        CONSENT_WRITES.execute(() -> {
+            AutomaticBatteryUpdates updates = get(app);
+            long lastSuccess;
+            synchronized (updates) {
+                lastSuccess = Math.max(updates.number(Route.LOCAL, "lastSuccess"),
+                        updates.number(Route.RELAY, "lastSuccess"));
+            }
+            ContextCompat.getMainExecutor(app).execute(() -> result.accept(lastSuccess));
+        });
     }
 
     /** Resolves the Tools switch off-thread, reflecting Homey consent once the phone is paired. */
@@ -340,6 +364,12 @@ public final class AutomaticBatteryUpdates {
                 .setInputData(new androidx.work.Data.Builder().putBoolean("boundV1", true).build())
                 .setInitialDelay(interval(), TimeUnit.MINUTES).build();
         work().enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.UPDATE, request);
+    }
+
+    /** Requests an upload from the dashboard through the existing automatic-sharing consent. */
+    public static void requestRunNow(Context context) {
+        Context app = context.getApplicationContext();
+        CONSENT_WRITES.execute(() -> get(app).runNow());
     }
 
     /** Requests at most one immediate background run under the current consent. */

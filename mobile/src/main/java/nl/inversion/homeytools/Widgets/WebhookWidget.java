@@ -15,7 +15,7 @@ import androidx.core.content.ContextCompat;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import nl.inversion.api.Containers.WebhookEvent;
+import nl.inversion.api.Containers.Event;
 import nl.inversion.homeytools.Services.SendWebhookIntentService;
 import nl.inversion.homeytools.Utils.WebhookUtil;
 import nl.inversion.homeytools.Utils.WidgetUtil;
@@ -42,16 +42,16 @@ public class WebhookWidget extends AppWidgetProvider {
         WidgetInfo widgetInfo = widgetUtil.getWidgetById(appWidgetId);
         if (widgetInfo != null) {
 
-            WebhookEvent webhookEvent =
-                    new WebhookUtil(context).getWebhookEventById(widgetInfo.getWebhookId());
+            Event event =
+                    new WebhookUtil(context).getEventById(widgetInfo.getWebhookId());
 
-            if (webhookEvent != null) {
+            if (event != null) {
                 WidgetAppearance appearance = widgetInfo.getAppearance();
                 if (appearance == null) appearance = WidgetRenderer.defaultAppearance();
                 PendingIntent send = getPendingSelfIntent(context, ACTION_WIDGET_SEND_WEBHOOK, appWidgetId);
-                RemoteViews wide = WidgetRenderer.create(context, webhookEvent,
-                        webhookEvent.getDescription(), appearance, send);
-                RemoteViews compact = WidgetRenderer.compact(context, webhookEvent, appearance, send);
+                RemoteViews wide = WidgetRenderer.create(context, event,
+                        event.getDescription(), appearance, send);
+                RemoteViews compact = WidgetRenderer.compact(context, event, appearance, send);
 
                 RemoteViews views;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

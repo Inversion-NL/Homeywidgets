@@ -30,22 +30,22 @@ import java.util.List;
 import java.util.Random;
 
 import nl.inversion.api.Constants;
-import nl.inversion.api.Containers.WebhookEvent;
+import nl.inversion.api.Containers.Event;
 import nl.inversion.homeytools.Battery.WearBatteryStatusWorker;
 import nl.inversion.homeytools.Utils.Confirmation_dialog;
 import nl.inversion.homeytools.Utils.WebhookUtil;
-import nl.inversion.homeytools.WebhookEvents.WearWebhookEventAdapter;
+import nl.inversion.homeytools.Events.WearEventAdapter;
 
 /**
- * Displays the watch's synced webhook events and sends selected events to the paired phone.
+ * Displays the watch's synced events and sends selected events to the paired phone.
  */
 public class MainActivity extends FragmentActivity implements
-        WearWebhookEventAdapter.AdapterCallback {
+        WearEventAdapter.AdapterCallback {
 
     private static final String TAG = "WearMainActivity";
     private WebhookUtil webhookUtil;
-    private boolean loadingWebhookEvents;
-    private WearWebhookEventAdapter webhookAdapter;
+    private boolean loadingEvents;
+    private WearEventAdapter webhookAdapter;
 
     @SuppressWarnings("FieldCanBeLocal")
     private final int RESULT_CONFIRMATION_DIALOG = 1;
@@ -82,17 +82,17 @@ public class MainActivity extends FragmentActivity implements
                         new IntentFilter(Constants.WEAR.INTENT.DATA_UPDATED)
                 );
 
-        restoreWebhookEventsIfMissing();
+        restoreEventsIfMissing();
         setItemsToTheAdapter();
     }
 
     /** Attempts to restore a missing local webhook list from the latest Data Layer snapshot. */
-    private void restoreWebhookEventsIfMissing() {
-        if (loadingWebhookEvents || webhookUtil.hasSyncedWebhookEvents()) return;
-        loadingWebhookEvents = true;
+    private void restoreEventsIfMissing() {
+        if (loadingEvents || webhookUtil.hasSyncedEvents()) return;
+        loadingEvents = true;
 
-        Uri webhookEventsUri = Uri.parse("wear://*" + Constants.WEAR.PATH.WEBHOOK_EVENTS);
-        Wearable.getDataClient(this).getDataItems(webhookEventsUri, DataClient.FILTER_LITERAL)
+        Uri eventsUri = Uri.parse("wear://*" + Constants.WEAR.PATH.EVENTS);
+        Wearable.getDataClient(this).getDataItems(eventsUri, DataClient.FILTER_LITERAL)
                 .addOnSuccessListener(items -> {
                     try {
                         for (DataItem item : items) {
@@ -103,19 +103,19 @@ public class MainActivity extends FragmentActivity implements
                     } finally {
                         items.release();
                     }
-                    requestWebhookEventsFromPhone();
+                    requestEventsFromPhone();
                 })
-                .addOnFailureListener(error -> requestWebhookEventsFromPhone());
+                .addOnFailureListener(error -> requestEventsFromPhone());
     }
 
     /** Requests a webhook snapshot from connected nodes if no valid local copy exists. */
-    private void requestWebhookEventsFromPhone() {
-        if (isDestroyed() || webhookUtil.hasSyncedWebhookEvents()) {
+    private void requestEventsFromPhone() {
+        if (isDestroyed() || webhookUtil.hasSyncedEvents()) {
             finishWebhookLoading();
             return;
         }
         Wearable.getNodeClient(this).getConnectedNodes().addOnSuccessListener(nodes -> {
-            if (isDestroyed() || webhookUtil.hasSyncedWebhookEvents() || nodes.isEmpty()) {
+            if (isDestroyed() || webhookUtil.hasSyncedEvents() || nodes.isEmpty()) {
                 finishWebhookLoading();
                 return;
             }
@@ -123,7 +123,7 @@ public class MainActivity extends FragmentActivity implements
             List<Task<byte[]>> requests = new ArrayList<>();
             for (Node node : nodes) {
                 Task<byte[]> request = Wearable.getMessageClient(this)
-                        .sendRequest(node.getId(), Constants.WEAR.PATH.WEBHOOK_EVENTS_REQUEST, new byte[0]);
+                        .sendRequest(node.getId(), Constants.WEAR.PATH.EVENTS_REQUEST, new byte[0]);
                 request.addOnSuccessListener(response ->
                                 restoreSnapshot(new String(response, StandardCharsets.UTF_8)))
                         .addOnFailureListener(error -> Log.d(TAG, "Could not request the webhook list", error));
@@ -139,15 +139,15 @@ public class MainActivity extends FragmentActivity implements
      * @return whether the snapshot was saved
      */
     private boolean restoreSnapshot(String events) {
-        if (!webhookUtil.saveSyncedWebhookEvents(events, true)) return false;
+        if (!webhookUtil.saveSyncedEvents(events, true)) return false;
         finishWebhookLoading();
         return true;
     }
 
     /** Clears the loading state and refreshes the screen if the activity still exists. */
     private void finishWebhookLoading() {
-        if (!loadingWebhookEvents) return;
-        loadingWebhookEvents = false;
+        if (!loadingEvents) return;
+        loadingEvents = false;
         if (!isDestroyed()) setItemsToTheAdapter();
     }
 
@@ -167,23 +167,23 @@ public class MainActivity extends FragmentActivity implements
         // Improves performance because we know changes in content do not change the layout size of
         // the RecyclerView.
         wrv.setHasFixedSize(true);
-        webhookAdapter = new WearWebhookEventAdapter(this, this,
+        webhookAdapter = new WearEventAdapter(this, this,
                 () -> startActivity(new Intent(this, WearSettingsActivity.class)));
         wrv.setAdapter(webhookAdapter);
     }
 
     /** Refreshes the webhook rows and updates the loading and empty states. */
     private void setItemsToTheAdapter() {
-        webhookAdapter.setItems(webhookUtil.getWebhookEvents(), loadingWebhookEvents);
+        webhookAdapter.setItems(webhookUtil.getEvents(), loadingEvents);
     }
 
     /**
-     * Requests that the phone run the selected webhook event.
-     * @param webhookEvent the selected event
+     * Requests that the phone run the selected event.
+     * @param event the selected event
      */
     @Override
-    public void onItemClicked(WebhookEvent webhookEvent) {
-        startWebhookOnPhone(webhookEvent.getId());
+    public void onItemClicked(Event event) {
+        startWebhookOnPhone(event.getId());
     }
 
     private final BroadcastReceiver messageReceiver = new BroadcastReceiver() {
@@ -200,7 +200,7 @@ public class MainActivity extends FragmentActivity implements
             //noinspection SwitchStatementWithTooFewBranches
             switch (message) {
                 case Constants.BROADCAST.MESSAGE.DATA_UPDATED:
-                    loadingWebhookEvents = false;
+                    loadingEvents = false;
                     setItemsToTheAdapter();
                     break;
             }
@@ -209,7 +209,7 @@ public class MainActivity extends FragmentActivity implements
 
     /**
      * Posts an urgent Data Layer item requesting execution of a webhook on the phone.
-     * @param id identifier of the webhook event to run
+     * @param id identifier of the event to run
      */
     private void startWebhookOnPhone(String id) {
 

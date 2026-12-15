@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import nl.inversion.api.Containers.Webhook;
-import nl.inversion.api.Containers.WebhookEvent;
+import nl.inversion.api.Containers.Event;
 import nl.inversion.api.HomeyWebhookConnector;
 import nl.inversion.api.HomeyWebhookErrorUtil;
 import nl.inversion.homeytools.R;
@@ -48,12 +48,12 @@ public class WidgetListActivity extends AppCompatActivity {
 
     private void loadWidgetEvents() {
         for (WidgetInfo widget : new WidgetUtil(this).getWidgets()) {
-            WebhookEvent event = webhookUtil.getWebhookEventById(widget.getWebhookId());
+            Event event = webhookUtil.getEventById(widget.getWebhookId());
             if (event != null) widgetEvents.add(new WidgetEntry(widget.getId(), event));
         }
     }
 
-    private void sendEvent(WebhookEvent event) {
+    private void sendEvent(Event event) {
         Webhook webhook = webhookUtil.getWebhookById(event.getWebhookId());
         if (webhook == null) {
             DialogUtil.simpleAlertDialog(
@@ -93,9 +93,9 @@ public class WidgetListActivity extends AppCompatActivity {
 
     private static final class WidgetEntry {
         final int widgetId;
-        final WebhookEvent event;
+        final Event event;
 
-        WidgetEntry(int widgetId, WebhookEvent event) {
+        WidgetEntry(int widgetId, Event event) {
             this.widgetId = widgetId;
             this.event = event;
         }
@@ -126,7 +126,7 @@ public class WidgetListActivity extends AppCompatActivity {
                     ? inflater.inflate(R.layout.row_dashboard_widget, parent, false)
                     : convertView;
             WidgetEntry widget = getItem(position);
-            WebhookEvent event = widget.event;
+            Event event = widget.event;
             ((TextView) card.findViewById(R.id.widget_event_name)).setText(event.getName());
             ((TextView) card.findViewById(R.id.widget_event_description)).setText(event.getDescription());
             View send = card.findViewById(R.id.button_sendWebhook);

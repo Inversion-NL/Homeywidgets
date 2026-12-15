@@ -6,7 +6,7 @@ import android.content.Intent;
 import androidx.core.app.NotificationCompat;
 
 import nl.inversion.api.Containers.Webhook;
-import nl.inversion.api.Containers.WebhookEvent;
+import nl.inversion.api.Containers.Event;
 import nl.inversion.api.HomeyWebhookConnector;
 import nl.inversion.homeytools.R;
 import nl.inversion.homeytools.Utils.NotificationUtil;
@@ -54,12 +54,12 @@ public class SendWebhookIntentService extends IntentService {
     protected void sendWebhookRequest(String webhookId) {
 
         WebhookUtil webhookUtil = new WebhookUtil(getApplicationContext());
-        WebhookEvent webhookEvent = webhookUtil.getWebhookEventById(webhookId);
-        Webhook webhook = webhookEvent == null
+        Event event = webhookUtil.getEventById(webhookId);
+        Webhook webhook = event == null
                 ? null
-                : webhookUtil.getWebhookById(webhookEvent.getWebhookId());
+                : webhookUtil.getWebhookById(event.getWebhookId());
 
-        HomeyWebhookConnector.sendTextWebhook(webhook, webhookEvent, new HomeyWebhookConnector.Callback() {
+        HomeyWebhookConnector.sendTextWebhook(webhook, event, new HomeyWebhookConnector.Callback() {
             @Override
             public void result(String result) {
                 // TODO Do something with result

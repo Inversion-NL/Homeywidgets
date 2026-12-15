@@ -125,7 +125,13 @@
     <string name="homey_integration_saved">Verbinding ingesteld</string>
     <string name="homey_integration_mode">Verbindingsmodus</string>
     <string name="homey_integration_automatic">Automatisch</string>
-    <string name="homey_integration_active">Actieve route</string>
+    <string name="homey_integration_active">Laatst geslaagde route</string>
+    <string name="homey_integration_key_saved">Opgeslagen · niet gecontroleerd</string>
+    <string name="homey_integration_pair_saved">Koppeling opgeslagen op deze telefoon. Kies Verbinding testen om te controleren of Homey de koppeling nog accepteert.</string>
+    <string name="homey_integration_pair_confirmed">Koppeling bevestigd door Homey</string>
+    <string name="homey_integration_pair_rejected">Homey accepteert deze koppeling niet meer. Heb je de telefoon uit Homey verwijderd? Voeg hem opnieuw toe in Homey en kies Koppeling herstellen met de nieuwe code.</string>
+    <string name="homey_integration_binding_rejected">Homey heeft de telefoonkoppeling geweigerd.</string>
+    <string name="homey_integration_timeout">Homey reageerde niet op tijd. De koppeling kon niet worden gecontroleerd.</string>
     <string name="homey_integration_test">Verbinding testen</string>
     <string name="homey_integration_auth">Authenticatie</string>
     <string name="homey_integration_status">Status</string>

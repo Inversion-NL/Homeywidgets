@@ -18,7 +18,7 @@
     <string name="webhookEditor_new_title">Add webhook</string>
     <string name="webhookEditor_edit_title">Edit webhook</string>
     <string name="webhookEditor_add_webhook">Add webhook</string>
-    <string name="webhookEditor_in_use">This webhook is used by these webhook events:</string>
+    <string name="webhookEditor_in_use">This webhook is used by these events:</string>
     <string name="webhookEditor_test">Test webhook</string>
     <string name="webhookEditor_test_success">Webhook test succeeded (HTTP %1$d)</string>
     <string name="webhookEditor_test_failed">Webhook test failed (HTTP %1$d)</string>

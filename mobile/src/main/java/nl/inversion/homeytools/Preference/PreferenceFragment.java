@@ -46,7 +46,6 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
     // Compile-time constants so they can be used as switch case labels
     private static final String PREF_NOTIFICATION_SOUND = SharedPrefHelper.PREF_NOTIFICATION_SOUND;
     private static final String PREF_GEOFENCE_ENABLED = GeoUtil.PREF_GEOFENCE_ENABLED;
-    private static final String PREF_APP_PERMISSIONS = "pref_permissions";
     private static final String PREF_PRIVACY_STATEMENT = "pref_privacy_statement";
     private static final String PREF_APP_BUILD_VERSION = "pref_app_buildVersion";
     private static final String PREF_THEME_MODE = "pref_themeMode";
@@ -75,7 +74,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         wearHelper = new WearHelper(requireContext());
 
         handleGeofenceEnable();
-        handleGeofenceRestSharing();
+        handleGeofenceRestSettings();
         handleBatteryStatus();
         handleDarkTheme();
         setAppVersion();
@@ -131,17 +130,8 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         }
     }
 
-    /** Connects consent and TTL preferences to the geofence outbox and status summary. */
-    private void handleGeofenceRestSharing() {
-        SwitchPreferenceCompat sharing = findPreference(GeofenceRestIntegration.PREF_SHARING);
-        if (sharing != null) {
-            sharing.setOnPreferenceChangeListener((preference, value) -> {
-                android.content.Context app = requireContext().getApplicationContext();
-                new android.os.Handler(android.os.Looper.getMainLooper()).post(
-                        () -> GeofenceRestIntegration.onConsentChanged(app, (Boolean) value));
-                return true;
-            });
-        }
+    /** Connects the TTL preference and delivery status to the geofence REST integration. */
+    private void handleGeofenceRestSettings() {
         ListPreference ttl = findPreference(GeofenceRestIntegration.PREF_TTL);
         if (ttl != null) {
             String[] values = {"1", "5", "15", "30", "60"};
@@ -217,9 +207,6 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
                 return true;
             case PREF_NOTIFICATION_SOUND:
                 return showNotificationSoundPicker();
-            case PREF_APP_PERMISSIONS:
-                permissionUtil.openApplicationSettings();
-                return true;
             case PREF_PRIVACY_STATEMENT: {
                 String url = "https://github.com/Inversion-NL/PrivacyPolicy/blob/master/README.md";
                 Intent i = new Intent(Intent.ACTION_VIEW);

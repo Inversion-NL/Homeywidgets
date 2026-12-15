@@ -15,7 +15,7 @@ import java.nio.charset.StandardCharsets;
 
 import nl.inversion.api.Constants;
 import nl.inversion.api.Containers.Webhook;
-import nl.inversion.api.Containers.WebhookEvent;
+import nl.inversion.api.Containers.Event;
 import nl.inversion.api.HomeyWebhookConnector;
 import nl.inversion.homeytools.Utils.WebhookUtil;
 import timber.log.Timber;
@@ -42,16 +42,16 @@ public class DataLayerListenerService extends WearableListenerService {
 
     @Override
     public Task<byte[]> onRequest(@NonNull String nodeId, @NonNull String path, @NonNull byte[] request) {
-        if (!Constants.WEAR.PATH.WEBHOOK_EVENTS_REQUEST.equals(path)) {
+        if (!Constants.WEAR.PATH.EVENTS_REQUEST.equals(path)) {
             return super.onRequest(nodeId, path, request);
         }
-        String events = new WebhookUtil(this).getAllWebhookEventsAsSerial();
+        String events = new WebhookUtil(this).getAllEventsAsSerial();
         return Tasks.forResult(events.getBytes(StandardCharsets.UTF_8));
     }
 
     private void sendMessage(String id) {
         WebhookUtil webhookUtil = new WebhookUtil(this);
-        WebhookEvent event = webhookUtil.getWebhookEventById(id);
+        Event event = webhookUtil.getEventById(id);
         Webhook webhook = event == null ? null : webhookUtil.getWebhookById(event.getWebhookId());
         HomeyWebhookConnector.sendTextWebhook(webhook, event, new HomeyWebhookConnector.Callback() {
             @Override

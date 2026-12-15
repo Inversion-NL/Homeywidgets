@@ -13,7 +13,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import nl.inversion.api.Containers.Webhook;
-import nl.inversion.api.Containers.WebhookEvent;
+import nl.inversion.api.Containers.Event;
 
 public final class HomeyWebhookConnector {
 
@@ -36,18 +36,18 @@ public final class HomeyWebhookConnector {
 
     public static void sendTextWebhook(
             Webhook webhook,
-            WebhookEvent webhookEvent,
+            Event event,
             Callback callback) {
         if (callback == null) {
             throw new IllegalArgumentException("Webhook callback cannot be null");
         }
-        if (webhook == null || webhookEvent == null) {
+        if (webhook == null || event == null) {
             MAIN_HANDLER.post(() -> callback.error(
-                    new IllegalStateException("Webhook or webhook event not found")));
+                    new IllegalStateException("Webhook or event not found")));
             return;
         }
 
-        String url = AthomUrl.constructWebhookUrl(webhook, webhookEvent);
+        String url = AthomUrl.constructWebhookUrl(webhook, event);
         NETWORK_EXECUTOR.execute(() -> {
             try {
                 String result = postEmpty(url);

@@ -15,4 +15,14 @@
     <string name="tools_battery_choose">Save a selection of battery measurements for each device.</string>
     <string name="tools_battery_saved">Battery selections saved.</string>
     <string name="tools_battery_temperature">%1$.1f °C / %2$.1f °F</string>
+    <string name="tools_android_auto_title" translatable="false">Android Auto</string>
+    <string name="tools_android_auto_description">Current projection status</string>
+    <string name="tools_android_auto_enable">Detect Android Auto connection</string>
+    <string name="tools_android_auto_hint">Shows the status on this phone while the status screen is open.</string>
+    <string name="tools_android_auto_disabled">Detection is off. Enable it in Tools to see the status.</string>
+    <string name="tools_android_auto_checking">Checking Android Auto connection…</string>
+    <string name="tools_android_auto_connected">Connected to Android Auto</string>
+    <string name="tools_android_auto_disconnected">Android Auto is disconnected</string>
+    <string name="tools_android_auto_native">Android Automotive OS is running on this device</string>
+    <string name="tools_android_auto_unknown">Android Auto connection status is unavailable</string>
 </resources>

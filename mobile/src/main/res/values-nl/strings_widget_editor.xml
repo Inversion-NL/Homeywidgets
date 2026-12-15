@@ -5,7 +5,7 @@
     <string name="widget_editor_appearance">Weergave</string>
     <string name="widget_editor_transparency">Achtergrondtransparantie</string>
     <string name="widget_editor_description">Toon beschrijving</string>
-    <string name="widget_editor_description_unavailable">Dit webhook-event heeft geen beschrijving.</string>
+    <string name="widget_editor_description_unavailable">Dit event heeft geen beschrijving.</string>
     <string name="widget_editor_style">Stijl van verzendknop</string>
     <string name="widget_editor_preset">Kleurenschema</string>
     <string name="widget_editor_save">Wijzigingen opslaan</string>

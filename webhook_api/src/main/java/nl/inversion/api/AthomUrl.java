@@ -3,7 +3,7 @@ package nl.inversion.api;
 import java.util.UUID;
 
 import nl.inversion.api.Containers.Webhook;
-import nl.inversion.api.Containers.WebhookEvent;
+import nl.inversion.api.Containers.Event;
 
 @SuppressWarnings("HardCodedStringLiteral")
 public final class AthomUrl {
@@ -18,7 +18,7 @@ public final class AthomUrl {
     private AthomUrl() {
     }
 
-    public static String constructWebhookUrl(Webhook webhook, WebhookEvent event) {
+    public static String constructWebhookUrl(Webhook webhook, Event event) {
         StringBuilder url = new StringBuilder(WEBHOOK_URL)
                 .append(webhook.getWebhookId())
                 .append(TOKEN).append(webhook.getToken())

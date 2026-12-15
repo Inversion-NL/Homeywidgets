@@ -8,11 +8,18 @@
     <string name="welcome_prepare_setup">Open the app and follow its setup instructions</string>
     <string name="welcome_prepare_return">Return here to continue</string>
     <string name="welcome_connect">Connect to Homey</string>
-    <string name="welcome_phone_qr">Add an Android phone in Homey, then scan the QR code that Homey shows.</string>
+    <string name="welcome_phone_qr">Add an Android phone in Homey and scan the QR code. Then enter your Homey API key.</string>
     <string name="welcome_relay_address">Official Athom relay HTTPS address</string>
-    <string name="welcome_relay_explanation">This step connects through Athom relay.</string>
     <string name="welcome_relay_verified">The relay connection works. Scan the owner QR to pair this phone.</string>
     <string name="welcome_step_1" translatable="false">1</string>
     <string name="welcome_step_2" translatable="false">2</string>
     <string name="welcome_step_3" translatable="false">3</string>
+    <string name="welcome_step_4" translatable="false">4</string>
+    <string name="welcome_local_network_title">Connect over your local network</string>
+    <string name="welcome_local_network_explanation">Allow access so Homey Tools can connect directly to Homey on your local network. Android calls this permission “Nearby devices”. Without access, you can only pair or connect through the Athom servers on internet. That will always require internet access.</string>
+    <string name="welcome_local_network_give">Give permission</string>
+    <string name="welcome_local_network_granted">Local network access granted</string>
+    <string name="welcome_local_network_settings">Open Android settings</string>
+    <string name="welcome_troubleshooting">Troubleshooting</string>
+    <string name="welcome_test_connection">Test connection</string>
 </resources>

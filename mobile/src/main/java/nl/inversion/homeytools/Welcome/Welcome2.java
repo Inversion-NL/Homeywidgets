@@ -7,7 +7,7 @@ import nl.inversion.homeytools.R;
 public final class Welcome2 extends Fragment {
     /** Loads the preparation page layout. */
     public Welcome2() {
-        super(R.layout.fragment_welcome2);
+        super(R.layout.fragment_welcome_prepare_homey);
     }
 
     /** Creates the preparation page for the pager adapter. */

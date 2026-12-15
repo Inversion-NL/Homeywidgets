@@ -30,7 +30,8 @@ public class SharedPrefHelper {
     private final String PREF_FIRST_START = "pref_isFirstStart";
 
     private final String PREF_PRIVACY_ANALYTICS_DISABLED = "pref_privacy_disableAnalytics";
-    private final String PREF_WEBHOOK_EVENT_GEOFENCE_NOTICE_SHOWN = "pref_webhook_event_geofence_notice_shown";
+    private final String PREF_EVENT_GEOFENCE_NOTICE_SHOWN = "pref_webhook_event_geofence_notice_shown";
+    private static final String PREF_GEOFENCE_MAP_EXPANDED = "pref_geofence_map_expanded";
 
     /** Creates a helper connected to the app's default shared preferences. */
     @SuppressLint("CommitPrefEdits")
@@ -91,14 +92,14 @@ public class SharedPrefHelper {
         editor.apply();
     }
 
-    /** Returns whether the first-webhook-event geofence notice has been shown. */
-    public boolean isWebhookEventGeofenceNoticeShown() {
-        return prefs.getBoolean(PREF_WEBHOOK_EVENT_GEOFENCE_NOTICE_SHOWN, false);
+    /** Returns whether the first-event geofence notice has been shown. */
+    public boolean isEventGeofenceNoticeShown() {
+        return prefs.getBoolean(PREF_EVENT_GEOFENCE_NOTICE_SHOWN, false);
     }
 
-    /** Stores whether the first-webhook-event geofence notice has been shown. */
-    public void setWebhookEventGeofenceNoticeShown(boolean shown) {
-        editor.putBoolean(PREF_WEBHOOK_EVENT_GEOFENCE_NOTICE_SHOWN, shown);
+    /** Stores whether the first-event geofence notice has been shown. */
+    public void setEventGeofenceNoticeShown(boolean shown) {
+        editor.putBoolean(PREF_EVENT_GEOFENCE_NOTICE_SHOWN, shown);
         editor.apply();
     }
 
@@ -128,8 +129,7 @@ public class SharedPrefHelper {
             return Collections.singletonList(new DashboardFavorite(
                     1,
                     DashboardFavorite.TYPE_REFRESH,
-                    context.getString(R.string.mainActivity_refresh_now) + "\n"
-                            + context.getString(R.string.mainActivity_refresh_coming_soon),
+                    context.getString(R.string.mainActivity_refresh_now),
                     null));
         }
 
@@ -176,8 +176,19 @@ public class SharedPrefHelper {
         }
     }
 
+    /** Returns whether the geofence map overview is expanded. */
+    public boolean isGeofenceMapOverviewExpanded() {
+        return prefs.getBoolean(PREF_GEOFENCE_MAP_EXPANDED, true);
+    }
+
+    /** Stores whether the geofence map overview is expanded. */
+    public void setGeofenceMapOverviewExpanded(boolean expanded) {
+        editor.putBoolean(PREF_GEOFENCE_MAP_EXPANDED, expanded);
+        editor.apply();
+    }
+
     /** Returns whether analytics collection has been disabled by the user. */
     public boolean isAnalyticsDisabled() {
-        return prefs.getBoolean(PREF_PRIVACY_ANALYTICS_DISABLED, false);
+        return !prefs.getBoolean(PREF_PRIVACY_ANALYTICS_DISABLED, true);
     }
 }

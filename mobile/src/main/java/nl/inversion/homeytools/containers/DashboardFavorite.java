@@ -3,7 +3,7 @@ package nl.inversion.homeytools.containers;
 /** Stores the data needed to display and perform one dashboard quick action. */
 public class DashboardFavorite {
 
-    public static final String TYPE_WEBHOOK_EVENT = "webhook_event";
+    public static final String TYPE_EVENT = "webhook_event";
     public static final String TYPE_REFRESH = "refresh";
 
     private final int position;
@@ -15,9 +15,9 @@ public class DashboardFavorite {
      * Creates a dashboard favorite.
      *
      * @param position one-based position in the dashboard grid
-     * @param type action type, such as {@link #TYPE_WEBHOOK_EVENT} or {@link #TYPE_REFRESH}
+     * @param type action type, such as {@link #TYPE_EVENT} or {@link #TYPE_REFRESH}
      * @param text label displayed on the quick-action card
-     * @param eventId associated webhook-event ID, or {@code null} for other action types
+     * @param eventId associated event ID, or {@code null} for other action types
      */
     public DashboardFavorite(int position, String type, String text, String eventId) {
         this.position = position;
@@ -41,7 +41,7 @@ public class DashboardFavorite {
         return text;
     }
 
-    /** Returns the associated webhook-event ID, or {@code null} for other action types. */
+    /** Returns the associated event ID, or {@code null} for other action types. */
     public String getEventId() {
         return eventId;
     }

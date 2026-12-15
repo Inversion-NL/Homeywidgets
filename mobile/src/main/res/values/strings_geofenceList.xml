@@ -5,6 +5,10 @@
     <string name="geofenceListActivity_ad_banner" translatable="false">ca-app-pub-8022853989944660/4892031541</string>
     <string name="geofenceListActivity_title">Geofencing</string>
     <string name="geofenceList_toolbar_addGeofence">Add geofence</string>
+    <string name="geofenceList_mapOverview">Map overview</string>
+    <string name="geofenceList_toggleMapOverview">Toggle map overview</string>
+    <string name="geofenceList_fab_add">Add geofence</string>
+    <string name="geofenceList_overflow">Geofence actions</string>
     <string name="geofenceList_noGeofences_explanation">It doesn\'t seem you have any geofences configured yet!</string>
     <string name="geofenceList_noGeofences_buttonAdd">Add geofence</string>
     <string name="geofenceList_message_addGeofencesFirst">Please add a geofences first</string>
@@ -14,4 +18,19 @@
     <string name="geofenceList_dialog_oneOrMoreEnabledGeofences_message1">You have 1 or more enabled geofences but geofencing isn\'t enabled.</string>
     <string name="geofenceList_dialog_oneOrMoreEnabledGeofences_message2">Would you like to enable geofencing?</string>
 
+    <string name="geofenceList_monitoring">Geofencing</string>
+    <string name="geofenceList_yourGeofences">Your geofences</string>
+    <string name="geofenceList_radius">Radius %1$d m</string>
+    <string name="geofenceList_inside">Inside geofence</string>
+    <string name="geofenceList_outside">Outside geofence</string>
+    <string name="geofenceList_searching">Searching…</string>
+    <string name="geofenceList_unknown">Location status unknown</string>
+    <string name="geofenceList_disabled">Disabled</string>
+    <string name="geofenceList_rowActions">Actions for %1$s</string>
+    <string name="geofenceList_expanded">Expanded</string>
+    <string name="geofenceList_collapsed">Collapsed</string>
+    <plurals name="geofenceList_activeCount">
+        <item quantity="one">%d active geofence</item>
+        <item quantity="other">%d active geofences</item>
+    </plurals>
 </resources>

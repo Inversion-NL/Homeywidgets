@@ -3,8 +3,6 @@
     <string name="settingsActivity_category_geofence_title">"Geofencing"</string>
     <string name="settingsActivity_category_geofence_enableGeofencingSwitch_title">"Geofencing"</string>
     <string name="settingsActivity_category_geofence_enableGeofencingSwitch_summary">"In- of uitschakelen geofencing"</string>
-    <string name="settingsActivity_category_geofence_restSharing_title">Geofences delen met Homey</string>
-    <string name="settingsActivity_category_geofence_restSharing_summary">Sta toe dat de gekoppelde Homey geofence-statussen ontvangt</string>
     <string name="settingsActivity_category_geofence_notificationsSwitch_title">"Geofence meldingen"</string>
     <string name="settingsActivity_category_geofence_notificationsSwitch_summary">"Ontvang een melding als je een geofence binnenkomt of verlaat"</string>
     <string name="settingsActivity_category_geofence_notificationsVibrate_title">Trillen</string>
@@ -14,9 +12,10 @@
     <string name="settingsActivity_category_app_title">App</string>
     <string name="settingsActivity_app_darkTheme_title">Thema</string>
     <string name="settingsActivity_app_darkTheme_summary">Kies hoe het uiterlijk van de app wordt bepaald</string>
-    <string name="settingsActivity_app_disableAnalytics_title">Uitschakelen analyse</string>
-    <string name="settingsActivity_app_disableAnalytics_summary">U kunt analyse uitschakelen echter word dit alleen gebruikt om problemen op te lossen</string>
+    <string name="settingsActivity_app_enableAnalytics_title">Analytics inschakelen</string>
+    <string name="settingsActivity_app_enableAnalytics_summary">Anonieme analytics toestaan om problemen op te lossen</string>
     <string name="settingsActivity_app_privacyStatement_title">Privacy statement</string>
+    <string name="settingsActivity_app_privacyStatement_summary">Tik om de link naar het privacybeleid te openen</string>
     <string name="settingsActivity_app_build_title">Build versie</string>
     <string name="settingsActivity_app_githubReport_title">Rapporteer probleem/nieuwe functie</string>
     <string name="settingsActivity_app_githubReport_summary">Rapporteer een probleem of doe een aanvraag voor een nieuwe functie</string>

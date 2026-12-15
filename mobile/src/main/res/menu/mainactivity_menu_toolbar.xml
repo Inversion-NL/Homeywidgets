@@ -7,14 +7,9 @@
         android:icon="@drawable/ic_dashboard_settings"
         android:title="@string/mainActivity_toolbar_settings"
         app:showAsAction="always" />
-    <item android:id="@+id/action_purchase"
-        android:title="@string/mainActivity_toolbar_purchase"
-        android:icon="@drawable/ic_money_white_24dp"
-        android:orderInCategory="4"
-        app:showAsAction="ifRoom"/>
     <item android:id="@+id/action_report"
         android:title="@string/report"
-        android:orderInCategory="5"
+        android:orderInCategory="2"
         app:showAsAction="never"/>
 
 </menu>

@@ -125,7 +125,13 @@
     <string name="homey_integration_saved">Connection configured</string>
     <string name="homey_integration_mode">Connection mode</string>
     <string name="homey_integration_automatic">Automatic</string>
-    <string name="homey_integration_active">Active route</string>
+    <string name="homey_integration_active">Last successful route</string>
+    <string name="homey_integration_key_saved">Saved · not checked</string>
+    <string name="homey_integration_pair_saved">Pairing saved on this phone. Use Test connection to check whether Homey still accepts it.</string>
+    <string name="homey_integration_pair_confirmed">Pairing confirmed by Homey</string>
+    <string name="homey_integration_pair_rejected">Homey no longer accepts this pairing. If you removed this phone from Homey, add it again in Homey and use Repair pairing with the new code.</string>
+    <string name="homey_integration_binding_rejected">Homey rejected the phone pairing.</string>
+    <string name="homey_integration_timeout">Homey did not respond in time. The pairing could not be checked.</string>
     <string name="homey_integration_test">Test connection</string>
     <string name="homey_integration_auth">Authentication</string>
     <string name="homey_integration_status">Status</string>

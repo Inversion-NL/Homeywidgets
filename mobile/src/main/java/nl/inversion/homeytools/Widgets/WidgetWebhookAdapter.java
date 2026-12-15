@@ -11,16 +11,16 @@ import android.widget.TextView;
 import java.util.List;
 import java.util.function.Consumer;
 
-import nl.inversion.api.Containers.WebhookEvent;
+import nl.inversion.api.Containers.Event;
 import nl.inversion.homeytools.R;
 
 public class WidgetWebhookAdapter extends BaseAdapter {
     private final Context context;
-    private final List<WebhookEvent> events;
-    private final Consumer<WebhookEvent> onSelect;
+    private final List<Event> events;
+    private final Consumer<Event> onSelect;
 
-    public WidgetWebhookAdapter(Context context, List<WebhookEvent> events,
-            Consumer<WebhookEvent> onSelect) {
+    public WidgetWebhookAdapter(Context context, List<Event> events,
+            Consumer<Event> onSelect) {
         this.context = context;
         this.events = events;
         this.onSelect = onSelect;
@@ -32,7 +32,7 @@ public class WidgetWebhookAdapter extends BaseAdapter {
     }
 
     @Override
-    public WebhookEvent getItem(int position) {
+    public Event getItem(int position) {
         return events.get(position);
     }
 
@@ -46,11 +46,11 @@ public class WidgetWebhookAdapter extends BaseAdapter {
         View view = convertView == null
                 ? LayoutInflater.from(context).inflate(R.layout.row_widget_webhook, parent, false)
                 : convertView;
-        WebhookEvent event = getItem(position);
-        ((TextView) view.findViewById(R.id.webhookEventName)).setText(event.getName());
+        Event event = getItem(position);
+        ((TextView) view.findViewById(R.id.eventName)).setText(event.getName());
 
         CharSequence subtitle = event.getDescription();
-        TextView description = view.findViewById(R.id.webhookEventDescription);
+        TextView description = view.findViewById(R.id.eventDescription);
         description.setText(subtitle);
         description.setVisibility(TextUtils.isEmpty(subtitle) ? View.GONE : View.VISIBLE);
 

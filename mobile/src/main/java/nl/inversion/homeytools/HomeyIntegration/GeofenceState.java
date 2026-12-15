@@ -170,6 +170,25 @@ final class GeofenceState {
         events.add(id, slot);
     }
 
+    /** Reads only fresh reports from the current monitoring generation. */
+    java.util.Map<String, String> knownPresence(String monitor, long now) {
+        java.util.Map<String, String> result = new java.util.HashMap<>();
+        if (monitor == null || monitor.isEmpty() || !monitor.equals(string(data, "monitor"))
+                || !flag(data, "sharing") || flag(data, "revoking")) return result;
+        for (java.util.Map.Entry<String, JsonElement> entry : object(data, "fences").entrySet()) {
+            JsonObject fence = entry.getValue().getAsJsonObject();
+            if (!flag(fence, "enabled")) continue;
+            JsonObject report = object(fence, "report");
+            long reportedAt = number(report, "reportedAt");
+            String state = string(report, "state");
+            if (reportedAt > 0 && reportedAt <= now + 30_000 && now - reportedAt < FRESH_MS
+                    && ("inside".equals(state) || "outside".equals(state))) {
+                result.put(entry.getKey(), state);
+            }
+        }
+        return result;
+    }
+
     /** Updates report time only with trusted recent monitoring, or invalidates to unknown. */
     void refresh(boolean trusted, long now) {
         if (!flag(data, "sharing")) return;

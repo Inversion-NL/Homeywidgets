@@ -2,12 +2,12 @@
 <resources>
     <!-- Widgets -->
     <string name="configureWidgetActivity_toolbar">Create widget</string>
-    <string name="configureWidgetActivity_title">Select a webhook event</string>
+    <string name="configureWidgetActivity_title">Select an event</string>
     <string name="configureWidgetActivity_subtitle">Choose which action should be added as a home screen widget.</string>
-    <string name="configureWidgetActivity_available">Available webhook events</string>
+    <string name="configureWidgetActivity_available">Available events</string>
     <string name="configureWidgetActivity_use">Use for widget</string>
     <string name="configureWidgetActivity_use_named">Use %1$s for widget</string>
-    <string name="configureWidgetActivity_empty">No webhook events are available yet.</string>
+    <string name="configureWidgetActivity_empty">No events are available yet.</string>
     <string name="configureWidgetActivity_geofence">Geofence: %1$s</string>
     <string name="configureWidgetActivity_explanation_limitReached">Limit reached</string>
     <string name="configureWidgetActivity_dialog_limit_reached_widgets_message1">In this version of the app is only %1$d widget available</string>

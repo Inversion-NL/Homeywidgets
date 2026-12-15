@@ -24,7 +24,7 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.radiobutton.MaterialRadioButton;
 import com.google.android.material.slider.Slider;
 
-import nl.inversion.api.Containers.WebhookEvent;
+import nl.inversion.api.Containers.Event;
 import nl.inversion.homeytools.R;
 import nl.inversion.homeytools.Utils.WebhookUtil;
 import nl.inversion.homeytools.Utils.WidgetUtil;
@@ -44,7 +44,7 @@ public final class WidgetEditorActivity extends AppCompatActivity {
 
     private int widgetId;
     private boolean creatingWidget;
-    private WebhookEvent event;
+    private Event event;
     private WidgetUtil widgets;
     private ButtonStyle style;
     private Preset preset;
@@ -76,7 +76,7 @@ public final class WidgetEditorActivity extends AppCompatActivity {
         creatingWidget = getIntent().hasExtra(EXTRA_NEW_EVENT_ID);
         String eventId = creatingWidget ? getIntent().getStringExtra(EXTRA_NEW_EVENT_ID)
                 : widget == null ? null : widget.getWebhookId();
-        event = eventId == null ? null : new WebhookUtil(this).getWebhookEventById(eventId);
+        event = eventId == null ? null : new WebhookUtil(this).getEventById(eventId);
         if (event == null || (creatingWidget && widget != null)) {
             finishMissingWidget();
             return;
@@ -213,7 +213,7 @@ public final class WidgetEditorActivity extends AppCompatActivity {
         if (creatingWidget) {
             WidgetInfo widget = new WidgetInfo(widgetId, event.getId());
             widget.setAppearance(appearance);
-            saved = new WebhookUtil(this).getWebhookEventById(event.getId()) != null
+            saved = new WebhookUtil(this).getEventById(event.getId()) != null
                     && widgets.addWidget(widget);
         } else {
             saved = widgets.updateAppearance(widgetId, appearance);

@@ -1,5 +1,6 @@
 package nl.inversion.homeytools.Welcome;
 
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -19,10 +20,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-/** Presents the three onboarding pages and gates completion on a confirmed pairing. */
+/** Presents the onboarding pages and gates completion on a confirmed pairing. */
 public class WelcomeActivity extends AppCompatActivity {
-
-    private static final int PAGE_COUNT = 3;
 
     /** Wires the pager and its completion state to the Activity-scoped pairing model. */
     @Override
@@ -40,6 +39,10 @@ public class WelcomeActivity extends AppCompatActivity {
         Button next = findViewById(R.id.welcome_next);
         LinearLayout indicator = findViewById(R.id.welcome_indicator);
 
+        boolean showLocalNetworkPage = Build.VERSION.SDK_INT >= 37;
+        int pageCount = showLocalNetworkPage ? 4 : 3;
+        indicator.getChildAt(3).setVisibility(showLocalNetworkPage ? View.VISIBLE : View.GONE);
+
         pager.setAdapter(new FragmentStateAdapter(this) {
             /** Creates the fragment for the requested stage. */
             @NonNull
@@ -51,7 +54,9 @@ public class WelcomeActivity extends AppCompatActivity {
                     case 1:
                         return Welcome2.newInstance();
                     case 2:
-                        return Welcome3.newInstance();
+                        return showLocalNetworkPage ? new WelcomeLocalNetwork() : welcome_connect_homey.newInstance();
+                    case 3:
+                        return welcome_connect_homey.newInstance();
                     default:
                         throw new IllegalArgumentException("Invalid welcome page: " + position);
                 }
@@ -60,7 +65,7 @@ public class WelcomeActivity extends AppCompatActivity {
             /** Returns the number of wizard pages. */
             @Override
             public int getItemCount() {
-                return PAGE_COUNT;
+                return pageCount;
             }
         });
 
@@ -93,11 +98,11 @@ public class WelcomeActivity extends AppCompatActivity {
             public void onPageSelected(int position) {
                 previous.setVisibility(position == 0 ? View.INVISIBLE : View.VISIBLE);
                 previous.setText(R.string.welcome_back);
-                next.setEnabled(position != PAGE_COUNT - 1
+                next.setEnabled(position != pageCount - 1
                         || Boolean.TRUE.equals(pairing.welcomeReady().getValue())
                         && !Boolean.TRUE.equals(pairing.welcomeBusy().getValue()));
-                next.setText(position == PAGE_COUNT - 1 ? R.string.welcome_done : R.string.welcome_next);
-                indicator.setContentDescription(getString(R.string.welcome_page_number, position + 1, PAGE_COUNT));
+                next.setText(position == pageCount - 1 ? R.string.welcome_done : R.string.welcome_next);
+                indicator.setContentDescription(getString(R.string.welcome_page_number, position + 1, pageCount));
                 goToPreviousPage.setEnabled(position > 0);
             }
         };
@@ -110,7 +115,7 @@ public class WelcomeActivity extends AppCompatActivity {
         previous.setOnClickListener(view -> pager.setCurrentItem(pager.getCurrentItem() - 1, true));
         next.setOnClickListener(view -> {
             int page = pager.getCurrentItem();
-            if (page == PAGE_COUNT - 1) {
+            if (page == pageCount - 1) {
                 if (Boolean.TRUE.equals(pairing.welcomeReady().getValue())
                         && !Boolean.TRUE.equals(pairing.welcomeBusy().getValue())) finishWelcome();
             } else {

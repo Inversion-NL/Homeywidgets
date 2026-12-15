@@ -45,7 +45,13 @@ public class HomeyConnectionActivityTest {
                 assertEquals(0, brand.getTop());
                 assertEquals(android.view.View.INVISIBLE, activity.findViewById(R.id.welcome_previous).getVisibility());
                 androidx.viewpager2.widget.ViewPager2 pager = activity.findViewById(R.id.welcome_pager);
-                pager.setCurrentItem(2, false);
+                int pageCount = android.os.Build.VERSION.SDK_INT >= 37 ? 4 : 3;
+                assertEquals(pageCount, pager.getAdapter().getItemCount());
+                if (pageCount == 4) {
+                    pager.setCurrentItem(2, false);
+                    assertTrue(activity.findViewById(R.id.welcome_next).isEnabled());
+                }
+                pager.setCurrentItem(pageCount - 1, false);
                 assertFalse(activity.findViewById(R.id.welcome_next).isEnabled());
             });
         }

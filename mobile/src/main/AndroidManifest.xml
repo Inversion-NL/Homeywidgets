@@ -32,7 +32,6 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <uses-permission android:name="com.android.vending.BILLING" />
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
 
     <application
@@ -74,10 +73,6 @@
             android:foregroundServiceType="dataSync"
             tools:ignore="InnerclassSeparator" />
 
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-8022853989944660~3044403887" />
-
         <uses-library
             android:name="org.apache.http.legacy"
             android:required="false" />
@@ -110,6 +105,11 @@
             android:label="@string/tools_title"
             android:parentActivityName=".MainActivity" />
         <activity
+            android:name=".Tools.AndroidAutoActivity"
+            android:exported="false"
+            android:label="@string/tools_android_auto_title"
+            android:parentActivityName=".Tools.ToolsOverviewActivity" />
+        <activity
             android:name=".BatteryStatus.BatteryStatusActivity"
             android:label="@string/batteryStatusActivity_title"
             android:parentActivityName=".Tools.ToolsOverviewActivity"
@@ -135,25 +135,25 @@
         <activity
             android:name=".Preference.SettingsActivity"
             android:label="@string/settingsActivity_title"
-            android:parentActivityName=".WebhookEvent.WebhookEventList"
+            android:parentActivityName=".Events.EventList"
             tools:ignore="InnerclassSeparator">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value="nl.inversion.homeytools.WebhookEvent.WebhookEventList" />
+                android:value="nl.inversion.homeytools.Events.EventList" />
         </activity>
         <activity
-            android:name=".WebhookEvent.WebhookEventList"
-            android:label="@string/webhookEventList_activity_title"
+            android:name=".Events.EventList"
+            android:label="@string/eventList_activity_title"
             android:parentActivityName=".MainActivity"
             tools:ignore="InnerclassSeparator" />
         <activity
-            android:name=".WebhookEvent.WebhookEventEditor"
-            android:label="@string/webhookEventEditor_activity_title"
-            android:parentActivityName=".WebhookEvent.WebhookEventList"
+            android:name=".Events.EventEditor"
+            android:label="@string/eventEditor_activity_title"
+            android:parentActivityName=".Events.EventList"
             tools:ignore="InnerclassSeparator">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
-                android:value="nl.inversion.homeytools.WebhookEvent.WebhookEventList" />
+                android:value="nl.inversion.homeytools.Events.EventList" />
         </activity>
         <activity
             android:name=".Webhook.WebhookEditor"
@@ -201,9 +201,6 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
-        <activity
-            android:name=".Purchase.PurchaseActivity"
-            tools:ignore="InnerclassSeparator" />
 
         <service
             android:name=".Services.DataLayerListenerService"

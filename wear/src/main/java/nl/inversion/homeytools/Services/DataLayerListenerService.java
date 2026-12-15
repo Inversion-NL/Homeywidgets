@@ -29,11 +29,11 @@ public class DataLayerListenerService extends WearableListenerService {
         for (DataEvent event : dataEvents) {
             if (event.getType() != DataEvent.TYPE_CHANGED) continue;
             DataItem item = event.getDataItem();
-            if (!Constants.WEAR.PATH.WEBHOOK_EVENTS.equals(item.getUri().getPath())) continue;
+            if (!Constants.WEAR.PATH.EVENTS.equals(item.getUri().getPath())) continue;
 
             String serializedEvents = DataMapItem.fromDataItem(item).getDataMap()
                     .getString(Constants.WEAR.DATA.WEBHOOK_LIST);
-            if (webhookUtil.saveSyncedWebhookEvents(serializedEvents, false)) {
+            if (webhookUtil.saveSyncedEvents(serializedEvents, false)) {
                 Intent intent = new Intent(Constants.WEAR.INTENT.DATA_UPDATED);
                 intent.putExtra(Constants.BROADCAST.PATH.MESSAGE, Constants.BROADCAST.MESSAGE.DATA_UPDATED);
                 LocalBroadcastManager.getInstance(this).sendBroadcast(intent);

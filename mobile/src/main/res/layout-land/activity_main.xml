@@ -76,6 +76,15 @@
                         android:text="@string/mainActivity_update_manual"
                         android:textColor="@color/color_on_surface_variant"
                         android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/dashboard_last_sync"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="@color/color_on_surface_variant"
+                        android:textSize="12sp"
+                        tools:text="Last sync: 15 minutes ago" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -190,7 +199,7 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_webhook_events"
+                android:id="@+id/card_events"
                 android:layout_marginStart="8dp"
                 android:foreground="?attr/selectableItemBackground"
                 style="@style/dashboard_overview_card_clickable">
@@ -207,7 +216,7 @@
                     <ImageView
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:contentDescription="@string/mainActivity_button_webhookEvents"
+                        android:contentDescription="@string/mainActivity_button_events"
                         android:src="@drawable/ic_dashboard_webhook"
                         app:tint="@color/colorPrimary" />
 
@@ -223,7 +232,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/mainActivity_button_webhookEvents"
+                            android:text="@string/mainActivity_button_events"
                             android:textColor="@color/color_on_surface"
                             android:textSize="15sp"
                             android:textStyle="bold" />

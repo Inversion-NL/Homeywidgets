@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
-import nl.inversion.api.Containers.WebhookEvent;
+import nl.inversion.api.Containers.Event;
 import nl.inversion.homeytools.Utils.SharedPrefHelper;
 import nl.inversion.homeytools.Utils.WebhookUtil;
 import nl.inversion.homeytools.containers.DashboardFavorite;
@@ -44,9 +44,9 @@ public final class FavoriteWebhookShortcutActivity extends MainActivity {
         if (!ACTION_SEND_FAVORITE.equals(intent.getAction())) return;
         String eventId = intent.getStringExtra(EXTRA_EVENT_ID);
         for (DashboardFavorite favorite : new SharedPrefHelper(this).getDashboardFavorites()) {
-            if (DashboardFavorite.TYPE_WEBHOOK_EVENT.equals(favorite.getType())
+            if (DashboardFavorite.TYPE_EVENT.equals(favorite.getType())
                     && eventId != null && eventId.equals(favorite.getEventId())) {
-                WebhookEvent event = new WebhookUtil(this).getWebhookEventById(eventId);
+                Event event = new WebhookUtil(this).getEventById(eventId);
                 if (event != null) {
                     sendFavoriteEvent(event);
                     return;
@@ -62,7 +62,7 @@ public final class FavoriteWebhookShortcutActivity extends MainActivity {
         Context appContext = context.getApplicationContext();
         List<DashboardFavorite> webhookFavorites = new ArrayList<>();
         for (DashboardFavorite favorite : favorites) {
-            if (DashboardFavorite.TYPE_WEBHOOK_EVENT.equals(favorite.getType())) {
+            if (DashboardFavorite.TYPE_EVENT.equals(favorite.getType())) {
                 webhookFavorites.add(favorite);
                 if (webhookFavorites.size() == MAX_FAVORITE_SHORTCUTS) break;
             }

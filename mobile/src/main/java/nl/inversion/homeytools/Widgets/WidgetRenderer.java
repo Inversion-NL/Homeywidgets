@@ -8,7 +8,7 @@ import android.widget.RemoteViews;
 
 import androidx.core.content.ContextCompat;
 
-import nl.inversion.api.Containers.WebhookEvent;
+import nl.inversion.api.Containers.Event;
 import nl.inversion.homeytools.R;
 import nl.inversion.homeytools.containers.WidgetAppearance;
 
@@ -78,13 +78,13 @@ final class WidgetRenderer {
 
     private WidgetRenderer() {}
 
-    static RemoteViews create(Context context, WebhookEvent event, String description,
+    static RemoteViews create(Context context, Event event, String description,
             WidgetAppearance appearance, PendingIntent send) {
         Preset preset = Preset.fromId(appearance.getPreset());
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.webhook_widget_custom);
         applySurface(context, views, appearance, preset);
-        views.setTextViewText(R.id.widget_webhookEventName, event.getName());
-        views.setTextColor(R.id.widget_webhookEventName, color(context, preset.accent));
+        views.setTextViewText(R.id.widget_eventName, event.getName());
+        views.setTextColor(R.id.widget_eventName, color(context, preset.accent));
         views.setTextViewText(R.id.widget_custom_description, description);
         views.setTextColor(R.id.widget_custom_description, color(context, preset.text));
         views.setViewVisibility(R.id.widget_custom_description,
@@ -99,7 +99,7 @@ final class WidgetRenderer {
         return new WidgetAppearance(false, 0, ButtonStyle.CLASSIC.name(), Preset.PURPLE.name());
     }
 
-    static RemoteViews compact(Context context, WebhookEvent event, WidgetAppearance appearance,
+    static RemoteViews compact(Context context, Event event, WidgetAppearance appearance,
             PendingIntent send) {
         Preset preset = Preset.fromId(appearance.getPreset());
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.webhook_widget_compact);

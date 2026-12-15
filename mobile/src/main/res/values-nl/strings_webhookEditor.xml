@@ -16,7 +16,7 @@
     <string name="webhookEditor_new_title">Webhook toevoegen</string>
     <string name="webhookEditor_edit_title">Webhook bewerken</string>
     <string name="webhookEditor_add_webhook">Webhook toevoegen</string>
-    <string name="webhookEditor_in_use">Deze webhook wordt gebruikt door deze webhook events:</string>
+    <string name="webhookEditor_in_use">Deze webhook wordt gebruikt door deze events:</string>
     <string name="webhookEditor_test">Webhook testen</string>
     <string name="webhookEditor_test_success">Webhooktest geslaagd (HTTP %1$d)</string>
     <string name="webhookEditor_test_failed">Webhooktest mislukt (HTTP %1$d)</string>

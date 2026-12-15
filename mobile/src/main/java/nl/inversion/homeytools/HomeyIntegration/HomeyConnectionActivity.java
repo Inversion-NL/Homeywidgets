@@ -67,6 +67,7 @@ public final class HomeyConnectionActivity extends AppCompatActivity {
         LinearLayout phone = card(0);
         title(phone, Build.MODEL);
         TextView paired = line(phone, "");
+        paired.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         action(phone, R.string.homey_integration_repair, true, this::pairingChoices);
 
         LinearLayout sync = card(R.string.homey_integration_sync);
@@ -77,17 +78,37 @@ public final class HomeyConnectionActivity extends AppCompatActivity {
             return true;
         });
 
+        AutomaticBatteryUpdates updates = AutomaticBatteryUpdates.get(this);
+        Runnable renderVerification = () -> {
+            HomeyConnectionModel.Integration info = model.integration.getValue();
+            if (info == null) return;
+            boolean repairRequired = updates.bindingNeedsRepair(LIVE);
+            boolean verified = Boolean.TRUE.equals(model.welcomeReady().getValue());
+            boolean bindingConfirmed = info.paired && verified && !repairRequired && !info.pending;
+            int pairingStatus = R.string.homey_pair_not_bound;
+            if (info.pending) {
+                pairingStatus = R.string.homey_pair_pending;
+            } else if (repairRequired) {
+                pairingStatus = R.string.homey_integration_pair_rejected;
+            } else if (bindingConfirmed) {
+                pairingStatus = R.string.homey_integration_pair_confirmed;
+            } else if (info.paired) {
+                pairingStatus = R.string.homey_integration_pair_saved;
+            }
+            if (!getText(pairingStatus).equals(paired.getText())) paired.setText(pairingStatus);
+            authStatus.setText(info.authFailed ? R.string.homey_auto_auth
+                    : !info.configured ? R.string.homey_integration_missing
+                    : verified ? R.string.homey_integration_verified : R.string.homey_integration_key_saved);
+            statusColor(paired, bindingConfirmed);
+            statusColor(authStatus, verified && info.configured && !info.authFailed);
+        };
         model.integration.observe(this, info -> {
             connected.setText(info.configured ? R.string.homey_integration_saved : R.string.homey_config_required);
             masked.setText(info.maskedKey);
-            authStatus.setText(info.authFailed ? R.string.homey_auto_auth
-                    : info.configured ? R.string.homey_integration_verified : R.string.homey_integration_missing);
-            paired.setText(info.pending ? R.string.homey_pair_pending
-                    : info.paired ? R.string.homey_pair_bound : R.string.homey_pair_not_bound);
-            statusColor(paired, info.paired);
-            statusColor(authStatus, info.configured && !info.authFailed);
+            renderVerification.run();
             replace.setEnabled(info.paired && !model.isBusy());
         });
+        model.welcomeReady().observe(this, verified -> renderVerification.run());
         model.busy.observe(this, busy -> {
             HomeyConnectionModel.Integration info = model.integration.getValue();
             replace.setEnabled(info != null && info.paired && !busy);
@@ -98,10 +119,10 @@ public final class HomeyConnectionActivity extends AppCompatActivity {
             int separator = latest.lastIndexOf('\n');
             connected.setText(separator < 0 ? latest : latest.substring(separator + 1));
         });
-        AutomaticBatteryUpdates updates = AutomaticBatteryUpdates.get(this);
         refresh = new Runnable() {
             /** Refreshes local display state without making a network request. */
             @Override public void run() {
+                renderVerification.run();
                 active.setText(HomeyRoutingTransport.activeLabel());
                 local.setText(routeStatus(HomeyRoutingTransport.localResult()));
                 relay.setText(routeStatus(HomeyRoutingTransport.relayResult()));
