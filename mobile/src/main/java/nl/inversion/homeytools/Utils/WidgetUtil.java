@@ -5,7 +5,8 @@ import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.preference.PreferenceManager;
+
+import androidx.preference.PreferenceManager;
 
 import com.google.gson.Gson;
 
@@ -116,6 +117,7 @@ public class WidgetUtil {
         editor.apply();
     }
 
+    @SuppressWarnings("unused")
     public void removeWidget(WidgetInfo widgetInfo) {
         removeWidgetById(widgetInfo.getId());
     }

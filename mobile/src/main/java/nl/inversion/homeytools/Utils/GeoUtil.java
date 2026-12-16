@@ -8,8 +8,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
-import android.preference.PreferenceManager;
 
+import androidx.preference.PreferenceManager;
 import androidx.core.app.ActivityCompat;
 
 import com.google.android.gms.location.Geofence;

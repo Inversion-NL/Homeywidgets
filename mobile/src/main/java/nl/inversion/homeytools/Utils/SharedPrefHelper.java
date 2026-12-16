@@ -5,7 +5,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.media.RingtoneManager;
 import android.net.Uri;
-import android.preference.PreferenceManager;
+
+import androidx.preference.PreferenceManager;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,6 +28,11 @@ public class SharedPrefHelper {
     private final SharedPreferences prefs;
 
     public static final String PREF_NOTIFICATION_SOUND = "pref_notification_sound";
+    public static final String PREF_THEME_MODE = "pref_themeMode";
+    public static final String THEME_MODE_LIGHT = "light";
+    public static final String THEME_MODE_DARK = "dark";
+    public static final String THEME_MODE_SYSTEM = "system";
+
     private final String PREF_FIRST_START = "pref_isFirstStart";
 
     private final String PREF_PRIVACY_ANALYTICS_DISABLED = "pref_privacy_disableAnalytics";
@@ -89,6 +95,17 @@ public class SharedPrefHelper {
     /** Stores the selected notification sound URI as a string. */
     public void setNotificationSound(String uri) {
         editor.putString(PREF_NOTIFICATION_SOUND, uri);
+        editor.apply();
+    }
+
+    /** Returns the saved theme mode setting. */
+    public String getThemeMode() {
+        return prefs.getString(PREF_THEME_MODE, THEME_MODE_SYSTEM);
+    }
+
+    /** Stores the theme mode setting. */
+    public void setThemeMode(String themeMode) {
+        editor.putString(PREF_THEME_MODE, themeMode);
         editor.apply();
     }
 

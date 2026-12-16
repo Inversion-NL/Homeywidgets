@@ -48,7 +48,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
     private static final String PREF_GEOFENCE_ENABLED = GeoUtil.PREF_GEOFENCE_ENABLED;
     private static final String PREF_PRIVACY_STATEMENT = "pref_privacy_statement";
     private static final String PREF_APP_BUILD_VERSION = "pref_app_buildVersion";
-    private static final String PREF_THEME_MODE = "pref_themeMode";
+    private static final String PREF_THEME_MODE = SharedPrefHelper.PREF_THEME_MODE;
     private static final String PREF_WEAR_INSTALL = "pref_wear_install";
 
     private SharedPrefHelper sharedPrefHelper;
