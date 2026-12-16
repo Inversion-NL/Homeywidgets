@@ -44,6 +44,7 @@ public class EventList extends AppCompatActivity implements HomeyWebhookConnecto
     private EventAdapter adapter;
 
     private final int REQUEST_CODE_WEBHOOK_EDITOR = 999;
+    @SuppressWarnings("FieldCanBeLocal")
     private final int REQUEST_CODE_SETTINGS = 888;
     private WebhookUtil webhookUtil;
     private GeoUtil geoUtil;

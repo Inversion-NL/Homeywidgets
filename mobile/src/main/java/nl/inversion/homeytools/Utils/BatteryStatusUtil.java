@@ -33,7 +33,7 @@ public final class BatteryStatusUtil {
 
     public static void save(Context context, BatteryReading status) {
         android.content.SharedPreferences preferences =
-                android.preference.PreferenceManager.getDefaultSharedPreferences(context);
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
         android.content.SharedPreferences.Editor editor = preferences.edit()
                 .putLong(PREF_TIMESTAMP, status.timestamp)
                 .putInt(PREF_LEVEL, status.level)
@@ -64,7 +64,7 @@ public final class BatteryStatusUtil {
 
     public static BatteryReading readSaved(Context context) {
         android.content.SharedPreferences preferences =
-                android.preference.PreferenceManager.getDefaultSharedPreferences(context);
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
         BatteryReading result = new BatteryReading();
         result.timestamp = preferences.getLong(PREF_TIMESTAMP, 0L);
         result.level = preferences.getInt(PREF_LEVEL, -1);

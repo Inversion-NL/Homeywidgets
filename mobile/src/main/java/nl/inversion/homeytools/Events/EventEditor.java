@@ -38,6 +38,7 @@ public class EventEditor extends AppCompatActivity {
     private ActionBar toolbar;
     private WebhookUtil webhookUtil;
     private List<Webhook> webhooks = new ArrayList<>();
+    @SuppressWarnings("FieldCanBeLocal")
     private ArrayAdapter<String> webhookAdapter;
     private boolean restoringSelection;
 
