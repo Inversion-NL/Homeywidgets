@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="events_refresh">Events vernieuwen</string>
+    <string name="events_loading">Events synchroniseren…</string>
+    <string name="events_your_events">Je events</string>
+    <string name="events_synced">Gesynchroniseerd met Homey</string>
+    <string name="events_offline">Offline · laatste gesynchroniseerde lijst</string>
+    <string name="events_empty">Homey heeft geen events aan deze telefoon toegewezen.</string>
+    <string name="events_sync_failed">Events synchroniseren mislukt</string>
+    <string name="events_sync_retry">Controleer de verbinding en probeer opnieuw te vernieuwen.</string>
+    <string name="events_pair_required">Controleer de koppeling van deze telefoon in de Homey-verbindingsinstellingen.</string>
+    <string name="events_key_required">Controleer de API-sleutel in de Homey-verbindingsinstellingen.</string>
+    <string name="events_unsupported">Events zijn niet beschikbaar op deze Homey. Controleer de Homey Tools-app.</string>
+    <string name="events_send">Verstuur</string>
+    <string name="events_send_named">Verstuur %1$s</string>
+    <string name="events_sending">Versturen…</string>
+    <string name="events_queued">Wachten op nieuwe poging…</string>
+    <string name="events_accepted">Geaccepteerd door Homey. Uitvoering van de Flow is onbevestigd.</string>
+    <string name="events_expired">Verlopen voordat aflevering bevestigd kon worden.</string>
+    <string name="events_partial">Homey meldt een gedeeltelijke overdracht. Controleer Homey voordat je opnieuw verstuurt.</string>
+    <string name="events_unknown">Aflevering is onzeker. Controleer Homey voordat je opnieuw verstuurt.</string>
+    <string name="events_failed">Versturen van dit event is mislukt.</string>
+    <string name="events_queue_full">De wachtrij is vol. Wacht tot een lopend event is afgerond.</string>
+    <string name="events_manage_homey">Beheer events in de Homey Tools-appinstellingen in Homey.</string>
+    <string name="events_dashboard_hint">Toegewezen door Homey</string>
+    <string name="events_legacy_paused">Eventwidgets zijn tijdelijk niet beschikbaar.</string>
+    <string name="events_demo_open">Probeer de Events-demo</string>
+    <string name="events_demo_title">Events · Demo</string>
+    <string name="events_demo_explanation">Gesimuleerde events en verzending. Deze demo gebruikt voorbeeldgegevens.</string>
+    <plurals name="events_available">
+        <item quantity="one">%d beschikbaar event</item>
+        <item quantity="other">%d beschikbare events</item>
+    </plurals>
+    <string name="events_demo_unavailable">De Events-demo is beschikbaar voordat je verbinding maakt met Homey.</string>
+    <string name="events_no_longer_assigned">Homey stelt dit event niet meer beschikbaar aan deze telefoon.</string>
+</resources>

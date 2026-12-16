@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="events_refresh">Refresh Events</string>
+    <string name="events_loading">Syncing Events…</string>
+    <string name="events_your_events">Your events</string>
+    <string name="events_synced">Synced with Homey</string>
+    <string name="events_offline">Offline · showing the last synced list</string>
+    <string name="events_empty">Homey has assigned no events to this phone.</string>
+    <string name="events_sync_failed">Could not sync Events</string>
+    <string name="events_sync_retry">Check the connection and try refreshing.</string>
+    <string name="events_pair_required">Check this phone’s pairing in Homey connection settings.</string>
+    <string name="events_key_required">Check the API key in Homey connection settings.</string>
+    <string name="events_unsupported">Events are unavailable on this Homey. Check the Homey Tools app.</string>
+    <string name="events_send">Send</string>
+    <string name="events_send_named">Send %1$s</string>
+    <string name="events_sending">Sending…</string>
+    <string name="events_queued">Waiting to retry…</string>
+    <string name="events_accepted">Accepted by Homey. Flow execution is unconfirmed.</string>
+    <string name="events_expired">Expired before delivery could be confirmed.</string>
+    <string name="events_partial">Homey reported a partial handoff. Check Homey before sending again.</string>
+    <string name="events_unknown">Delivery is uncertain. Check Homey before sending again.</string>
+    <string name="events_failed">Could not send this event.</string>
+    <string name="events_queue_full">The send queue is full. Wait for a pending event to finish.</string>
+    <string name="events_manage_homey">Manage events in the Homey Tools app settings in Homey.</string>
+    <string name="events_dashboard_hint">Assigned by Homey</string>
+    <string name="events_legacy_paused">Event widgets are temporarily unavailable.</string>
+    <string name="events_demo_open">Try Events demo</string>
+    <string name="events_demo_title">Events · Demo</string>
+    <string name="events_demo_explanation">Simulated events and sending. This demo uses sample data.</string>
+    <plurals name="events_available">
+        <item quantity="one">%d available event</item>
+        <item quantity="other">%d available events</item>
+    </plurals>
+    <string name="events_demo_unavailable">The Events demo is available before connecting to Homey.</string>
+    <string name="events_no_longer_assigned">Homey no longer makes this event available to this phone.</string>
+</resources>

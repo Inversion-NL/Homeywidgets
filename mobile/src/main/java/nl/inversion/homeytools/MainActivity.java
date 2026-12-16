@@ -23,23 +23,14 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
-import nl.inversion.api.Containers.Webhook;
-import nl.inversion.api.Containers.Event;
-import nl.inversion.api.HomeyWebhookConnector;
-import nl.inversion.api.HomeyWebhookErrorUtil;
 import nl.inversion.homeytools.Geofence.GeofenceListActivity;
 import nl.inversion.homeytools.HomeyIntegration.AutomaticBatteryUpdates;
 import nl.inversion.homeytools.Tools.ToolsOverviewActivity;
 import nl.inversion.homeytools.Preference.SettingsActivity;
 import nl.inversion.homeytools.Report.ReportActivity;
-import nl.inversion.homeytools.Utils.UI.DialogUtil;
 import nl.inversion.homeytools.Utils.UI.FavoriteActionsDialog;
 import nl.inversion.homeytools.Utils.BatteryStatusScheduler;
 import nl.inversion.homeytools.Utils.DashboardTips;
@@ -47,10 +38,7 @@ import nl.inversion.homeytools.Utils.GeoUtil;
 import nl.inversion.homeytools.Utils.PermissionUtil;
 import nl.inversion.homeytools.Utils.SharedPrefHelper;
 import nl.inversion.homeytools.Utils.WearHelper;
-import nl.inversion.homeytools.Utils.WidgetUtil;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;
-import nl.inversion.homeytools.Utils.WebhookUtil;
-import nl.inversion.homeytools.Events.EventEditor;
 import nl.inversion.homeytools.Events.EventList;
 import nl.inversion.homeytools.Welcome.WelcomeActivity;
 import nl.inversion.homeytools.Favorites.DashboardFavorite;
@@ -58,12 +46,10 @@ import nl.inversion.homeytools.Favorites.DashboardFavorite;
 public class MainActivity extends AppCompatActivity {
 
     private static final int REQUEST_CODE_WELCOME = 777;
-    private static final int REQUEST_CODE_EVENT_EDITOR = 999;
     private static final int REQUEST_CODE_SETTINGS = 888;
     private DashboardTips.Tip currentTip;
 
     private SharedPrefHelper sharedPrefHelper;
-    private WebhookUtil webhookUtil;
     private PermissionUtil permissionUtil;
     private WearHelper wearHelper;
     private String offeredWatchId;
@@ -79,9 +65,7 @@ public class MainActivity extends AppCompatActivity {
         AutomaticBatteryUpdates.observeLastLiveSuccess(this, this, this::updateLastSyncTime);
 
         sharedPrefHelper = new SharedPrefHelper(this);
-        webhookUtil = new WebhookUtil(this);
         wearHelper = new WearHelper(this);
-        wearHelper.syncEvents(webhookUtil.getAllEventsAsSerial());
         if (savedInstanceState != null) offeredWatchId = savedInstanceState.getString(STATE_OFFERED_WATCH);
         permissionUtil = new PermissionUtil(this, this);
         findViewById(R.id.dashboard_permission_chip).setOnClickListener(v -> {
@@ -179,16 +163,8 @@ public class MainActivity extends AppCompatActivity {
                     R.plurals.mainActivity_geofence_count, activeGeofences, activeGeofences));
         }
 
-        int events = webhookUtil.getEvents().size();
-        ((TextView) findViewById(R.id.dashboard_webhook_count)).setText(
-                getResources().getQuantityString(
-                        R.plurals.mainActivity_event_count, events, events));
-
-        int widgets = new WidgetUtil(this).getNumberOfWidgets();
-        ((TextView) findViewById(R.id.dashboard_widget_count)).setText(
-                getResources().getQuantityString(
-                        R.plurals.mainActivity_widget_count, widgets, widgets));
-
+        ((TextView) findViewById(R.id.dashboard_webhook_count)).setText(R.string.events_dashboard_hint);
+        ((TextView) findViewById(R.id.dashboard_widget_count)).setText(R.string.events_legacy_paused);
         updatePermissionChip();
         updateFavoriteActions();
         updateTipVisibility();
@@ -291,24 +267,15 @@ public class MainActivity extends AppCompatActivity {
 
     private void chooseFavoriteEvents() {
         List<DashboardFavorite> actions = new ArrayList<>();
-        for (Event event : webhookUtil.getEvents()) {
-            if (event.getId() != null) addWebhookFavorite(actions, event);
-        }
         addRefreshFavorite(actions);
 
         FavoriteActionsDialog.show(this, actions, sharedPrefHelper.getDashboardFavorites(), favorites -> {
-            sharedPrefHelper.setDashboardFavorites(favorites);
+            List<DashboardFavorite> saved = new ArrayList<>(sharedPrefHelper.getDashboardFavorites());
+            saved.removeIf(item -> DashboardFavorite.TYPE_REFRESH.equals(item.getType()));
+            saved.addAll(favorites);
+            sharedPrefHelper.setDashboardFavorites(saved);
             updateFavoriteActions();
         });
-    }
-
-    private void addWebhookFavorite(
-            List<DashboardFavorite> favorites, Event event) {
-        favorites.add(new DashboardFavorite(
-                favorites.size() + 1,
-                DashboardFavorite.TYPE_EVENT,
-                event.getName(),
-                event.getId()));
     }
 
     private void addRefreshFavorite(List<DashboardFavorite> favorites) {
@@ -323,35 +290,17 @@ public class MainActivity extends AppCompatActivity {
         GridLayout container = findViewById(R.id.dashboard_favorites_container);
         container.removeAllViews();
 
-        List<Event> events = webhookUtil.getEvents();
-        Map<String, Event> eventsById = new HashMap<>();
-        for (Event event : events) {
-            if (event.getId() != null) eventsById.put(event.getId(), event);
-        }
-
         List<DashboardFavorite> favorites = new ArrayList<>();
-        Set<String> addedEventIds = new HashSet<>();
-
         for (DashboardFavorite favorite : sharedPrefHelper.getDashboardFavorites()) {
-            if (DashboardFavorite.TYPE_EVENT.equals(favorite.getType())) {
-                // The quick action is a webhook
-                Event event = eventsById.get(favorite.getEventId());
-                if (event != null && addedEventIds.add(event.getId())) {
-                    addWebhookFavorite(favorites, event);
-                }
-            } else if (DashboardFavorite.TYPE_REFRESH.equals(favorite.getType())) {
-                // The quick action is a refresh button
+            if (DashboardFavorite.TYPE_REFRESH.equals(favorite.getType())) {
                 addRefreshFavorite(favorites);
+                break;
             }
         }
-        sharedPrefHelper.setDashboardFavorites(favorites);
-        FavoriteWebhookShortcutActivity.publish(this, favorites);
-
+        FavoriteWebhookShortcutActivity.retire(this);
         for (DashboardFavorite favorite : favorites) {
-            Event event = eventsById.get(favorite.getEventId());
-            addFavoriteAction(container, favorite, event);
+            addFavoriteAction(container, favorite);
         }
-
         // Make sure if there is only one card it doesn't take up the whole horizontal space
         if (favorites.size() == 1) {
             View spacer = new View(this);
@@ -376,23 +325,16 @@ public class MainActivity extends AppCompatActivity {
 
     private void addFavoriteAction(
             GridLayout container,
-            DashboardFavorite favorite,
-            Event event) {
+            DashboardFavorite favorite) {
         View card = LayoutInflater.from(this).inflate(
                 R.layout.row_dashboard_favorite, container, false);
         TextView title = card.findViewById(R.id.quick_action_title);
         android.widget.ImageView icon = card.findViewById(R.id.quick_action_icon);
         title.setText(favorite.getText());
 
-        if (DashboardFavorite.TYPE_EVENT.equals(favorite.getType())
-                && event != null) {
-            icon.setImageResource(R.drawable.ic_dashboard_play);
-            card.setOnClickListener(v -> sendFavoriteEvent(event));
-        } else if (DashboardFavorite.TYPE_REFRESH.equals(favorite.getType())) {
-            icon.setImageResource(R.drawable.ic_dashboard_refresh);
-            card.setFocusable(true);
-            card.setOnClickListener(v -> requestFavoriteSync());
-        }
+        icon.setImageResource(R.drawable.ic_dashboard_refresh);
+        card.setFocusable(true);
+        card.setOnClickListener(v -> requestFavoriteSync());
         addActionCardToGrid(container, card);
     }
 
@@ -425,52 +367,8 @@ public class MainActivity extends AppCompatActivity {
         container.addView(card, cardParams);
     }
 
-    final void sendFavoriteEvent(Event event) {
-        Webhook webhook = webhookUtil.getWebhookById(event.getWebhookId());
-        if (webhook == null) {
-            DialogUtil.simpleAlertDialog(
-                    this,
-                    getString(R.string.mainActivity_send_favorite),
-                    getString(R.string.mainActivity_favorite_webhook_missing));
-            return;
-        }
-
-        Toast.makeText(this, R.string.mainActivity_webhook_sending, Toast.LENGTH_SHORT).show();
-        HomeyWebhookConnector.sendTextWebhook(webhook, event, new HomeyWebhookConnector.Callback() {
-            @Override
-            public void result(String result) {
-                String message = HomeyWebhookErrorUtil.getHumanReadableResult(MainActivity.this, result);
-                if ("ok".equals(message)) {
-                    Toast.makeText(MainActivity.this,
-                            getString(R.string.mainActivity_favorite_sent, event.getName()),
-                            Toast.LENGTH_SHORT).show();
-                } else {
-                    DialogUtil.simpleAlertDialog(
-                            MainActivity.this,
-                            getString(R.string.mainActivity_send_favorite),
-                            getString(R.string.mainActivity_favorite_send_failed, message));
-                }
-            }
-
-            @Override
-            public void error(Exception exception) {
-                String message = HomeyWebhookErrorUtil.getHumanReadableError(exception);
-                DialogUtil.simpleAlertDialog(
-                        MainActivity.this,
-                        getString(R.string.mainActivity_send_favorite),
-                        getString(R.string.mainActivity_favorite_send_failed, message));
-            }
-        });
-    }
-
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
-    }
-
-    private void openEventEditor() {
-        Intent intent = new Intent(this, EventEditor.class);
-        intent.putExtra("action", EventEditor.ACTION.ADD);
-        startActivityForResult(intent, REQUEST_CODE_EVENT_EDITOR);
     }
 
     @Override
@@ -484,9 +382,6 @@ public class MainActivity extends AppCompatActivity {
         int itemId = item.getItemId();
         if (itemId == R.id.action_settings) {
             startActivityForResult(new Intent(this, SettingsActivity.class), REQUEST_CODE_SETTINGS);
-            return true;
-        } else if (itemId == R.id.action_add_event) {
-            openEventEditor();
             return true;
         } else if (itemId == R.id.action_report) {
             startActivity(new Intent(this, ReportActivity.class));

@@ -40,7 +40,9 @@ final class HomeySimulationTransport implements HomeyRestClient.Transport {
                 .put("localUrl", JSONObject.NULL).put("cloudUrl", JSONObject.NULL).toString();
     }
 
-    private static final JSONObject METRIC_STATES = new JSONObject();
+    private static final class Metrics {
+        static final JSONObject STATES = new JSONObject();
+    }
 
     /** Returns one fictional battery reading with a fresh epoch timestamp. */
     static BatteryReading reading() {
@@ -66,11 +68,14 @@ final class HomeySimulationTransport implements HomeyRestClient.Transport {
     @Override
     public HomeyRestClient.Reply send(URI origin, String key, HomeyRestClient.Operation operation,
                                       String body, int deadlineMs) {
-        if (!KEY.equals(key)) return new HomeyRestClient.Reply(401, "");
+        if (!KEY.equals(key) || (operation == HomeyRestClient.Operation.EVENTS
+                || operation == HomeyRestClient.Operation.EVENTS_TRIGGER) && !ORIGIN.equals(origin)) {
+            return new HomeyRestClient.Reply(401, "");
+        }
         switch (operation) {
             case INFO:
                 return new HomeyRestClient.Reply(200, "{\"protocolVersion\":1,\"appId\":\"nl.inversion.homeytools\","
-                        + "\"appVersion\":\"0.0.0\",\"homeyId\":\"simulation\",\"features\":[\"poc.echo\"]}");
+                        + "\"appVersion\":\"0.0.0\",\"homeyId\":\"simulation\",\"features\":[\"poc.echo\",\"events.v1\"]}");
             case CLAIM:
             case VALIDATE:
                 return pairing(operation, body);
@@ -81,8 +86,76 @@ final class HomeySimulationTransport implements HomeyRestClient.Transport {
             case SNAPSHOT:
             case STATUS:
                 return snapshot(operation, body);
+            case EVENTS:
+            case EVENTS_TRIGGER:
+                return events(operation, body);
             default:
                 throw new AssertionError(operation);
+        }
+    }
+
+    private static final String DEMO_EVENT = "33333333-3333-4333-8333-333333333333";
+    private static final java.util.Map<String, DemoReceipt> EVENT_RECEIPTS = new java.util.HashMap<>();
+    private static String eventsBinding = "";
+
+    private static final class DemoReceipt {
+        final EventsProtocol.Trigger trigger;
+        final long receivedAt;
+
+        DemoReceipt(EventsProtocol.Trigger trigger, long receivedAt) {
+            this.trigger = trigger;
+            this.receivedAt = receivedAt;
+        }
+    }
+
+    /** Simulates the Events projection and duplicate ACK without touching live state. */
+    private static synchronized HomeyRestClient.Reply events(HomeyRestClient.Operation op, String body) {
+        try {
+            com.google.gson.JsonObject request = EventsProtocol.object(body);
+            if (installation == null) return rejected("BINDING_REQUIRED");
+            PhoneBindingProtocol.Binding binding = new PhoneBindingProtocol.Binding(PHONE, installation, generation);
+            if (!PHONE.equals(EventsProtocol.string(request, "deviceId"))
+                    || !installation.equals(EventsProtocol.string(request, "installationId"))
+                    || generation != EventsProtocol.number(request, "bindingVersion", 1)) {
+                return rejected("BINDING_MISMATCH");
+            }
+            EventsProtocol.checkTuple(request, binding);
+            com.google.gson.JsonObject reply = EventsProtocol.tuple(binding);
+            if (!eventsBinding.equals(reply.toString())) {
+                EVENT_RECEIPTS.clear();
+                eventsBinding = reply.toString();
+            }
+            reply.addProperty("accepted", true);
+            if (op == HomeyRestClient.Operation.EVENTS) {
+                EventsProtocol.exact(request, "protocolVersion", "deviceId", "installationId", "bindingVersion");
+                EventsProtocol.Catalog catalog = new EventsProtocol.Catalog(1,
+                        java.util.Collections.singletonList(new EventsProtocol.Event(DEMO_EVENT, "Demo event", null)));
+                com.google.gson.JsonObject projection = EventsProtocol.catalogJson(catalog);
+                reply.add("catalogRevision", projection.get("catalogRevision"));
+                reply.add("events", projection.get("events"));
+            } else {
+                EventsProtocol.exact(request, "protocolVersion", "deviceId", "installationId", "bindingVersion",
+                        "eventId", "messageId", "occurredAt", "expiresAt");
+                EventsProtocol.Trigger trigger = EventsProtocol.trigger(binding,
+                        EventsProtocol.string(request, "eventId"), EventsProtocol.string(request, "messageId"),
+                        EventsProtocol.number(request, "occurredAt", 1), EventsProtocol.number(request, "expiresAt", 1));
+                long now = System.currentTimeMillis();
+                if (trigger.occurredAt > now + EventsProtocol.WINDOW_MS) return rejected("CLOCK_SKEW");
+                if (trigger.expiresAt <= now) return rejected("EXPIRED");
+                EVENT_RECEIPTS.values().removeIf(receipt -> receipt.trigger.expiresAt <= now);
+                DemoReceipt previous = EVENT_RECEIPTS.get(trigger.messageId);
+                if (previous != null && !previous.trigger.body.equals(trigger.body)) return rejected("MESSAGE_CONFLICT");
+                if (!DEMO_EVENT.equals(trigger.eventId)) return rejected("EVENT_NOT_AVAILABLE");
+                if (previous == null && EVENT_RECEIPTS.size() >= 64) return rejected("CAPACITY");
+                if (previous == null) EVENT_RECEIPTS.put(trigger.messageId, new DemoReceipt(trigger, now));
+                reply.addProperty("eventId", trigger.eventId);
+                reply.addProperty("messageId", trigger.messageId);
+                reply.addProperty("receivedAt", previous == null ? now : previous.receivedAt);
+                reply.addProperty("duplicate", previous != null);
+            }
+            return new HomeyRestClient.Reply(200, reply.toString());
+        } catch (java.io.IOException | RuntimeException invalid) {
+            return rejected("INVALID_REQUEST");
         }
     }
 
@@ -99,7 +172,7 @@ final class HomeySimulationTransport implements HomeyRestClient.Transport {
                     installation = id;
                     message = nextMessage;
                     generation++;
-                    for (Iterator<String> names = METRIC_STATES.keys(); names.hasNext();) {
+                    for (Iterator<String> names = Metrics.STATES.keys(); names.hasNext();) {
                         names.next();
                         names.remove();
                     }
@@ -138,7 +211,7 @@ final class HomeySimulationTransport implements HomeyRestClient.Transport {
             if (operation == HomeyRestClient.Operation.STATUS) {
                 JSONObject statuses = new JSONObject();
                 for (String name : BatterySnapshot.NAMES) {
-                    JSONObject state = METRIC_STATES.optJSONObject(name);
+                    JSONObject state = Metrics.STATES.optJSONObject(name);
                     if (state == null) state = new JSONObject().put("state", "unknown").put("measuredAt", JSONObject.NULL);
                     statuses.put(name, state);
                 }
@@ -177,7 +250,7 @@ final class HomeySimulationTransport implements HomeyRestClient.Transport {
     /** Stores only validated fixture state and timestamp for a recognized metric. */
     private static void state(String name, long when, String state) throws JSONException {
         if (BatterySnapshot.NAMES.contains(name)) {
-            METRIC_STATES.put(name, new JSONObject().put("state", state).put("measuredAt", when));
+            Metrics.STATES.put(name, new JSONObject().put("state", state).put("measuredAt", when));
         }
     }
 }

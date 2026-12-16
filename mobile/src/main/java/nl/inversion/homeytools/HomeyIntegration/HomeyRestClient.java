@@ -51,7 +51,8 @@ final class HomeyRestClient {
         SNAPSHOT("POST", "/v1/battery/snapshot"), STATUS("POST", "/v1/battery/status"),
         ANDROID_AUTO("POST", "/v1/android-auto"),
         GEOFENCE_SYNC("POST", "/v1/geofences/sync"),
-        GEOFENCE_EVENT("POST", "/v1/geofences/event");
+        GEOFENCE_EVENT("POST", "/v1/geofences/event"),
+        EVENTS("POST", "/v1/events"), EVENTS_TRIGGER("POST", "/v1/events/trigger");
 
         final String method;
         final String path;
@@ -71,7 +72,7 @@ final class HomeyRestClient {
         EXPIRED, CLOCK_SKEW, STALE_SAMPLE, MESSAGE_CONFLICT, BUSY, CAPACITY, UPDATE_UNCERTAIN,
         LOCAL_PERMISSION_REQUIRED, PHONE_REQUIRED, BATTERY_UNAVAILABLE, STORAGE_ERROR,
         PARTIAL_UPDATE, PAYLOAD_TOO_LARGE, SCHEMA_NOT_READY, STATE_UNAVAILABLE,
-        RATE_LIMITED, SNAPSHOT_UNSUPPORTED, NOTHING_SELECTED, REVOKED_IN_FLIGHT
+        RATE_LIMITED, SNAPSHOT_UNSUPPORTED, NOTHING_SELECTED, REVOKED_IN_FLIGHT, EVENTS_UNSUPPORTED, EVENT_NOT_AVAILABLE, DISPATCH_UNAVAILABLE, PARTIAL_DISPATCH
     }
 
     /**

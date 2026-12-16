@@ -14,7 +14,6 @@ import com.google.android.gms.tasks.Tasks;
 import com.google.android.gms.wearable.CapabilityClient;
 import com.google.android.gms.wearable.CapabilityInfo;
 import com.google.android.gms.wearable.Node;
-import com.google.android.gms.wearable.PutDataMapRequest;
 import com.google.android.gms.wearable.Wearable;
 
 import java.util.ArrayList;
@@ -43,13 +42,6 @@ public class WearHelper {
 
     public WearHelper(Context context) {
         this.context = context.getApplicationContext();
-    }
-
-    public void syncEvents(String serializedEvents) {
-        PutDataMapRequest request = PutDataMapRequest.create(Constants.WEAR.PATH.EVENTS);
-        request.getDataMap().putString(Constants.WEAR.DATA.WEBHOOK_LIST, serializedEvents);
-        Wearable.getDataClient(context).putDataItem(request.asPutDataRequest().setUrgent())
-                .addOnFailureListener(error -> Timber.w(error, "Could not publish events to Wear OS"));
     }
 
     public Task<String> findWatchToRecommend(String currentOffer) {

@@ -63,8 +63,8 @@
     <string name="mainActivity_refresh_disabled">Battery updates are disabled in Tools.</string>
 
     <string name="mainActivity_tip_title">Tip</string>
-    <string name="mainActivity_tip_widgets">Use widgets to run your favorite actions directly from your home screen.</string>
-    <string name="mainActivity_tip_edit_favorites">Change quick actions by editting them</string>
+    <string name="mainActivity_tip_widgets">Open Events on your phone to send an assigned event.</string>
+    <string name="mainActivity_tip_edit_favorites">Tap Edit to add battery refresh to your favorites.</string>
     <string name="mainActivity_tip_dismiss">Dismiss tip</string>
 
     <string name="mainActivity_no_webhook_to_test">Create a webhook first. Open Events now?</string>
@@ -86,7 +86,7 @@
     </plurals>
     <string name="mainActivity_manage_favorites">Edit</string>
     <string name="mainActivity_no_events_to_favorite">Create an event before adding a quick action.</string>
-    <string name="mainActivity_no_favorites_selected">No favorites selected yet. Tap Edit to choose favorite events.</string>
+    <string name="mainActivity_no_favorites_selected">Tap Edit to choose a quick action. Favorite events are temporarily unavailable.</string>
     <string name="mainActivity_send_favorite">Send</string>
     <string name="mainActivity_favorite_webhook_missing">This event refers to a webhook that no longer exists.</string>
     <string name="mainActivity_webhook_sending">Sending event…</string>

@@ -43,9 +43,10 @@
         <activity
             android:name=".Utils.Confirmation_dialog"
             android:taskAffinity="nl.inversion.homeytools" />
+        <!-- Only receives legacy Event lists. Leave the existing watch data untouched. -->
         <service
             android:name=".Services.DataLayerListenerService"
-            android:enabled="true"
+            android:enabled="false"
             android:exported="true">
             <intent-filter>
                 <!-- listeners receive events that match the action and data filters -->

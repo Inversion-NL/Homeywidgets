@@ -60,8 +60,8 @@
     <string name="mainActivity_refresh_disabled">Batterij-updates staan uit in Tools.</string>
 
     <string name="mainActivity_tip_title">Tip</string>
-    <string name="mainActivity_tip_widgets">Gebruik widgets om je favoriete acties direct vanaf je beginscherm uit te voeren.</string>
-    <string name="mainActivity_tip_edit_favorites">Je kunt favorieten aanpassen door op bewerken te drukken</string>
+    <string name="mainActivity_tip_widgets">Open Events op je telefoon om een toegewezen event te versturen.</string>
+    <string name="mainActivity_tip_edit_favorites">Tik op Bewerken om het vernieuwen van de batterijstatus als favoriet toe te voegen.</string>
     <string name="mainActivity_tip_dismiss">Tip sluiten</string>
 
     <string name="mainActivity_no_webhook_to_test">Maak eerst een webhook. Events nu openen?</string>
@@ -83,7 +83,7 @@
     </plurals>
     <string name="mainActivity_manage_favorites">Bewerken</string>
     <string name="mainActivity_no_events_to_favorite">Maak eerst een event om een snelle actie toe te voegen.</string>
-    <string name="mainActivity_no_favorites_selected">Nog geen favorieten gekozen. Tik op Bewerken om favorieten te kiezen.</string>
+    <string name="mainActivity_no_favorites_selected">Tik op Bewerken om een snelle actie te kiezen. Favoriete events zijn tijdelijk niet beschikbaar.</string>
     <string name="mainActivity_send_favorite">Verstuur</string>
     <string name="mainActivity_favorite_webhook_missing">Dit event verwijst naar een webhook die niet meer bestaat.</string>
     <string name="mainActivity_webhook_sending">Event wordt verstuurd…</string>

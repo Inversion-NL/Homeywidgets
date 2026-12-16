@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
-    <item
-        android:id="@+id/action_add_event"
-        android:icon="@drawable/ic_add_white_24dp"
-        android:title="@string/webhookEditor_add_webhook"
+    <item android:id="@+id/action_refresh_events"
+        android:icon="@drawable/ic_dashboard_refresh"
+        android:title="@string/events_refresh"
+        app:iconTint="@color/color_action_bar_text"
         app:showAsAction="always" />
 </menu>

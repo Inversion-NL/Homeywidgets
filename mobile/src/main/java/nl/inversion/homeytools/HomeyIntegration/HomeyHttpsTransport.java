@@ -25,16 +25,47 @@ final class HomeyHttpsTransport implements HomeyRestClient.Transport {
     private static final int MAX_RESPONSE_BYTES = 16_384;
     private static final ScheduledExecutorService DEADLINES = Executors.newSingleThreadScheduledExecutor();
 
+    /** Checks whether a guarded operation can proceed at the network boundary. */
+    interface Gate {
+        HomeyRestClient.Reply reject(HomeyRestClient.Operation operation, boolean writingBody);
+
+        default int budget(int requested) { return requested; }
+    }
+
+    interface ConnectionFactory {
+        HttpsURLConnection open(URI uri) throws IOException;
+    }
+
+    private final Gate gate;
+    private final ConnectionFactory connections;
+
+    HomeyHttpsTransport() {
+        this(null);
+    }
+
+    HomeyHttpsTransport(Gate gate) {
+        this(gate, uri -> (HttpsURLConnection) uri.toURL().openConnection());
+    }
+
+    HomeyHttpsTransport(Gate gate, ConnectionFactory connections) {
+        this.gate = gate;
+        this.connections = connections;
+    }
+
     /**
      * Executes one protected HTTPS attempt without redirects or custom certificate trust.
-     * The reply preserves a 429 Retry-After header and the number of JSON body bytes
-     * accepted by the HTTP output stream, including when a later read fails.
+     * Preserves Retry-After for rate limits and retryable Events replies, including
+     * protocol errors in a successful HTTP envelope, and counts written body bytes.
      */
     @Override
     public HomeyRestClient.Reply send(URI origin, String key, HomeyRestClient.Operation operation,
                                       String body, int deadlineMs) throws IOException {
-        HttpsURLConnection connection = (HttpsURLConnection) HomeyRestClient.origin(origin.toString())
-                .resolve(HomeyRestClient.PREFIX + operation.path).toURL().openConnection();
+        HomeyRestClient.Reply stopped = reject(operation, false);
+        if (stopped != null) return stopped;
+        if (gate != null) deadlineMs = gate.budget(deadlineMs);
+        if (deadlineMs <= 0) return new HomeyRestClient.Reply(0, "", Code.EXPIRED);
+        URI target = HomeyRestClient.origin(origin.toString()).resolve(HomeyRestClient.PREFIX + operation.path);
+        HttpsURLConnection connection = connections.open(target);
         connection.setInstanceFollowRedirects(false);
         connection.setUseCaches(false);
         connection.setConnectTimeout(Math.min(5000, deadlineMs));
@@ -55,27 +86,50 @@ final class HomeyHttpsTransport implements HomeyRestClient.Transport {
                 byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
                 connection.setDoOutput(true);
                 connection.setFixedLengthStreamingMode(bytes.length);
-                try (OutputStream output = connection.getOutputStream()) {
+                stopped = reject(operation, false);
+                if (stopped != null) return stopped;
+                OutputStream stream = connection.getOutputStream();
+                stopped = reject(operation, true);
+                if (stopped != null) return stopped;
+                try (OutputStream output = stream) {
                     output.write(bytes);
                     written = bytes.length;
                 }
             }
             status = connection.getResponseCode();
+            boolean events = gate != null || operation == HomeyRestClient.Operation.EVENTS
+                    || operation == HomeyRestClient.Operation.EVENTS_TRIGGER;
             if (status < 200 || status >= 300) {
                 return new HomeyRestClient.Reply(status, "", null,
-                        status == 429 ? connection.getHeaderField("Retry-After") : null, written);
+                        status == 429 || events && status >= 500 && status < 600
+                                ? connection.getHeaderField("Retry-After") : null, written);
             }
             try (InputStream input = connection.getInputStream()) {
                 ByteArrayOutputStream response = new ByteArrayOutputStream();
                 byte[] buffer = new byte[2048];
                 int count;
+                int responseLimit = operation == HomeyRestClient.Operation.EVENTS
+                        ? EventsProtocol.CATALOG_BYTES : MAX_RESPONSE_BYTES;
                 while ((count = input.read(buffer)) != -1) {
-                    if (response.size() + count > MAX_RESPONSE_BYTES) {
+                    if (response.size() + count > responseLimit) {
                         return new HomeyRestClient.Reply(status, "", null, null, written);
                     }
                     response.write(buffer, 0, count);
                 }
-                return new HomeyRestClient.Reply(status, response.toString("UTF-8"), null, null, written);
+                String bodyText;
+                if (operation == HomeyRestClient.Operation.EVENTS
+                        || operation == HomeyRestClient.Operation.EVENTS_TRIGGER) {
+                    try {
+                        bodyText = StandardCharsets.UTF_8.newDecoder()
+                                .decode(java.nio.ByteBuffer.wrap(response.toByteArray())).toString();
+                    } catch (java.nio.charset.CharacterCodingException invalid) {
+                        return new HomeyRestClient.Reply(status, "", Code.INVALID_RESPONSE, null, written);
+                    }
+                } else {
+                    bodyText = response.toString("UTF-8");
+                }
+                return new HomeyRestClient.Reply(status, bodyText, null,
+                        events ? connection.getHeaderField("Retry-After") : null, written);
             }
         } catch (IOException error) {
             if (status != 0) {
@@ -94,5 +148,9 @@ final class HomeyHttpsTransport implements HomeyRestClient.Transport {
             deadline.cancel(false);
             connection.disconnect();
         }
+    }
+
+    private HomeyRestClient.Reply reject(HomeyRestClient.Operation operation, boolean writingBody) {
+        return gate == null ? null : gate.reject(operation, writingBody);
     }
 }

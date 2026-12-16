@@ -11,6 +11,7 @@ public final class OfflineAndroidTestRunner extends AndroidJUnitRunner {
     @Override public Application newApplication(ClassLoader loader, String name, Context context)
             throws InstantiationException, IllegalAccessException, ClassNotFoundException {
         AndroidAutoSync.disableForInstrumentation();
+        EventDispatcher.disableForInstrumentation();
         return super.newApplication(loader, name, context);
     }
 }

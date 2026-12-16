@@ -100,7 +100,14 @@ final class HomeyConnectionStore {
         JSONObject current = installation();
         if (!current.toString().equals(previous.toString())) return;
         current.put("localUrl", replacement.toString());
-        saveInstallation(current);
+        writeVerified(installationFile(), record, current);
+    }
+
+    /** Allows the standalone Events demo only before this installation is configured for live use. */
+    synchronized boolean hasLiveEventsConnection() throws IOException, GeneralSecurityException, JSONException {
+        JSONObject state = readEncrypted(installationFile(), record);
+        return state != null && (state.has("origin") || state.has("binding")
+                || state.has("claim") || state.has("claimConnection"));
     }
 
     /** Loads the confidential installation record, creating a random UUID on first use. */
@@ -114,7 +121,46 @@ final class HomeyConnectionStore {
 
     /** Replaces the installation's connection, binding or pending claim as one atomic transaction. */
     synchronized void saveInstallation(JSONObject state) throws IOException, GeneralSecurityException, JSONException {
+        boolean previouslySaved = installationFile().getBaseFile().exists();
         writeVerified(installationFile(), record, state);
+        if (previouslySaved && eventsInstallationChanged != null) eventsInstallationChanged.run();
+    }
+
+    private Runnable eventsInstallationChanged;
+
+    /** Listens for atomic installation updates without receiving connection secrets. */
+    synchronized void onEventsInstallationChanged(Runnable listener) {
+        eventsInstallationChanged = listener;
+    }
+
+    /** Reads one Events record from the live or simulated installation's private namespace. */
+    synchronized JSONObject events(boolean queue) throws IOException, GeneralSecurityException, JSONException {
+        String name = record + (queue ? "_events_queue" : "_events_catalog");
+        if (!queue && new File(directory, name + ".blocked").exists()) {
+            throw new IOException("Events catalog requires successful refresh");
+        }
+        return readEncrypted(new AtomicFile(new File(directory, name)), name);
+    }
+
+    /** Persists Events independently of whole-installation or telemetry writes. */
+    synchronized void saveEvents(boolean queue, JSONObject data)
+            throws IOException, GeneralSecurityException, JSONException {
+        String name = record + (queue ? "_events_queue" : "_events_catalog");
+        AtomicFile file = new AtomicFile(new File(directory, name));
+        if (queue) {
+            writeVerified(file, name, data);
+            return;
+        }
+        // If atomic replacement fails, the previous catalog could otherwise reappear on restart.
+        File blocked = new File(directory, name + ".blocked");
+        try {
+            writeVerified(file, name, data);
+        } catch (IOException | GeneralSecurityException | JSONException | RuntimeException failure) {
+            // Best effort, even if the Keystore is unavailable. The in-memory guard remains set.
+            if (!blocked.createNewFile() && !blocked.exists()) throw new IOException(failure);
+            throw failure;
+        }
+        if (blocked.exists() && !blocked.delete()) throw new IOException("Events cache still blocked");
     }
 
     /** Indicates that a known generation lost its counters and needs explicit binding repair. */

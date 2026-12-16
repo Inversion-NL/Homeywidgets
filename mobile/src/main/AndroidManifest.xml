@@ -67,12 +67,6 @@
             android:theme="@style/AppTheme.ReportActivity.NoToolbar"
             tools:ignore="InnerclassSeparator" />
 
-        <service
-            android:name=".Webhook.SendWebhookIntentService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync"
-            tools:ignore="InnerclassSeparator" />
-
         <uses-library
             android:name="org.apache.http.legacy"
             android:required="false" />
@@ -143,21 +137,9 @@
         </activity>
         <activity
             android:name=".Events.EventList"
+            android:exported="false"
             android:label="@string/eventList_activity_title"
             android:parentActivityName=".MainActivity"
-            tools:ignore="InnerclassSeparator" />
-        <activity
-            android:name=".Events.EventEditor"
-            android:label="@string/eventEditor_activity_title"
-            android:parentActivityName=".Events.EventList"
-            tools:ignore="InnerclassSeparator">
-            <meta-data
-                android:name="android.support.PARENT_ACTIVITY"
-                android:value="nl.inversion.homeytools.Events.EventList" />
-        </activity>
-        <activity
-            android:name=".Webhook.WebhookEditor"
-            android:label="@string/webhookEditor_activity_title"
             tools:ignore="InnerclassSeparator" />
         <activity
             android:name=".Geofence.GeofenceListActivity"
@@ -177,6 +159,7 @@
             tools:ignore="InnerclassSeparator">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
 
             <meta-data
@@ -206,15 +189,6 @@
             android:name=".Services.DataLayerListenerService"
             android:enabled="true"
             android:exported="true">
-            <intent-filter>
-
-                <!-- listeners receive events that match the action and data filters -->
-                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
-
-                <data
-                    android:host="*"
-                    android:scheme="wear" />
-            </intent-filter>
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.REQUEST_RECEIVED" />
                 <data
