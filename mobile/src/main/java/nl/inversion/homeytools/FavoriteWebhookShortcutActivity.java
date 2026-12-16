@@ -19,7 +19,7 @@ import java.util.concurrent.Executors;
 import nl.inversion.api.Containers.Event;
 import nl.inversion.homeytools.Utils.SharedPrefHelper;
 import nl.inversion.homeytools.Utils.WebhookUtil;
-import nl.inversion.homeytools.containers.DashboardFavorite;
+import nl.inversion.homeytools.Favorites.DashboardFavorite;
 import timber.log.Timber;
 
 public final class FavoriteWebhookShortcutActivity extends MainActivity {

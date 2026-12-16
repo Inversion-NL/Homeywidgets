@@ -1,4 +1,4 @@
-package nl.inversion.homeytools.containers;
+package nl.inversion.homeytools.Widgets;
 
 /** User-selected appearance for one installed widget. */
 public final class WidgetAppearance {

@@ -17,7 +17,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import nl.inversion.homeytools.R;
-import nl.inversion.homeytools.containers.DashboardFavorite;
+import nl.inversion.homeytools.Favorites.DashboardFavorite;
 
 @SuppressWarnings({"unused", "FieldCanBeLocal", "HardCodedStringLiteral", "RedundantSuppression"})
 public class SharedPrefHelper {

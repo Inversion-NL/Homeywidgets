@@ -24,7 +24,7 @@ import java.util.List;
 
 import nl.inversion.homeytools.HomeyIntegration.GeofenceRestIntegration;
 import java.util.UUID;
-import nl.inversion.homeytools.Services.GeofenceTransitionIntentService;
+import nl.inversion.homeytools.Geofence.GeofenceTransitionIntentService;
 import nl.inversion.homeytools.containers.LocationInfo;
 
 public class GeoUtil {

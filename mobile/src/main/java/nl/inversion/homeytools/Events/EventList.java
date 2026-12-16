@@ -11,7 +11,6 @@ import android.widget.LinearLayout;
 import android.widget.ListView;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
@@ -22,7 +21,7 @@ import nl.inversion.api.Containers.Event;
 import nl.inversion.api.HomeyWebhookConnector;
 import nl.inversion.api.HomeyWebhookErrorUtil;
 import nl.inversion.homeytools.R;
-import nl.inversion.homeytools.UI.DialogUtil;
+import nl.inversion.homeytools.Utils.UI.DialogUtil;
 import nl.inversion.homeytools.Utils.AnalyticsHelper;
 import nl.inversion.homeytools.Utils.GeoUtil;
 import nl.inversion.homeytools.Utils.SharedPrefHelper;

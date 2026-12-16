@@ -1,4 +1,4 @@
-package nl.inversion.homeytools.Interfaces;
+package nl.inversion.homeytools.Webhook;
 
 public interface SendTextWebhook {
 

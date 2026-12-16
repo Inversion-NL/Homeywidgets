@@ -31,8 +31,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongConsumer;
 
-import nl.inversion.homeytools.BatteryStatus.BatteryMetric;
-import nl.inversion.homeytools.BatteryStatus.BatterySelection;
+import nl.inversion.homeytools.Tools.BatteryStatus.BatteryMetric;
+import nl.inversion.homeytools.Tools.BatteryStatus.BatterySelection;
 import nl.inversion.homeytools.Utils.BatteryStatusScheduler;
 import nl.inversion.homeytools.HomeyIntegration.HomeyConnectionStore.Binding;
 import nl.inversion.homeytools.HomeyIntegration.HomeyConnectionStore.Route;

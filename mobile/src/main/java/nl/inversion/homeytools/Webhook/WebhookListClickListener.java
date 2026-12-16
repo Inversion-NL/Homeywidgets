@@ -1,4 +1,4 @@
-package nl.inversion.homeytools.Interfaces;
+package nl.inversion.homeytools.Webhook;
 
 import nl.inversion.api.Containers.Event;
 

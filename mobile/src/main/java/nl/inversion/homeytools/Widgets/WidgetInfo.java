@@ -1,4 +1,4 @@
-package nl.inversion.homeytools.containers;
+package nl.inversion.homeytools.Widgets;
 
 public class WidgetInfo {
 

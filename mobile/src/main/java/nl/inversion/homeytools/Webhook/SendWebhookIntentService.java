@@ -1,4 +1,4 @@
-package nl.inversion.homeytools.Services;
+package nl.inversion.homeytools.Webhook;
 
 import android.app.IntentService;
 import android.content.Intent;

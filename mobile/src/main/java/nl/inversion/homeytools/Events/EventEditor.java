@@ -22,7 +22,7 @@ import java.util.UUID;
 import nl.inversion.api.Containers.Webhook;
 import nl.inversion.api.Containers.Event;
 import nl.inversion.homeytools.R;
-import nl.inversion.homeytools.UI.DialogUtil;
+import nl.inversion.homeytools.Utils.UI.DialogUtil;
 import nl.inversion.homeytools.Utils.WebhookUtil;
 import nl.inversion.homeytools.Utils.WidgetUtil;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;

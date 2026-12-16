@@ -39,8 +39,8 @@ import nl.inversion.homeytools.HomeyIntegration.AutomaticBatteryUpdates;
 import nl.inversion.homeytools.Tools.ToolsOverviewActivity;
 import nl.inversion.homeytools.Preference.SettingsActivity;
 import nl.inversion.homeytools.Report.ReportActivity;
-import nl.inversion.homeytools.UI.DialogUtil;
-import nl.inversion.homeytools.UI.FavoriteActionsDialog;
+import nl.inversion.homeytools.Utils.UI.DialogUtil;
+import nl.inversion.homeytools.Utils.UI.FavoriteActionsDialog;
 import nl.inversion.homeytools.Utils.BatteryStatusScheduler;
 import nl.inversion.homeytools.Utils.DashboardTips;
 import nl.inversion.homeytools.Utils.GeoUtil;
@@ -53,7 +53,7 @@ import nl.inversion.homeytools.Utils.WebhookUtil;
 import nl.inversion.homeytools.Events.EventEditor;
 import nl.inversion.homeytools.Events.EventList;
 import nl.inversion.homeytools.Welcome.WelcomeActivity;
-import nl.inversion.homeytools.containers.DashboardFavorite;
+import nl.inversion.homeytools.Favorites.DashboardFavorite;
 
 public class MainActivity extends AppCompatActivity {
 

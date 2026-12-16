@@ -1,4 +1,4 @@
-package nl.inversion.homeytools.BatteryStatus;
+package nl.inversion.homeytools.Tools.BatteryStatus;
 
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -40,7 +40,7 @@ import nl.inversion.homeytools.HomeyIntegration.AutomaticBatteryUpdates;
 import nl.inversion.homeytools.R;
 import nl.inversion.homeytools.Utils.BatteryStatusScheduler;
 import nl.inversion.homeytools.Utils.BatteryStatusUtil;
-import nl.inversion.homeytools.UI.DialogUtil;
+import nl.inversion.homeytools.Utils.UI.DialogUtil;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;
 import timber.log.Timber;
 

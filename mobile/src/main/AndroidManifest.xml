@@ -44,7 +44,7 @@
         android:theme="@style/AppTheme"
         tools:ignore="AllowBackup,GoogleAppIndexingWarning">
         <receiver
-            android:name=".Services.BatteryStatusReceiver"
+            android:name=".Tools.BatteryStatus.BatteryStatusReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
@@ -68,7 +68,7 @@
             tools:ignore="InnerclassSeparator" />
 
         <service
-            android:name=".Services.SendWebhookIntentService"
+            android:name=".Webhook.SendWebhookIntentService"
             android:exported="false"
             android:foregroundServiceType="dataSync"
             tools:ignore="InnerclassSeparator" />
@@ -105,12 +105,12 @@
             android:label="@string/tools_title"
             android:parentActivityName=".MainActivity" />
         <activity
-            android:name=".Tools.AndroidAutoActivity"
+            android:name=".Tools.AndroidAuto.AndroidAutoActivity"
             android:exported="false"
             android:label="@string/tools_android_auto_title"
             android:parentActivityName=".Tools.ToolsOverviewActivity" />
         <activity
-            android:name=".BatteryStatus.BatteryStatusActivity"
+            android:name=".Tools.BatteryStatus.BatteryStatusActivity"
             android:label="@string/batteryStatusActivity_title"
             android:parentActivityName=".Tools.ToolsOverviewActivity"
             tools:ignore="InnerclassSeparator" />
@@ -128,7 +128,7 @@
         </receiver>
 
         <service
-            android:name=".Services.GeofenceTransitionIntentService"
+            android:name=".Geofence.GeofenceTransitionIntentService"
             android:foregroundServiceType="dataSync"
             tools:ignore="InnerclassSeparator" />
 

@@ -1,4 +1,4 @@
-package nl.inversion.homeytools.containers;
+package nl.inversion.homeytools.Favorites;
 
 /** Stores the data needed to display and perform one dashboard quick action. */
 public class DashboardFavorite {

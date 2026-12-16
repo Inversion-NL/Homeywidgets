@@ -1,4 +1,4 @@
-package nl.inversion.homeytools.UI;
+package nl.inversion.homeytools.Utils.UI;
 
 import android.content.Context;
 import android.graphics.Canvas;
@@ -34,7 +34,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 import nl.inversion.homeytools.R;
-import nl.inversion.homeytools.containers.DashboardFavorite;
+import nl.inversion.homeytools.Favorites.DashboardFavorite;
 
 public final class FavoriteActionsDialog {
     private static final int MAX_FAVORITES = 10;

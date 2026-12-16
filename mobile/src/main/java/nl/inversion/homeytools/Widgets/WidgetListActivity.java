@@ -20,11 +20,10 @@ import nl.inversion.api.Containers.Event;
 import nl.inversion.api.HomeyWebhookConnector;
 import nl.inversion.api.HomeyWebhookErrorUtil;
 import nl.inversion.homeytools.R;
-import nl.inversion.homeytools.UI.DialogUtil;
+import nl.inversion.homeytools.Utils.UI.DialogUtil;
 import nl.inversion.homeytools.Utils.WebhookUtil;
 import nl.inversion.homeytools.Utils.WidgetUtil;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;
-import nl.inversion.homeytools.containers.WidgetInfo;
 
 public class WidgetListActivity extends AppCompatActivity {
 

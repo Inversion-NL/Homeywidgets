@@ -31,8 +31,6 @@ import nl.inversion.homeytools.Utils.WidgetUtil;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;
 import nl.inversion.homeytools.Widgets.WidgetRenderer.ButtonStyle;
 import nl.inversion.homeytools.Widgets.WidgetRenderer.Preset;
-import nl.inversion.homeytools.containers.WidgetAppearance;
-import nl.inversion.homeytools.containers.WidgetInfo;
 
 public final class WidgetEditorActivity extends AppCompatActivity {
     private static final String EXTRA_NEW_EVENT_ID = "new_event_id";

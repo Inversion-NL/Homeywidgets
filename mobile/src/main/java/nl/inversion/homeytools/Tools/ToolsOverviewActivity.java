@@ -6,7 +6,8 @@ import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
 
-import nl.inversion.homeytools.BatteryStatus.BatteryStatusActivity;
+import nl.inversion.homeytools.Tools.AndroidAuto.AndroidAutoActivity;
+import nl.inversion.homeytools.Tools.BatteryStatus.BatteryStatusActivity;
 import nl.inversion.homeytools.R;
 import nl.inversion.homeytools.HomeyIntegration.AndroidAutoSync;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;

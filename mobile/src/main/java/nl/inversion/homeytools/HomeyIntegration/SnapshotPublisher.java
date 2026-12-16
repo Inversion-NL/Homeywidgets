@@ -11,8 +11,8 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 import nl.inversion.api.BatteryReading;
-import nl.inversion.homeytools.BatteryStatus.BatteryMetric;
-import nl.inversion.homeytools.BatteryStatus.BatterySelection;
+import nl.inversion.homeytools.Tools.BatteryStatus.BatteryMetric;
+import nl.inversion.homeytools.Tools.BatteryStatus.BatterySelection;
 import nl.inversion.homeytools.Utils.BatteryStatusScheduler;
 import nl.inversion.homeytools.HomeyIntegration.HomeyConnectionStore.Binding;
 import nl.inversion.homeytools.HomeyIntegration.HomeyConnectionStore.Route;

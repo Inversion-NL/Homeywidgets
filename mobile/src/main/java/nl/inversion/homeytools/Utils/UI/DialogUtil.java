@@ -1,4 +1,4 @@
-package nl.inversion.homeytools.UI;
+package nl.inversion.homeytools.Utils.UI;
 
 import android.content.Context;
 import android.content.DialogInterface;

@@ -10,7 +10,6 @@ import androidx.core.content.ContextCompat;
 
 import nl.inversion.api.Containers.Event;
 import nl.inversion.homeytools.R;
-import nl.inversion.homeytools.containers.WidgetAppearance;
 
 /** Builds the same RemoteViews for the launcher and the editor preview. */
 final class WidgetRenderer {

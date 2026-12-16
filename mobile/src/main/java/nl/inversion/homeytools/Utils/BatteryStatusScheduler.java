@@ -11,7 +11,7 @@ import androidx.work.WorkManager;
 
 import java.util.concurrent.TimeUnit;
 
-import nl.inversion.homeytools.Services.BatteryStatusWorker;
+import nl.inversion.homeytools.Tools.BatteryStatus.BatteryStatusWorker;
 
 public final class BatteryStatusScheduler {
 

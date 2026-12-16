@@ -7,7 +7,6 @@ import android.location.LocationManager;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -44,7 +43,6 @@ import com.google.android.libraries.places.widget.PlaceAutocomplete;
 import com.google.android.libraries.places.widget.PlaceAutocompleteActivity;
 import com.google.android.material.color.MaterialColors;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
@@ -54,7 +52,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 import nl.inversion.homeytools.R;
-import nl.inversion.homeytools.UI.DialogUtil;
+import nl.inversion.homeytools.Utils.UI.DialogUtil;
 import nl.inversion.homeytools.Utils.GeoUtil;
 import nl.inversion.homeytools.Utils.PermissionUtil;
 import nl.inversion.homeytools.Utils.WindowInsetsUtil;

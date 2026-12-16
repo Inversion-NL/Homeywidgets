@@ -1,4 +1,4 @@
-package nl.inversion.homeytools.BatteryStatus;
+package nl.inversion.homeytools.Tools.BatteryStatus;
 
 import android.content.Context;
 import android.os.BatteryManager;

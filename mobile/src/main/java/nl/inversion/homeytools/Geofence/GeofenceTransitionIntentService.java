@@ -1,4 +1,4 @@
-package nl.inversion.homeytools.Services;
+package nl.inversion.homeytools.Geofence;
 
 import android.app.Service;
 import android.content.Intent;

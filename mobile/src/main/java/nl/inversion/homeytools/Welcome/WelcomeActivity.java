@@ -50,13 +50,13 @@ public class WelcomeActivity extends AppCompatActivity {
             public Fragment createFragment(int position) {
                 switch (position) {
                     case 0:
-                        return Welcome1.newInstance();
+                        return WelcomeWelcomeHomeyTools.newInstance();
                     case 1:
-                        return Welcome2.newInstance();
+                        return WelcomePrepareHomey.newInstance();
                     case 2:
-                        return showLocalNetworkPage ? new WelcomeLocalNetwork() : welcome_connect_homey.newInstance();
+                        return showLocalNetworkPage ? new WelcomeLocalNetwork() : WelcomeConnectHomey.newInstance();
                     case 3:
-                        return welcome_connect_homey.newInstance();
+                        return WelcomeConnectHomey.newInstance();
                     default:
                         throw new IllegalArgumentException("Invalid welcome page: " + position);
                 }

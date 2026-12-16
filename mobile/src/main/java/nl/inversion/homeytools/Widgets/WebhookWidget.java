@@ -16,11 +16,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import nl.inversion.api.Containers.Event;
-import nl.inversion.homeytools.Services.SendWebhookIntentService;
+import nl.inversion.homeytools.Webhook.SendWebhookIntentService;
 import nl.inversion.homeytools.Utils.WebhookUtil;
 import nl.inversion.homeytools.Utils.WidgetUtil;
-import nl.inversion.homeytools.containers.WidgetAppearance;
-import nl.inversion.homeytools.containers.WidgetInfo;
 import timber.log.Timber;
 
 public class WebhookWidget extends AppWidgetProvider {

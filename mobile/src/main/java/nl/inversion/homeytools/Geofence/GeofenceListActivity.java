@@ -42,7 +42,7 @@ import java.util.UUID;
 
 import nl.inversion.homeytools.HomeyIntegration.GeofenceRestIntegration;
 import nl.inversion.homeytools.R;
-import nl.inversion.homeytools.UI.DialogUtil;
+import nl.inversion.homeytools.Utils.UI.DialogUtil;
 import nl.inversion.homeytools.Utils.GeoUtil;
 import nl.inversion.homeytools.Utils.PermissionUtil;
 import nl.inversion.homeytools.Utils.SharedPrefHelper;

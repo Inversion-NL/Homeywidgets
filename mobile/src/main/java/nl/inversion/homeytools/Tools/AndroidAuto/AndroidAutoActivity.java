@@ -1,4 +1,4 @@
-package nl.inversion.homeytools.Tools;
+package nl.inversion.homeytools.Tools.AndroidAuto;
 
 import android.os.Bundle;
 import android.widget.TextView;

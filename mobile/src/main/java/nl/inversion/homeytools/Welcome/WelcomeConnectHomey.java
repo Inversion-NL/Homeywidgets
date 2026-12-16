@@ -23,7 +23,7 @@ import nl.inversion.homeytools.HomeyIntegration.PairingCodeInput;
 import nl.inversion.homeytools.R;
 
 /** Pairs the phone with Homey and offers optional diagnostics on the last welcome page. */
-public final class welcome_connect_homey extends Fragment {
+public final class WelcomeConnectHomey extends Fragment {
     private HomeyConnectionModel model;
 
     private final ActivityResultLauncher<Intent> scanner = registerForActivityResult(
@@ -40,13 +40,13 @@ public final class welcome_connect_homey extends Fragment {
             });
 
     /** Creates the last pager page from its Material layout. */
-    public welcome_connect_homey() {
+    public WelcomeConnectHomey() {
         super(R.layout.fragment_welcom_connect_homey);
     }
 
     /** Creates the pairing page for the pager adapter. */
-    static welcome_connect_homey newInstance() {
-        return new welcome_connect_homey();
+    static WelcomeConnectHomey newInstance() {
+        return new WelcomeConnectHomey();
     }
 
     /** Binds local storage state and explicit test and pairing actions to the page. */

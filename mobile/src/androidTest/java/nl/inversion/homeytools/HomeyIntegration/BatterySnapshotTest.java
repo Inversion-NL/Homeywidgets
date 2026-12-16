@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
 import nl.inversion.api.BatteryReading;
-import nl.inversion.homeytools.BatteryStatus.BatteryMetric;
+import nl.inversion.homeytools.Tools.BatteryStatus.BatteryMetric;
 import nl.inversion.homeytools.HomeyIntegration.HomeyConnectionStore.Binding;
 import nl.inversion.homeytools.HomeyIntegration.HomeyRestClient.Code;
 import nl.inversion.homeytools.HomeyIntegration.HomeyRestClient.Operation;

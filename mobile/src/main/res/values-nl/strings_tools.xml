@@ -9,7 +9,7 @@
     <string name="tools_battery_hint">Verzamelt batterijgegevens en synchroniseert geselecteerde metingen met je gekoppelde Homey.</string>
     <string name="tools_active">Actief</string>
     <string name="tools_inactive">Uit</string>
-    <string name="tools_coming_title">Meer hulpmiddelen op komst</string>
+    <string name="tools_coming_title">Er wordt gewerkt aan meer hulpmiddelen</string>
     <string name="tools_coming_description">In toekomstige updates komen er meer Android-functies en gegevens bij.</string>
     <string name="tools_battery_data">Batterijgegevens</string>
     <string name="tools_battery_choose">Sla per apparaat een selectie van batterijmetingen op.</string>

@@ -387,7 +387,8 @@ public final class AndroidAutoSync {
     /** Retries the current durable head, never a payload copied into WorkManager input. */
     public static final class DeliveryWorker extends Worker {
         public DeliveryWorker(Context context, WorkerParameters params) { super(context, params); }
-        @Override public Result doWork() {
+        @Override
+        public Result doWork() {
             try {
                 return get(getApplicationContext()).deliver(this) ? Result.success() : Result.retry();
             } catch (Exception failure) { return Result.retry(); }

@@ -15,7 +15,7 @@ import android.widget.TextView;
 import java.util.List;
 
 import nl.inversion.api.Containers.Event;
-import nl.inversion.homeytools.Interfaces.WebhookListClickListener;
+import nl.inversion.homeytools.Webhook.WebhookListClickListener;
 import nl.inversion.homeytools.R;
 
 public class EventAdapter extends BaseAdapter {

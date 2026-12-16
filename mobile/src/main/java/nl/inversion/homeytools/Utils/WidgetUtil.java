@@ -14,8 +14,8 @@ import java.util.Arrays;
 import java.util.List;
 
 import nl.inversion.homeytools.Widgets.WebhookWidget;
-import nl.inversion.homeytools.containers.WidgetAppearance;
-import nl.inversion.homeytools.containers.WidgetInfo;
+import nl.inversion.homeytools.Widgets.WidgetAppearance;
+import nl.inversion.homeytools.Widgets.WidgetInfo;
 import timber.log.Timber;
 
 public class WidgetUtil {

@@ -9,7 +9,7 @@
     <string name="tools_battery_hint">Collects battery data and syncs selected measurements with your paired Homey.</string>
     <string name="tools_active">Active</string>
     <string name="tools_inactive">Off</string>
-    <string name="tools_coming_title">More tools coming soon</string>
+    <string name="tools_coming_title">More tools are being worked on</string>
     <string name="tools_coming_description">Additional Android features and data will be added in future updates.</string>
     <string name="tools_battery_data">Battery data</string>
     <string name="tools_battery_choose">Save a selection of battery measurements for each device.</string>

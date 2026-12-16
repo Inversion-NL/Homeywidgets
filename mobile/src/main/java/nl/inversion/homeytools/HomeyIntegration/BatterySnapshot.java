@@ -11,7 +11,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import nl.inversion.api.BatteryReading;
-import nl.inversion.homeytools.BatteryStatus.BatteryMetric;
+import nl.inversion.homeytools.Tools.BatteryStatus.BatteryMetric;
 
 /** One immutable battery-snapshot-1 request. Metric values never go into the diagnostic history. */
 final class BatterySnapshot {
