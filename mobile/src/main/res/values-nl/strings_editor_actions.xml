@@ -1,0 +1,4 @@
+<resources>
+    <string name="editor_dialog_discard_title">Wijzigingen negeren?</string>
+    <string name="editor_dialog_discard_message">Weet je zeker dat je de wijzigingen wilt negeren?</string>
+</resources>

@@ -93,8 +93,8 @@ public class BatteryStatusActivity extends AppCompatActivity {
                 }
                 DialogUtil.simpleAlertWithOkAndCancelDialog(
                         BatteryStatusActivity.this,
-                        getString(R.string.eventEditor_dialog_discard_title),
-                        getString(R.string.eventEditor_dialog_discard_message),
+                        getString(R.string.editor_dialog_discard_title),
+                        getString(R.string.editor_dialog_discard_message),
                         (dialog, which) -> finish(), null);
             }
         });
