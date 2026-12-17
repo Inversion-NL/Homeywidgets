@@ -4,6 +4,7 @@
     <string name="events_loading">Events synchroniseren…</string>
     <string name="events_your_events">Je events</string>
     <string name="events_synced">Gesynchroniseerd met Homey</string>
+    <string name="events_syncing">Synchroniseren met Homey…</string>
     <string name="events_offline">Offline · laatste gesynchroniseerde lijst</string>
     <string name="events_empty">Homey heeft geen events aan deze telefoon toegewezen.</string>
     <string name="events_sync_failed">Events synchroniseren mislukt</string>
@@ -22,8 +23,8 @@
     <string name="events_failed">Versturen van dit event is mislukt.</string>
     <string name="events_queue_full">De wachtrij is vol. Wacht tot een lopend event is afgerond.</string>
     <string name="events_manage_homey">Beheer events in de Homey Tools-appinstellingen in Homey.</string>
-    <string name="events_dashboard_hint">Toegewezen door Homey</string>
-    <string name="events_legacy_paused">Eventwidgets zijn tijdelijk niet beschikbaar.</string>
+    <string name="events_dashboard_hint">Events laden...</string>
+    <string name="events_legacy_paused">Tijdelijk niet beschikbaar.</string>
     <string name="events_demo_open">Probeer de Events-demo</string>
     <string name="events_demo_title">Events · Demo</string>
     <string name="events_demo_explanation">Gesimuleerde events en verzending. Deze demo gebruikt voorbeeldgegevens.</string>

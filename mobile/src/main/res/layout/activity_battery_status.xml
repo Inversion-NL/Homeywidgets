@@ -5,11 +5,15 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/list_background"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical"
         android:padding="16dp">
 
@@ -27,6 +31,15 @@
             android:layout_height="wrap_content"
             android:text="@string/tools_battery_choose"
             android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="@color/color_on_surface_variant" />
+
+        <TextView
+            android:id="@+id/battery_last_sync"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:visibility="gone"
+            android:textAppearance="?attr/textAppearanceBodySmall"
             android:textColor="@color/color_on_surface_variant" />
 
         <TextView
@@ -52,6 +65,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:layout_marginHorizontal="2dp"
             app:cardBackgroundColor="@color/card_surface"
             app:cardCornerRadius="16dp"
             app:cardElevation="2dp"

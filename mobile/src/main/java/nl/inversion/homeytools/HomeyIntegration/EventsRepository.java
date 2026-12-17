@@ -33,7 +33,11 @@ public final class EventsRepository {
     final EventDispatcher dispatcher;
     private final ExecutorService reads = Executors.newFixedThreadPool(2);
     private final MutableLiveData<View> catalog = new MutableLiveData<>();
+    private static final long MIN_REFRESH_INTERVAL_MS = 30_000;
     private long request;
+    private long lastSuccessElapsed = -1;
+    private long lastSuccessWall;
+    private boolean loading;
     private volatile Projection projection;
     private volatile View latest;
     private final CacheGuard cache = new CacheGuard();
@@ -72,12 +76,17 @@ public final class EventsRepository {
     public static final class View {
         public final List<Event> events;
         public final boolean offline;
+        public final boolean syncing;
         public final String result;
+        public final long syncedAt;
 
-        View(EventsProtocol.Catalog catalog, boolean offline, Code result) {
+        View(EventsProtocol.Catalog catalog, boolean offline, boolean syncing, Code result,
+                long syncedAt) {
             this.events = catalog == null ? null : catalog.events();
             this.offline = offline;
+            this.syncing = syncing;
             this.result = result.name();
+            this.syncedAt = catalog == null ? 0 : syncedAt;
         }
     }
 
@@ -107,17 +116,72 @@ public final class EventsRepository {
     /** Exposes the status of each event action in the current connection. */
     public LiveData<java.util.Map<String, EventDispatcher.Outcome>> outcomes() { return dispatcher.outcomes(); }
 
-    /** Refreshes discovery and the assigned Events once. */
-    public void refresh() {
+    /** Opens the catalog from memory or verified disk cache, then refreshes when due. */
+    public void open() {
         synchronized (store) {
-            long token = ++request;
-            latest = null;
-            reads.execute(() -> load(token));
+            if (loading) return;
+            long now = SystemClock.elapsedRealtime();
+            if (projection != null && lastSuccessElapsed >= 0
+                    && now - lastSuccessElapsed < MIN_REFRESH_INTERVAL_MS) return;
+            startRefresh();
         }
     }
 
+    /** Forces discovery and Events refresh, coalescing an existing request. */
+    public void refresh() {
+        synchronized (store) {
+            if (!loading) startRefresh();
+        }
+    }
+
+    private void startRefresh() {
+        long token = ++request;
+        loading = true;
+        Projection shown = projection;
+        if (shown != null) {
+            View previous = latest;
+            latest = new View(shown.catalog, previous != null && previous.offline, true,
+                    Code.OK, lastSuccessWall);
+            catalog.postValue(latest);
+        }
+        reads.execute(() -> {
+            if (shown == null) restoreCache(token);
+            load(token);
+        });
+    }
+
+    /** Reads only a cache verified for the current connection, away from the UI thread. */
+    private void restoreCache(long token) {
+        synchronized (store) {
+            if (token != request || projection != null) return;
+            try {
+                Connection current = connection();
+                if (current != null) {
+                    EventsProtocol.Catalog saved = cached(current);
+                    if (saved != null && token == request) {
+                        projection = new Projection(current, saved);
+                        latest = new View(saved, false, true, Code.OK, lastSuccessWall);
+                        catalog.postValue(latest);
+                    }
+                }
+            } catch (Exception unavailable) {
+                // The normal load path reports storage and connection failures.
+            }
+        }
+    }
+
+    /** Returns the current in-memory display state without reading persistent storage. */
+    public View current() { return latest; }
+
     /** Ignore a lifecycle replay from a superseded request while the new refresh is pending. */
     public boolean isCurrent(View view) { return view == latest; }
+
+    /** Returns the current verified installation scope for persisted UI preferences. */
+    public String currentScope(View view) {
+        Projection shown = projection;
+        return view != null && isCurrent(view) && view.events != null && shown != null
+                ? shown.connection.scope : null;
+    }
 
     /** Reserves the exact rendered action immediately, before any asynchronous admission or I/O. */
     public boolean send(Event event) {
@@ -137,6 +201,9 @@ public final class EventsRepository {
 
     private void installationChanged() {
         ++request;
+        loading = false;
+        lastSuccessElapsed = -1;
+        lastSuccessWall = 0;
         publish(null, null, false, Code.CANCELLED);
         dispatcher.connectionChanged();
     }
@@ -240,7 +307,8 @@ public final class EventsRepository {
                     return;
                 }
                 if (listed.code == Code.OK) {
-                    save(sent, listed.catalog);
+                    save(sent, listed.catalog, System.currentTimeMillis());
+                    lastSuccessElapsed = SystemClock.elapsedRealtime();
                     publish(sent, listed.catalog, false, Code.OK);
                 } else if (listed.retryable()) {
                     publish(sent, cached(sent), true, listed.code);
@@ -252,6 +320,10 @@ public final class EventsRepository {
         } catch (Exception unavailable) {
             synchronized (store) {
                 if (token == request) publish(null, null, false, Code.STORAGE_ERROR);
+            }
+        } finally {
+            synchronized (store) {
+                if (token == request) loading = false;
             }
         }
     }
@@ -291,7 +363,7 @@ public final class EventsRepository {
                     List<Event> events = new ArrayList<>(active.catalog.events());
                     events.removeIf(event -> event.id().equals(eventId));
                     EventsProtocol.Catalog reduced = new EventsProtocol.Catalog(active.catalog.revision(), events);
-                    save(sent, reduced);
+                    save(sent, reduced, lastSuccessWall);
                     publish(sent, reduced, false, code);
                 }
             } finally {
@@ -316,7 +388,10 @@ public final class EventsRepository {
         JSONObject data = store.events(false);
         if (data == null || data.optBoolean("suspended") || !current.scope.equals(data.opt("scope"))
                 || !current.credential.equals(data.opt("credential")) || !data.has("catalog")) return null;
-        return EventsProtocol.catalog(EventsProtocol.object(data.getString("catalog")));
+        EventsProtocol.Catalog value = EventsProtocol.catalog(
+                EventsProtocol.object(data.getString("catalog")));
+        lastSuccessWall = Math.max(0, data.optLong("syncedAt", 0));
+        return value;
     }
 
     /** Blocks work admitted under a rejected binding or credential, including recovery after restart. */
@@ -332,15 +407,17 @@ public final class EventsRepository {
                 .put("credential", current.credential).put("suspended", true)));
     }
 
-    private void save(Connection current, EventsProtocol.Catalog value) throws Exception {
+    private void save(Connection current, EventsProtocol.Catalog value, long syncedAt) throws Exception {
         cache.persist(current, true, () -> store.saveEvents(false, new JSONObject().put("scope", current.scope)
                 .put("credential", current.credential)
+                .put("syncedAt", syncedAt)
                 .put("catalog", EventsProtocol.catalogJson(value).toString())));
+        lastSuccessWall = syncedAt;
     }
 
     private void publish(Connection current, EventsProtocol.Catalog value, boolean offline, Code code) {
         projection = value == null ? null : new Projection(current, value);
-        latest = new View(value, offline && value != null, code);
+        latest = new View(value, offline && value != null, false, code, lastSuccessWall);
         catalog.postValue(latest);
     }
 }

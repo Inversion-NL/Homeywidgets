@@ -113,6 +113,7 @@ public final class FavoriteActionsDialog {
     private static final class FavoriteAdapter extends RecyclerView.Adapter<Row> {
         private final List<DashboardFavorite> selected = new ArrayList<>();
         private final List<DashboardFavorite> available;
+        private final java.util.Set<String> eligible = new java.util.HashSet<>();
 
         private final ItemTouchHelper dragHelper = new ItemTouchHelper(
                 new ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
@@ -148,15 +149,23 @@ public final class FavoriteActionsDialog {
         FavoriteAdapter(List<DashboardFavorite> actions, List<DashboardFavorite> favorites) {
             Map<String, DashboardFavorite> remaining = new LinkedHashMap<>();
             for (DashboardFavorite action : actions) {
-                remaining.putIfAbsent(action.getEventId(), action);
+                remaining.putIfAbsent(key(action), action);
+                eligible.add(key(action));
             }
+            java.util.Set<String> selectedKeys = new java.util.HashSet<>();
             for (DashboardFavorite favorite : favorites) {
                 if (favorite.getEventId() == null
                         && !DashboardFavorite.TYPE_REFRESH.equals(favorite.getType())) continue;
-                DashboardFavorite action = remaining.remove(favorite.getEventId());
+                if (!selectedKeys.add(key(favorite)) || selected.size() >= MAX_FAVORITES) continue;
+                DashboardFavorite action = remaining.remove(key(favorite));
                 if (action != null) selected.add(action);
+                else if (DashboardFavorite.TYPE_REST_EVENT.equals(favorite.getType())) selected.add(favorite);
             }
             available = new ArrayList<>(remaining.values());
+        }
+
+        private String key(DashboardFavorite favorite) {
+            return favorite.getType() + ":" + favorite.getScope() + ":" + favorite.getEventId();
         }
 
         private boolean isSelected(int position) {
@@ -181,8 +190,8 @@ public final class FavoriteActionsDialog {
         List<DashboardFavorite> orderedFavorites() {
             List<DashboardFavorite> result = new ArrayList<>();
             for (DashboardFavorite favorite : selected) {
-                result.add(new DashboardFavorite(result.size() + 1, favorite.getType(),
-                        favorite.getText(), favorite.getEventId()));
+                result.add(new DashboardFavorite(favorite.getScope(), result.size() + 1,
+                        favorite.getType(), favorite.getText(), favorite.getEventId()));
             }
             return result;
         }
@@ -200,7 +209,8 @@ public final class FavoriteActionsDialog {
                 int position = row.getBindingAdapterPosition();
                 if (position == RecyclerView.NO_POSITION) return;
                 if (isSelected(position)) {
-                    available.add(selected.remove(position - 1));
+                    DashboardFavorite removed = selected.remove(position - 1);
+                    if (eligible.contains(key(removed))) available.add(removed);
                 } else if (selected.size() < MAX_FAVORITES && position > selected.size() + 1) {
                     selected.add(available.remove(position - selected.size() - 2));
                 }
@@ -233,7 +243,9 @@ public final class FavoriteActionsDialog {
                     : available.get(position - availableHeading - 1);
             Context context = row.itemView.getContext();
             CharSequence label = DashboardFavorite.TYPE_REFRESH.equals(favorite.getType())
-                    ? context.getText(R.string.mainActivity_refresh_now) : favorite.getText();
+                    ? context.getText(R.string.mainActivity_refresh_now)
+                    : !eligible.contains(key(favorite))
+                    ? context.getText(R.string.events_no_longer_assigned) : favorite.getText();
             row.label.setText(label);
             row.toggle.setText(isFavorite ? "−" : "+");
             row.toggle.setEnabled(isFavorite || selected.size() < MAX_FAVORITES);

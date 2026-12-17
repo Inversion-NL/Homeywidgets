@@ -25,9 +25,16 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+import nl.inversion.homeytools.HomeyIntegration.EventDispatcher;
+import nl.inversion.homeytools.HomeyIntegration.EventsProtocol.Event;
 
 import nl.inversion.homeytools.Geofence.GeofenceListActivity;
 import nl.inversion.homeytools.HomeyIntegration.AutomaticBatteryUpdates;
+import nl.inversion.homeytools.HomeyIntegration.EventsRepository;
 import nl.inversion.homeytools.Tools.ToolsOverviewActivity;
 import nl.inversion.homeytools.Preference.SettingsActivity;
 import nl.inversion.homeytools.Report.ReportActivity;
@@ -42,6 +49,7 @@ import nl.inversion.homeytools.Utils.WindowInsetsUtil;
 import nl.inversion.homeytools.Events.EventList;
 import nl.inversion.homeytools.Welcome.WelcomeActivity;
 import nl.inversion.homeytools.Favorites.DashboardFavorite;
+import nl.inversion.homeytools.Favorites.DashboardQuickActions;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -56,6 +64,9 @@ public class MainActivity extends AppCompatActivity {
     private long lastSyncAt = -1;
     private final Runnable lastSyncTick = this::refreshLastSyncLabel;
     private static final String STATE_OFFERED_WATCH = "offeredWatchId";
+    private String favoriteSignature;
+    private final java.util.Map<String, View> eventCards = new java.util.HashMap<>();
+    private final Set<String> quickActionSends = new HashSet<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,6 +74,11 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         WindowInsetsUtil.applySystemBarInsets(this);
         AutomaticBatteryUpdates.observeLastLiveSuccess(this, this, this::updateLastSyncTime);
+        EventsRepository.get(this).catalog().observe(this, view -> {
+            updateEventCount(view);
+            if (sharedPrefHelper != null) updateFavoriteActions();
+        });
+        EventsRepository.get(this).outcomes().observe(this, this::updateFavoriteOutcomes);
 
         sharedPrefHelper = new SharedPrefHelper(this);
         wearHelper = new WearHelper(this);
@@ -123,6 +139,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        EventsRepository.get(this).open();
         updateDashboard();
         checkWearRecommendation();
     }
@@ -163,11 +180,23 @@ public class MainActivity extends AppCompatActivity {
                     R.plurals.mainActivity_geofence_count, activeGeofences, activeGeofences));
         }
 
-        ((TextView) findViewById(R.id.dashboard_webhook_count)).setText(R.string.events_dashboard_hint);
+        updateEventCount(EventsRepository.get(this).current());
         ((TextView) findViewById(R.id.dashboard_widget_count)).setText(R.string.events_legacy_paused);
         updatePermissionChip();
         updateFavoriteActions();
         updateTipVisibility();
+    }
+
+    /** Updates the dashboard event count from the cached or refreshed Events catalog. */
+    private void updateEventCount(EventsRepository.View view) {
+        TextView eventStatus = findViewById(R.id.dashboard_event_count);
+        if (view != null && EventsRepository.get(this).isCurrent(view) && view.events != null) {
+            int count = view.events.size();
+            eventStatus.setText(getResources().getQuantityString(
+                    R.plurals.mainActivity_event_count, count, count));
+        } else {
+            eventStatus.setText(R.string.events_dashboard_hint);
+        }
     }
 
     /** Formats a supported interval in the compact dashboard wording. */
@@ -266,16 +295,28 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void chooseFavoriteEvents() {
-        List<DashboardFavorite> actions = new ArrayList<>();
-        addRefreshFavorite(actions);
-
-        FavoriteActionsDialog.show(this, actions, sharedPrefHelper.getDashboardFavorites(), favorites -> {
-            List<DashboardFavorite> saved = new ArrayList<>(sharedPrefHelper.getDashboardFavorites());
-            saved.removeIf(item -> DashboardFavorite.TYPE_REFRESH.equals(item.getType()));
-            saved.addAll(favorites);
-            sharedPrefHelper.setDashboardFavorites(saved);
+        List<DashboardFavorite> actions = assignedFavoriteActions();
+        List<DashboardFavorite> available = new ArrayList<>();
+        addRefreshFavorite(available);
+        available.addAll(actions);
+        FavoriteActionsDialog.show(this, available, sharedPrefHelper.getDashboardFavorites(), favorites -> {
+            sharedPrefHelper.setDashboardFavorites(DashboardQuickActions.save(
+                    sharedPrefHelper.getDashboardFavorites(), favorites));
+            favoriteSignature = null;
             updateFavoriteActions();
         });
+    }
+
+    private List<DashboardFavorite> assignedFavoriteActions() {
+        EventsRepository repository = EventsRepository.get(this);
+        EventsRepository.View view = repository.current();
+        String scope = repository.currentScope(view);
+        List<DashboardFavorite> actions = new ArrayList<>();
+        if (scope != null) {
+            for (Event event : view.events) actions.add(new DashboardFavorite(scope,
+                    actions.size() + 1, DashboardFavorite.TYPE_REST_EVENT, event.name(), event.id()));
+        }
+        return actions;
     }
 
     private void addRefreshFavorite(List<DashboardFavorite> favorites) {
@@ -286,60 +327,118 @@ public class MainActivity extends AppCompatActivity {
                 null));
     }
 
+    /** Renders only selections present in the current verified catalog. */
     private void updateFavoriteActions() {
+        List<DashboardFavorite> favorites = DashboardQuickActions.visible(
+                sharedPrefHelper.getDashboardFavorites(), assignedFavoriteActions());
+        StringBuilder signature = new StringBuilder();
+        for (DashboardFavorite favorite : favorites) signature.append(favorite.getType()).append(':')
+                .append(favorite.getScope()).append(':').append(favorite.getEventId()).append(':')
+                .append(favorite.getText()).append(';');
+        if (signature.toString().equals(favoriteSignature)) return;
+        favoriteSignature = signature.toString();
         GridLayout container = findViewById(R.id.dashboard_favorites_container);
         container.removeAllViews();
-
-        List<DashboardFavorite> favorites = new ArrayList<>();
-        for (DashboardFavorite favorite : sharedPrefHelper.getDashboardFavorites()) {
-            if (DashboardFavorite.TYPE_REFRESH.equals(favorite.getType())) {
-                addRefreshFavorite(favorites);
-                break;
-            }
-        }
+        eventCards.clear();
         FavoriteWebhookShortcutActivity.retire(this);
-        for (DashboardFavorite favorite : favorites) {
-            addFavoriteAction(container, favorite);
-        }
-        // Make sure if there is only one card it doesn't take up the whole horizontal space
+        for (DashboardFavorite favorite : favorites) addFavoriteAction(container, favorite);
         if (favorites.size() == 1) {
             View spacer = new View(this);
             spacer.setVisibility(View.INVISIBLE);
             addActionCardToGrid(container, spacer);
         }
-
-        // Alternative textview with explanation
         if (favorites.isEmpty()) {
             TextView empty = new TextView(this);
             empty.setText(R.string.mainActivity_no_favorites_selected);
             empty.setTextColor(ContextCompat.getColor(this, R.color.color_on_surface_variant));
             empty.setTextSize(14);
             empty.setPadding(dp(8), dp(8), dp(8), dp(8));
-            GridLayout.LayoutParams emptyParams = new GridLayout.LayoutParams();
-            emptyParams.width = ViewGroup.LayoutParams.MATCH_PARENT;
-            emptyParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-            emptyParams.columnSpec = GridLayout.spec(0, 2);
-            container.addView(empty, emptyParams);
+            GridLayout.LayoutParams params = new GridLayout.LayoutParams();
+            params.width = ViewGroup.LayoutParams.MATCH_PARENT;
+            params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            params.columnSpec = GridLayout.spec(0, 2);
+            container.addView(empty, params);
         }
+        updateFavoriteOutcomes(EventsRepository.get(this).outcomes().getValue());
     }
 
-    private void addFavoriteAction(
-            GridLayout container,
-            DashboardFavorite favorite) {
-        View card = LayoutInflater.from(this).inflate(
-                R.layout.row_dashboard_favorite, container, false);
+    private void addFavoriteAction(GridLayout container, DashboardFavorite favorite) {
+        View card = LayoutInflater.from(this).inflate(R.layout.row_dashboard_favorite, container, false);
         TextView title = card.findViewById(R.id.quick_action_title);
         android.widget.ImageView icon = card.findViewById(R.id.quick_action_icon);
-        title.setText(favorite.getText());
-
-        icon.setImageResource(R.drawable.ic_dashboard_refresh);
+        title.setText(DashboardFavorite.TYPE_REFRESH.equals(favorite.getType())
+                ? getString(R.string.mainActivity_refresh_now) : favorite.getText());
         card.setFocusable(true);
-        card.setOnClickListener(v -> requestFavoriteSync());
+        if (DashboardFavorite.TYPE_REST_EVENT.equals(favorite.getType())) {
+            icon.setImageResource(R.drawable.ic_dashboard_play);
+            eventCards.put(favorite.getEventId(), card);
+            card.setOnClickListener(v -> {
+                EventsRepository repository = EventsRepository.get(this);
+                EventsRepository.View current = repository.current();
+                if (!Objects.equals(favorite.getScope(), repository.currentScope(current))) return;
+                for (Event event : current.events) {
+                    if (event.id().equals(favorite.getEventId())) {
+                        if (repository.send(event)) {
+                            quickActionSends.add(event.id());
+                            card.setEnabled(false);
+                            Toast.makeText(this, R.string.events_sending, Toast.LENGTH_SHORT).show();
+                        }
+                        return;
+                    }
+                }
+            });
+        } else {
+            icon.setImageResource(R.drawable.ic_dashboard_refresh);
+            card.setOnClickListener(v -> requestFavoriteSync());
+        }
         addActionCardToGrid(container, card);
     }
 
-    /** Requests the existing phone and opted-in Homey battery updates without waiting for delivery. */
+    /** Updates card admission and compact feedback from the shared dispatcher. */
+    private void updateFavoriteOutcomes(Map<String, EventDispatcher.Outcome> outcomes) {
+        if (outcomes == null) return;
+        for (Map.Entry<String, View> card : eventCards.entrySet()) {
+            EventDispatcher.Outcome outcome = outcomes.get(card.getKey());
+            boolean active = outcome != null && (outcome.status == EventDispatcher.Status.SENDING
+                    || outcome.status == EventDispatcher.Status.QUEUED);
+            card.getValue().setEnabled(!active);
+            if (outcome != null && quickActionSends.contains(card.getKey())
+                    && outcome.status != EventDispatcher.Status.SENDING
+                    && getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
+                if (!active) quickActionSends.remove(card.getKey());
+                int message;
+                switch (outcome.status) {
+                    case SENDING: message = R.string.events_sending; break;
+                    case QUEUED: message = R.string.events_queued; break;
+                    case ACCEPTED: message = R.string.events_accepted; break;
+                    case EXPIRED: message = R.string.events_expired; break;
+                    case PARTIAL: message = R.string.events_partial; break;
+                    case UNKNOWN: message = R.string.events_unknown; break;
+                    default: message = "QUEUE_FULL".equals(outcome.reason)
+                            ? R.string.events_queue_full : R.string.events_failed;
+                }
+                Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+            }
+        }
+        for (String id : new HashSet<>(quickActionSends)) {
+            if (eventCards.containsKey(id)) continue;
+            EventDispatcher.Outcome outcome = outcomes.get(id);
+            if (outcome != null && outcome.status != EventDispatcher.Status.SENDING
+                    && outcome.status != EventDispatcher.Status.QUEUED) {
+                quickActionSends.remove(id);
+                if (getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
+                    int message = outcome.status == EventDispatcher.Status.UNKNOWN
+                            ? R.string.events_unknown : outcome.status == EventDispatcher.Status.PARTIAL
+                            ? R.string.events_partial : R.string.events_no_longer_assigned;
+                    Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+                }
+            }
+        }
+    }
+
+    /** Requests a fresh Events catalog and the existing opted-in battery updates. */
     private void requestFavoriteSync() {
+        EventsRepository.get(this).refresh();
         if (!BatteryStatusScheduler.requestRefresh(this)) {
             Toast.makeText(this, R.string.mainActivity_refresh_disabled, Toast.LENGTH_SHORT).show();
             return;

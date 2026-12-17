@@ -56,8 +56,8 @@
     <string name="mainActivity_quick_actions">Snelle acties</string>
     <string name="mainActivity_test_webhook">Test webhook</string>
     <string name="mainActivity_refresh_now">Nu bijwerken</string>
-    <string name="mainActivity_refresh_requested">Batterij-update aangevraagd.</string>
-    <string name="mainActivity_refresh_disabled">Batterij-updates staan uit in Tools.</string>
+    <string name="mainActivity_refresh_requested">Batterij- en Events-updates aangevraagd.</string>
+    <string name="mainActivity_refresh_disabled">Events-update aangevraagd. Batterij-updates staan uit in Tools.</string>
 
     <string name="mainActivity_tip_title">Tip</string>
     <string name="mainActivity_tip_widgets">Open Events op je telefoon om een toegewezen event te versturen.</string>

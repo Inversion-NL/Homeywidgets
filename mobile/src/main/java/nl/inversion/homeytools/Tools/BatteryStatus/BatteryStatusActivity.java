@@ -4,6 +4,8 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.format.DateFormat;
+import android.text.format.DateUtils;
 import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -16,6 +18,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
+import androidx.lifecycle.Lifecycle;
 
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.divider.MaterialDivider;
@@ -27,7 +30,11 @@ import com.google.android.gms.wearable.DataMapItem;
 import com.google.android.gms.wearable.Node;
 import com.google.android.gms.wearable.Wearable;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -48,6 +55,9 @@ import timber.log.Timber;
 public class BatteryStatusActivity extends AppCompatActivity {
 
     private static final String STATE_SELECTED = "selected_battery_metrics";
+    private TextView lastSync;
+    private long lastSyncAt = -1;
+    private final Runnable lastSyncTick = this::refreshLastSyncLabel;
 
     private Set<String> selected;
     private View phoneBatteryDisabled;
@@ -113,6 +123,8 @@ public class BatteryStatusActivity extends AppCompatActivity {
         wearBatteryEmpty = wearSection.findViewById(R.id.battery_status_wear_empty);
         wearDataClient = Wearable.getDataClient(this);
         batteryPreferences = PreferenceManager.getDefaultSharedPreferences(this);
+        lastSync = findViewById(R.id.battery_last_sync);
+        AutomaticBatteryUpdates.observeLastLiveSuccess(this, this, this::updateLastSyncTime);
     }
 
     private static final int MENU_SAVE = 1;
@@ -157,6 +169,7 @@ public class BatteryStatusActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        AutomaticBatteryUpdates.readLastLiveSuccess(this, this::updateLastSyncTime);
         batteryPreferences.registerOnSharedPreferenceChangeListener(phoneBatteryListener);
         watchingWearBattery = true;
         wearDataClient.addListener(wearBatteryListener, WEAR_BATTERY_URI, DataClient.FILTER_LITERAL)
@@ -165,11 +178,45 @@ public class BatteryStatusActivity extends AppCompatActivity {
 
     @Override
     protected void onStop() {
+        lastSync.removeCallbacks(lastSyncTick);
         batteryPreferences.unregisterOnSharedPreferenceChangeListener(phoneBatteryListener);
         watchingWearBattery = false;
         wearReadGeneration++;
         wearDataClient.removeListener(wearBatteryListener);
         super.onStop();
+    }
+
+    /** Shows the most recent successful live Homey battery upload, updated by the existing jobs. */
+    private void updateLastSyncTime(long timestamp) {
+        if (!getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) return;
+        lastSyncAt = timestamp;
+        refreshLastSyncLabel();
+    }
+
+    /** Keeps relative wording current while the selection screen is visible. */
+    private void refreshLastSyncLabel() {
+        lastSync.removeCallbacks(lastSyncTick);
+        if (lastSyncAt < 0) return;
+        lastSync.setVisibility(View.VISIBLE);
+        CharSequence relative = getText(R.string.mainActivity_last_sync_never);
+        if (lastSyncAt > 0) {
+            long now = System.currentTimeMillis();
+            long timestamp = Math.min(lastSyncAt, now);
+            ZoneId zone = ZoneId.systemDefault();
+            LocalDate today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate();
+            LocalDate synced = Instant.ofEpochMilli(timestamp).atZone(zone).toLocalDate();
+            if (synced.equals(today.minusDays(1))) {
+                relative = getString(R.string.mainActivity_last_sync_yesterday,
+                        DateFormat.getTimeFormat(this).format(new Date(timestamp)));
+            } else if (now - timestamp < DateUtils.MINUTE_IN_MILLIS) {
+                relative = getText(R.string.mainActivity_last_sync_just_now);
+            } else {
+                relative = DateUtils.getRelativeTimeSpanString(timestamp, now,
+                        DateUtils.MINUTE_IN_MILLIS, 0);
+            }
+            lastSync.postDelayed(lastSyncTick, DateUtils.MINUTE_IN_MILLIS);
+        }
+        lastSync.setText(getString(R.string.mainActivity_last_sync, relative));
     }
 
     private void refreshWearBattery() {

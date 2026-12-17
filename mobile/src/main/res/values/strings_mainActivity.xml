@@ -59,8 +59,8 @@
     <string name="mainActivity_quick_actions">Quick actions</string>
     <string name="mainActivity_test_webhook">Test webhook</string>
     <string name="mainActivity_refresh_now">Sync now</string>
-    <string name="mainActivity_refresh_requested">Battery update requested.</string>
-    <string name="mainActivity_refresh_disabled">Battery updates are disabled in Tools.</string>
+    <string name="mainActivity_refresh_requested">Battery and Events updates requested.</string>
+    <string name="mainActivity_refresh_disabled">Events update requested. Battery updates are disabled in Tools.</string>
 
     <string name="mainActivity_tip_title">Tip</string>
     <string name="mainActivity_tip_widgets">Open Events on your phone to send an assigned event.</string>

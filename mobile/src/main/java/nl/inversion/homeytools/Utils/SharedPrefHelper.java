@@ -162,8 +162,9 @@ public class SharedPrefHelper {
                 String eventId = object.isNull("eventId")
                         ? null
                         : object.optString("eventId", null);
+                String scope = object.optString("scope", null);
                 if (!type.isEmpty()) {
-                    favorites.add(new DashboardFavorite(position, type, text, eventId));
+                    favorites.add(new DashboardFavorite(scope, position, type, text, eventId));
                 }
             }
         } catch (JSONException exception) {
@@ -184,6 +185,7 @@ public class SharedPrefHelper {
                 object.put("type", favorite.getType());
                 object.put("text", favorite.getText());
                 object.put("eventId", favorite.getEventId());
+                object.put("scope", favorite.getScope());
                 array.put(object);
             }
             editor.putString(PREF_DASHBOARD_FAVORITES, array.toString());

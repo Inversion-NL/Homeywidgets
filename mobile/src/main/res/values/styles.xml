@@ -96,7 +96,7 @@
 
     <style name="dashboard_overview_card_clickable" parent="@style/dashboard_overview_card">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">85dp</item>
+        <item name="android:layout_height">96dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
@@ -111,7 +111,8 @@
         <item name="cardBackgroundColor">@color/dashboard_quick_action_surface</item>
         <item name="cardCornerRadius">12dp</item>
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">45dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
     </style>

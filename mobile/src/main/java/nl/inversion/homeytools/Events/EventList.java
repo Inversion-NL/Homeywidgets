@@ -3,6 +3,8 @@ package nl.inversion.homeytools.Events;
 import android.content.Intent;
 import android.content.Context;
 import android.os.Bundle;
+import android.text.format.DateFormat;
+import android.text.format.DateUtils;
 import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -19,8 +21,15 @@ import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.shape.MaterialShapeDrawable;
 import com.google.android.material.shape.ShapeAppearanceModel;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Date;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import nl.inversion.homeytools.HomeyIntegration.EventDispatcher;
 import nl.inversion.homeytools.HomeyIntegration.EventsProtocol.Event;
@@ -34,7 +43,9 @@ public class EventList extends AppCompatActivity {
     private final Map<String, Row> rows = new LinkedHashMap<>();
     private EventsRepository repository;
     private LinearLayout items;
-    private TextView summary, detail, heading, warning;
+    private TextView summary, detail, lastSync, heading, warning;
+    private long lastSyncAt;
+    private final Runnable lastSyncTick = this::refreshLastSyncLabel;
     private boolean demo;
 
     /** Opens the isolated Events fixture without completing Homey onboarding. */
@@ -50,6 +61,8 @@ public class EventList extends AppCompatActivity {
         if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         ScrollView scroll = new ScrollView(this);
+        scroll.setClipChildren(false);
+        scroll.setClipToPadding(false);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(getColor(R.color.list_background));
         LinearLayout content = column();
@@ -62,6 +75,8 @@ public class EventList extends AppCompatActivity {
         summary = text(status, 20, true);
         detail = text(status, 15, false);
         detail.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        lastSync = text(status, 14, false);
+        lastSync.setVisibility(View.GONE);
         warning = text(status, 15, true);
         warning.setVisibility(View.GONE);
         warning.setPadding(0, dp(8), 0, 0);
@@ -82,7 +97,17 @@ public class EventList extends AppCompatActivity {
         heading.setVisibility(View.GONE);
         repository.catalog().observe(this, this::render);
         repository.outcomes().observe(this, this::renderOutcomes);
-        refresh();
+        repository.open();
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        refreshLastSyncLabel();
+    }
+
+    @Override protected void onStop() {
+        lastSync.removeCallbacks(lastSyncTick);
+        super.onStop();
     }
 
     @Override public boolean onCreateOptionsMenu(Menu menu) {
@@ -103,14 +128,24 @@ public class EventList extends AppCompatActivity {
     }
 
     private void refresh() {
-        detail.setText(R.string.events_loading);
+        EventsRepository.View current = repository.current();
+        if (current == null || current.events == null) {
+            summary.setText(R.string.events_loading);
+            detail.setText(R.string.events_loading);
+        }
         repository.refresh();
     }
 
     private void render(EventsRepository.View view) {
         if (!repository.isCurrent(view)) return;
-        items.removeAllViews();
-        rows.clear();
+        lastSyncAt = view.syncedAt;
+        refreshLastSyncLabel();
+        if (view.events == null) {
+            items.removeAllViews();
+            rows.clear();
+        } else {
+            updateRows(view.events);
+        }
         boolean available = view.events != null && !view.events.isEmpty();
         heading.setVisibility(available ? View.VISIBLE : View.GONE);
         if (view.events == null) {
@@ -122,11 +157,35 @@ public class EventList extends AppCompatActivity {
         int count = view.events.size();
         summary.setText(getResources().getQuantityString(R.plurals.events_available, count, count));
         detail.setText(view.offline ? R.string.events_offline
+                : view.syncing ? R.string.events_syncing
                 : "EVENT_NOT_AVAILABLE".equals(view.result) ? R.string.events_no_longer_assigned
                 : count == 0 ? R.string.events_empty : R.string.events_synced);
-        for (Event event : view.events) addEvent(event);
         renderOutcomes(repository.outcomes().getValue());
     }
+    /** Updates relative catalog time while this screen is visible. */
+    private void refreshLastSyncLabel() {
+        lastSync.removeCallbacks(lastSyncTick);
+        lastSync.setVisibility(lastSyncAt > 0 ? View.VISIBLE : View.GONE);
+        if (lastSyncAt <= 0) return;
+        long now = System.currentTimeMillis();
+        long timestamp = Math.min(lastSyncAt, now);
+        ZoneId zone = ZoneId.systemDefault();
+        LocalDate today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate();
+        LocalDate synced = Instant.ofEpochMilli(timestamp).atZone(zone).toLocalDate();
+        CharSequence relative;
+        if (synced.equals(today.minusDays(1))) {
+            relative = getString(R.string.mainActivity_last_sync_yesterday,
+                    DateFormat.getTimeFormat(this).format(new Date(timestamp)));
+        } else if (now - timestamp < DateUtils.MINUTE_IN_MILLIS) {
+            relative = getText(R.string.mainActivity_last_sync_just_now);
+        } else {
+            relative = DateUtils.getRelativeTimeSpanString(timestamp, now,
+                    DateUtils.MINUTE_IN_MILLIS, 0);
+        }
+        lastSync.setText(getString(R.string.mainActivity_last_sync, relative));
+        lastSync.postDelayed(lastSyncTick, DateUtils.MINUTE_IN_MILLIS);
+    }
+
     private int syncMessage(String reason) {
         switch (reason) {
             case "PHONE_REQUIRED": return R.string.events_pair_required;
@@ -138,7 +197,33 @@ public class EventList extends AppCompatActivity {
         }
     }
 
-    private void addEvent(Event event) {
+    /** Keeps row views and action state for UUIDs that remain assigned. */
+    private void updateRows(List<Event> events) {
+        Set<String> assigned = new HashSet<>();
+        for (Event event : events) assigned.add(event.id());
+        for (String id : new HashSet<>(rows.keySet())) {
+            if (!assigned.contains(id)) {
+                Row removed = rows.remove(id);
+                if (removed != null) items.removeView(removed.card);
+            }
+        }
+        for (int index = 0; index < events.size(); index++) {
+            Event event = events.get(index);
+            Row row = rows.get(event.id());
+            if (row == null) row = addEvent(event);
+            row.event = event;
+            row.name.setText(event.name());
+            String description = event.description();
+            row.description.setText(description);
+            row.description.setVisibility(description == null || description.isEmpty() ? View.GONE : View.VISIBLE);
+            if (items.indexOfChild(row.card) != index) {
+                items.removeView(row.card);
+                items.addView(row.card, index);
+            }
+        }
+    }
+
+    private Row addEvent(Event event) {
         MaterialCardView card = card(items);
         LinearLayout content = column();
         content.setPadding(dp(16), dp(12), dp(12), dp(12));
@@ -159,10 +244,8 @@ public class EventList extends AppCompatActivity {
         LinearLayout labels = column();
         labels.setPaddingRelative(dp(12), 0, dp(8), 0);
         line.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
-        text(labels, 18, true).setText(event.name());
-        if (event.description() != null && !event.description().isEmpty()) {
-            text(labels, 15, false).setText(event.description());
-        }
+        TextView name = text(labels, 18, true);
+        TextView description = text(labels, 15, false);
 
         MaterialButton send = new MaterialButton(this);
         send.setText(R.string.events_send);
@@ -181,18 +264,19 @@ public class EventList extends AppCompatActivity {
         outcome.setPaddingRelative(dp(4), dp(4), dp(4), 0);
         outcome.setVisibility(View.GONE);
         outcome.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        Row row = new Row(send, outcome);
+        Row row = new Row(card, name, description, send, outcome, event);
         rows.put(event.id(), row);
         send.setOnClickListener(v -> {
-            if (repository.send(event)) row.render(R.string.events_sending, true);
+            if (repository.send(row.event)) row.render(R.string.events_sending, true);
         });
+        return row;
     }
 
     private void renderOutcomes(Map<String, EventDispatcher.Outcome> outcomes) {
         for (Map.Entry<String, Row> item : rows.entrySet()) {
             EventDispatcher.Outcome outcome = outcomes == null ? null : outcomes.get(item.getKey());
             if (outcome == null) {
-                item.getValue().render(0, false);
+                if (!item.getValue().active) item.getValue().render(0, false);
                 continue;
             }
             item.getValue().render(message(outcome.status, outcome.reason), isActive(outcome.status));
@@ -242,6 +326,8 @@ public class EventList extends AppCompatActivity {
     private LinearLayout column() {
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
+        column.setClipChildren(false);
+        column.setClipToPadding(false);
         return column;
     }
 
@@ -252,6 +338,8 @@ public class EventList extends AppCompatActivity {
         card.setStrokeWidth(0);
         card.setCardBackgroundColor(getColor(R.color.card_surface));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.leftMargin = dp(2);
+        params.rightMargin = dp(2);
         params.bottomMargin = dp(14);
         parent.addView(card, params);
         return card;
@@ -271,15 +359,25 @@ public class EventList extends AppCompatActivity {
     }
 
     private static final class Row {
+        final MaterialCardView card;
+        final TextView name, description;
         final MaterialButton send;
         final TextView message;
+        Event event;
+        boolean active;
 
-        Row(MaterialButton send, TextView message) {
+        Row(MaterialCardView card, TextView name, TextView description,
+            MaterialButton send, TextView message, Event event) {
+            this.card = card;
+            this.name = name;
+            this.description = description;
             this.send = send;
             this.message = message;
+            this.event = event;
         }
 
         void render(int text, boolean active) {
+            this.active = active;
             send.setEnabled(!active);
             message.setVisibility(text == 0 ? View.GONE : View.VISIBLE);
             if (text != 0) message.setText(text);

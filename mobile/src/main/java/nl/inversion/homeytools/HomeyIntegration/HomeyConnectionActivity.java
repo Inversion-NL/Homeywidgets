@@ -42,6 +42,8 @@ public final class HomeyConnectionActivity extends AppCompatActivity {
         if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         model = new ViewModelProvider(this).get(HomeyConnectionModel.class);
         ScrollView scroll = new ScrollView(this);
+        scroll.setClipChildren(false);
+        scroll.setClipToPadding(false);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(getColor(R.color.list_background));
         content = column();
@@ -290,6 +292,8 @@ public final class HomeyConnectionActivity extends AppCompatActivity {
         card.setRadius(dp(24));
         card.setCardElevation(dp(2));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.leftMargin = dp(2);
+        params.rightMargin = dp(2);
         params.bottomMargin = dp(14);
         content.addView(card, params);
         LinearLayout body = column();
@@ -303,6 +307,8 @@ public final class HomeyConnectionActivity extends AppCompatActivity {
     private LinearLayout column() {
         LinearLayout view = new LinearLayout(this);
         view.setOrientation(LinearLayout.VERTICAL);
+        view.setClipChildren(false);
+        view.setClipToPadding(false);
         return view;
     }
 

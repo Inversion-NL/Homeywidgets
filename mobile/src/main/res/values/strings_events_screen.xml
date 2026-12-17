@@ -4,6 +4,7 @@
     <string name="events_loading">Syncing Events…</string>
     <string name="events_your_events">Your events</string>
     <string name="events_synced">Synced with Homey</string>
+    <string name="events_syncing">Syncing with Homey…</string>
     <string name="events_offline">Offline · showing the last synced list</string>
     <string name="events_empty">Homey has assigned no events to this phone.</string>
     <string name="events_sync_failed">Could not sync Events</string>
@@ -22,8 +23,8 @@
     <string name="events_failed">Could not send this event.</string>
     <string name="events_queue_full">The send queue is full. Wait for a pending event to finish.</string>
     <string name="events_manage_homey">Manage events in the Homey Tools app settings in Homey.</string>
-    <string name="events_dashboard_hint">Assigned by Homey</string>
-    <string name="events_legacy_paused">Event widgets are temporarily unavailable.</string>
+    <string name="events_dashboard_hint">Loading events...</string>
+    <string name="events_legacy_paused">Temporarily unavailable.</string>
     <string name="events_demo_open">Try Events demo</string>
     <string name="events_demo_title">Events · Demo</string>
     <string name="events_demo_explanation">Simulated events and sending. This demo uses sample data.</string>
