@@ -54,6 +54,7 @@ final class HomeyConnectionStore {
     private static HomeyConnectionStore shared;
     private final File directory;
     private final String record;
+    private volatile long installationRevision;
     private static HomeyConnectionStore simulator;
 
     static synchronized HomeyConnectionStore get(Context context) {
@@ -122,9 +123,13 @@ final class HomeyConnectionStore {
     /** Replaces the installation's connection, binding or pending claim as one atomic transaction. */
     synchronized void saveInstallation(JSONObject state) throws IOException, GeneralSecurityException, JSONException {
         boolean previouslySaved = installationFile().getBaseFile().exists();
+        installationRevision++;
         writeVerified(installationFile(), record, state);
         if (previouslySaved && eventsInstallationChanged != null) eventsInstallationChanged.run();
     }
+
+    /** Lets local diagnostics discard a snapshot after a connection, binding or claim write. */
+    long installationRevision() { return installationRevision; }
 
     private Runnable eventsInstallationChanged;
 

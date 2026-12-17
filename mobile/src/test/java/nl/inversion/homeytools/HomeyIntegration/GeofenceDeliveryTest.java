@@ -15,7 +15,7 @@ public class GeofenceDeliveryTest {
     private static final String B = "66666666-6666-4666-8666-666666666666";
     private static final String DEVICE = "11111111-1111-4111-8111-111111111111";
     private static final String INSTALL = "33333333-3333-4333-8333-333333333333";
-    private final GeofenceState state = new GeofenceState(new JsonObject());
+    private GeofenceState state = new GeofenceState(new JsonObject());
     private GeofenceState.Generation binding = new GeofenceState.Generation(DEVICE, INSTALL, 1, "first");
     private long now = 1800000000000L;
 
@@ -257,6 +257,146 @@ public class GeofenceDeliveryTest {
         assertTrue(state.knownPresence(null, now).isEmpty());
         assertTrue(state.knownPresence("monitor", now + 60 * 60_000L).isEmpty());
         assertEquals(before, state.json().toString());
+    }
+
+    @Test public void twoHoursOfSilentInsideAndOutsideRefreshes() {
+        configure(true);
+        observe(A, "inside");
+        observe(B, "outside");
+        JsonObject first = json(next());
+        deliver(this::ack);
+        for (int tick = 0; tick < 8; tick++) {
+            now += GeofenceState.REFRESH_MS;
+            assertNull(next());
+            state.periodicRefresh("monitor", true, now);
+            assertEquals(now, state.lastRefresh());
+            assertFalse(next().event());
+            JsonObject update = json(next());
+            for (int index = 0; index < 2; index++) {
+                JsonObject original = first.getAsJsonArray("geofences").get(index).getAsJsonObject();
+                JsonObject refreshed = update.getAsJsonArray("geofences").get(index).getAsJsonObject();
+                assertEquals(original.get("state"), refreshed.get("state"));
+                assertEquals(original.get("sequence"), refreshed.get("sequence"));
+                assertEquals(now, refreshed.get("reportedAt").getAsLong());
+            }
+            deliver(this::ack);
+            assertNull(next());
+            assertEquals("synced", state.fenceSyncStatus(A, now));
+            assertEquals("synced", state.fenceSyncStatus(B, now));
+        }
+    }
+
+    @Test public void restartNeedsNewBaselineAndPendingRegistrationDoesNotEraseCallback() {
+        baseline();
+        now += 2 * GeofenceState.REFRESH_MS;
+        state = new GeofenceState(JsonParser.parseString(state.json().toString()).getAsJsonObject());
+        GeofenceState.Fence fence = new GeofenceState.Fence(A, "A", true, "geometry-a");
+        state.configure(binding, true, Arrays.asList(fence), "new-monitor", now);
+        state.periodicRefresh("new-monitor", false, now);
+        assertEquals("unknown", GeofenceState.string(state.desiredReport(A), "state"));
+        assertTrue(state.knownPresence("new-monitor", now).isEmpty());
+        assertFalse(next().event());
+        deliver(this::ack);
+
+        observe(A, "outside"); // Initial EXIT on a new platform registration.
+        state.periodicRefresh("new-monitor", false, now);
+        assertEquals("outside", GeofenceState.string(state.desiredReport(A), "state"));
+        assertFalse(next().event());
+        deliver(this::ack);
+        now += GeofenceState.REFRESH_MS;
+        state.periodicRefresh("new-monitor", true, now);
+        assertFalse(next().event());
+        deliver(this::ack);
+        assertEquals("outside", state.knownPresence("new-monitor", now).get(A));
+    }
+
+    @Test public void missingContinuityOrExpiredEvidenceStaysUnknownUntilSilentObservation() {
+        baseline();
+        now += GeofenceState.FRESH_MS;
+        state.periodicRefresh("monitor", true, now);
+        assertFalse(next().event());
+        assertEquals("unknown", GeofenceState.string(state.desiredReport(A), "state"));
+        deliver(this::ack);
+        now += GeofenceState.REFRESH_MS;
+        state.periodicRefresh("monitor", true, now);
+        assertNull(next());
+        observe(A, "inside");
+        assertFalse(next().event());
+        deliver(this::ack);
+        assertEquals("inside", state.knownPresence("monitor", now).get(A));
+    }
+
+    @Test public void offlineSendAttemptDoesNotAdvanceReceiptAndReconnectsWithExactRetry() {
+        baseline();
+        long lastReceipt = now;
+        now += GeofenceState.REFRESH_MS;
+        state.periodicRefresh("monitor", true, now);
+        GeofenceState.Attempt attempt = next();
+        assertTrue(state.reserve(attempt, now));
+        deliverAttempt(attempt, p -> new HomeyRestClient.Reply(0, null, HomeyRestClient.Code.OFFLINE));
+        JsonObject history = state.diagnosticSnapshot(A);
+        assertEquals(now, GeofenceState.number(history, "attemptedAt"));
+        assertEquals(lastReceipt, GeofenceState.number(history, "confirmedAt"));
+        assertEquals("pending", state.fenceSyncStatus(A, now));
+        now += 1_000;
+        GeofenceState.Attempt retry = next();
+        assertEquals(attempt.body, retry.body);
+        assertTrue(state.reserve(retry, now));
+        deliverAttempt(retry, this::ack);
+        history = state.diagnosticSnapshot(A);
+        assertEquals(now, GeofenceState.number(history, "confirmedAt"));
+        assertEquals(now - 1_000, GeofenceState.number(GeofenceState.object(history, "confirmed"), "reportedAt"));
+    }
+
+    @Test public void supersededReceiptsCannotOverwriteDiagnosticsOrReintroduceFences() {
+        baseline();
+        now += GeofenceState.REFRESH_MS;
+        state.periodicRefresh("monitor", true, now);
+        GeofenceState.Attempt old = next();
+        assertTrue(state.reserve(old, now));
+        now += GeofenceState.REFRESH_MS;
+        state.periodicRefresh("monitor", true, now);
+        deliver(this::ack);
+        JsonObject latest = state.diagnosticSnapshot(A);
+        deliverAttempt(old, this::ack);
+        assertEquals(latest, state.diagnosticSnapshot(A));
+
+        now += GeofenceState.REFRESH_MS;
+        state.periodicRefresh("monitor", true, now);
+        GeofenceState.Attempt removed = next();
+        state.configure(binding, true, Arrays.asList(
+                new GeofenceState.Fence(B, "B", false, "geometry-b")), null, now);
+        deliverAttempt(removed, this::ack);
+        assertTrue(state.diagnosticSnapshot(A).entrySet().isEmpty());
+        assertTrue(state.diagnosticSnapshot(B).entrySet().isEmpty());
+        assertEquals("unknown", GeofenceState.string(state.desiredReport(B), "state"));
+        GeofenceState.Generation replacement = new GeofenceState.Generation(
+                binding.device, binding.installation, binding.version + 1, "new-binding");
+        state.configure(replacement, true, Arrays.asList(
+                new GeofenceState.Fence(A, "A", true, "geometry-a")), null, now);
+        deliverAttempt(removed, this::ack);
+        assertEquals(0, state.lastRefresh());
+        assertTrue(state.diagnosticSnapshot(A).entrySet().isEmpty());
+    }
+
+    @Test public void invalidReceiptNeverRecordsConfirmationAndCredentialRepairClearsHistory() {
+        baseline();
+        now += GeofenceState.REFRESH_MS;
+        state.periodicRefresh("monitor", true, now);
+        GeofenceState.Attempt attempt = next();
+        assertTrue(state.reserve(attempt, now));
+        deliverAttempt(attempt, p -> new HomeyRestClient.Reply(200, "{}"));
+        assertEquals(now, GeofenceState.number(state.diagnosticSnapshot(A), "attemptedAt"));
+        assertEquals(now - GeofenceState.REFRESH_MS, GeofenceState.number(state.diagnosticSnapshot(A), "confirmedAt"));
+        state.repaired();
+        state.clearDiagnostics();
+        assertTrue(state.diagnosticSnapshot(A).entrySet().isEmpty());
+        assertFalse(next().event());
+    }
+
+    private void deliverAttempt(GeofenceState.Attempt attempt, GeofenceDelivery.Transport transport) {
+        GeofenceDelivery.deliver(attempt, transport, (sent, outcome, delay) ->
+                state.complete(sent, outcome, now, delay), () -> now, () -> 0);
     }
 
     /** Prepares identical local metadata for both generations. */

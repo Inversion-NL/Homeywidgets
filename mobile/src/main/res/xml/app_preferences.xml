@@ -63,8 +63,7 @@
 
         <Preference
             android:key="pref_geofenceRestStatus"
-            android:title="@string/geofence_rest_status"
-            android:selectable="false" />
+            android:title="@string/geofence_rest_status" />
 
     </PreferenceCategory>
 

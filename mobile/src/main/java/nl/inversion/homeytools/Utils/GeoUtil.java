@@ -114,6 +114,26 @@ public class GeoUtil {
         return monitorReady && monitorToken() != null;
     }
 
+    /** Reads the registration token and readiness together for a periodic refresh. */
+    public Monitoring monitoring() {
+        List<LocationInfo> locations = getLocations();
+        synchronized (GeoUtil.class) {
+            String token = monitorToken(locations);
+            return new Monitoring(token, token != null && monitorReady);
+        }
+    }
+
+    /** Snapshot of the current Play Services registration. A token can exist while registration is pending. */
+    public static final class Monitoring {
+        public final String token;
+        public final boolean ready;
+
+        private Monitoring(String token, boolean ready) {
+            this.token = token;
+            this.ready = ready;
+        }
+    }
+
     /** Returns the callback namespace only for the current saved geometry and permissions. */
     public String monitorToken() {
         return monitorToken(getLocations());
@@ -179,7 +199,9 @@ public class GeoUtil {
      */
     private GeofencingRequest getGeofencingRequest(List<Geofence> mGeofenceList) {
         GeofencingRequest.Builder builder = new GeofencingRequest.Builder();
-        builder.setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_DWELL);
+        // Play Services can establish either baseline. The first callback for the generation is silent.
+        builder.setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_DWELL
+                | GeofencingRequest.INITIAL_TRIGGER_EXIT);
         builder.addGeofences(mGeofenceList);
         return builder.build();
     }

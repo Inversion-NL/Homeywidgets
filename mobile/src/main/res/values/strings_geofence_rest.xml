@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="geofence_rest_ttl">Geofence event expiry</string>
-    <string name="geofence_rest_status">Synchronization</string>
+    <string name="geofence_rest_status">Synchronization and diagnostics</string>
     <string name="geofence_rest_pending">Waiting to synchronize</string>
     <string name="geofence_rest_synced">Synchronized</string>
     <string name="geofence_rest_unknown">Synchronized · presence unknown</string>
@@ -10,6 +10,22 @@
     <string name="geofence_rest_off">Sharing is off</string>
     <string name="geofence_rest_invalid_name">Use 1–100 characters without control characters.</string>
     <string name="geofence_rest_repair">Repair the Homey pairing to restore geofence synchronization.</string>
+    <string name="geofence_diag_schedule">Last periodic refresh: %1$s\nNext eligible refresh (estimate): %2$s</string>
+    <string name="geofence_diag_explanation">A validated receipt confirms the submitted report. Homey can still expire that report. Local presence below comes from the last monitoring callback. The map can also show a separate location estimate.</string>
+    <string name="geofence_diag_fence">Local presence: %1$s\nLast callback: %2$s\nCurrent REST status: %3$s\nMonitoring: %4$s\nSend attempt started: %5$s · %6$s\nLast acknowledged status: %7$s\nAcknowledged report time: %8$s\nReceipt validated at: %9$s\nSynchronization: %10$s</string>
+    <string name="geofence_diag_active">Active</string>
+    <string name="geofence_diag_inactive">Inactive</string>
+    <string name="geofence_diag_reason">Reason for unknown presence: %1$s</string>
+    <string name="geofence_diag_unconfirmed">No recorded confirmation</string>
+    <string name="geofence_diag_disabled">Geofence is disabled</string>
+    <string name="geofence_diag_no_monitor">Monitoring is unavailable or switched off</string>
+    <string name="geofence_diag_registering">Waiting for Play Services registration</string>
+    <string name="geofence_diag_no_baseline">Waiting for a reliable initial observation</string>
+    <string name="geofence_diag_stale">The last reliable report is stale or its time is invalid</string>
+    <string name="geofence_diag_inside">Inside</string>
+    <string name="geofence_diag_outside">Outside</string>
+    <string name="geofence_diag_unknown">Unknown</string>
+    <string name="geofence_diag_no_value">—</string>
     <plurals name="geofence_rest_minutes">
         <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>

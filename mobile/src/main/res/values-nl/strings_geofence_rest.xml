@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="geofence_rest_ttl">Vervaltijd geofencegebeurtenis</string>
-    <string name="geofence_rest_status">Synchronisatie</string>
+    <string name="geofence_rest_status">Synchronisatie en diagnostiek</string>
     <string name="geofence_rest_pending">Wacht op synchronisatie</string>
     <string name="geofence_rest_synced">Gesynchroniseerd</string>
     <string name="geofence_rest_unknown">Gesynchroniseerd · aanwezigheid onbekend</string>
@@ -10,6 +10,22 @@
     <string name="geofence_rest_off">Delen is uitgeschakeld</string>
     <string name="geofence_rest_invalid_name">Gebruik 1–100 tekens zonder besturingstekens.</string>
     <string name="geofence_rest_repair">Herstel de Homey-koppeling om geofences weer te synchroniseren.</string>
+    <string name="geofence_diag_schedule">Laatste periodieke refresh: %1$s\nVolgende mogelijke refresh (schatting): %2$s</string>
+    <string name="geofence_diag_explanation">Een gevalideerde bevestiging geldt voor het verstuurde rapport. Homey kan dat rapport inmiddels als verlopen beoordelen. De lokale aanwezigheid hieronder komt uit de laatste monitoringmelding. De kaart kan ook een afzonderlijke locatieschatting tonen.</string>
+    <string name="geofence_diag_fence">Lokale aanwezigheid: %1$s\nLaatste monitoringmelding: %2$s\nActuele REST-status: %3$s\nMonitoring: %4$s\nVerzendpoging gestart: %5$s · %6$s\nLaatst bevestigde status: %7$s\nTijdstip bevestigd rapport: %8$s\nBevestiging gevalideerd om: %9$s\nSynchronisatie: %10$s</string>
+    <string name="geofence_diag_active">Actief</string>
+    <string name="geofence_diag_inactive">Niet actief</string>
+    <string name="geofence_diag_reason">Reden voor onbekende aanwezigheid: %1$s</string>
+    <string name="geofence_diag_unconfirmed">Geen bevestiging vastgelegd</string>
+    <string name="geofence_diag_disabled">Geofence is uitgeschakeld</string>
+    <string name="geofence_diag_no_monitor">Monitoring is niet beschikbaar of is uitgeschakeld</string>
+    <string name="geofence_diag_registering">Wacht op registratie bij Play Services</string>
+    <string name="geofence_diag_no_baseline">Wacht op een betrouwbare eerste waarneming</string>
+    <string name="geofence_diag_stale">Het laatste betrouwbare rapport is verlopen of heeft een ongeldige tijd</string>
+    <string name="geofence_diag_inside">Binnen</string>
+    <string name="geofence_diag_outside">Buiten</string>
+    <string name="geofence_diag_unknown">Onbekend</string>
+    <string name="geofence_diag_no_value">—</string>
     <plurals name="geofence_rest_minutes">
         <item quantity="one">%d minuut</item>
         <item quantity="other">%d minuten</item>

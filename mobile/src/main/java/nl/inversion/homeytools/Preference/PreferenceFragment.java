@@ -29,6 +29,7 @@ import java.util.Collections;
 import java.util.List;
 
 import nl.inversion.homeytools.HomeyWidgetsApplication;
+import nl.inversion.homeytools.Geofence.GeofenceDiagnosticsDialog;
 import nl.inversion.homeytools.HomeyIntegration.GeofenceRestIntegration;
 import nl.inversion.homeytools.R;
 import nl.inversion.homeytools.Utils.BatteryStatusScheduler;
@@ -143,6 +144,15 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
             ttl.setEntries(entries);
             ttl.setEntryValues(values);
         }
+        Preference summary = findPreference("pref_geofenceRestStatus");
+        if (summary != null) {
+            summary.setOnPreferenceClickListener(preference -> {
+                GeofenceRestIntegration.readDiagnostics(requireContext(), snapshot -> {
+                    if (isResumed()) GeofenceDiagnosticsDialog.show(requireContext(), snapshot);
+                });
+                return true;
+            });
+        }
         GeofenceRestIntegration.observeDelivery(requireContext(), this, this::updateGeofenceStatus);
     }
 
@@ -152,15 +162,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         GeofenceRestIntegration.readStatus(requireContext(), status -> {
             Preference summary = findPreference("pref_geofenceRestStatus");
             if (!isAdded() || summary == null) return;
-            switch (status) {
-                case "pending": summary.setSummary(R.string.geofence_rest_pending); break;
-                case "synced": summary.setSummary(R.string.geofence_rest_synced); break;
-                case "unknown": summary.setSummary(R.string.geofence_rest_unknown); break;
-                case "error": summary.setSummary(R.string.geofence_rest_error); break;
-                case "unpaired": summary.setSummary(R.string.geofence_rest_unpaired); break;
-                case "repair": summary.setSummary(R.string.geofence_rest_repair); break;
-                default: summary.setSummary(R.string.geofence_rest_off);
-            }
+            summary.setSummary(GeofenceDiagnosticsDialog.statusLabel(status));
         });
     }
 

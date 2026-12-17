@@ -116,6 +116,12 @@ final class GeofenceState {
                 report = report(UNKNOWN, increment(number(report, "sequence")), now);
             }
             entry.add("report", report);
+            if (fence.geometry.equals(string(before, "geometry"))
+                    && fence.enabled == flag(before, "enabled")) {
+                JsonObject history = object(before, "diagnostics");
+                if (!sameMonitor) history.remove("unknownReason");
+                entry.add("diagnostics", history);
+            }
             updated.add(fence.id, entry);
         }
         boolean changed = sharing != wasSharing || !metadata(old).equals(metadata(updated));
@@ -140,6 +146,7 @@ final class GeofenceState {
         JsonObject metadata = fences.deepCopy();
         for (Map.Entry<String, JsonElement> fence : metadata.entrySet()) {
             fence.getValue().getAsJsonObject().remove("report");
+            fence.getValue().getAsJsonObject().remove("diagnostics");
         }
         return metadata;
     }
@@ -149,6 +156,10 @@ final class GeofenceState {
         JsonObject fence = object(object(data, "fences"), id);
         if (!flag(data, "sharing") || !flag(fence, "enabled") || string(data, "monitor").isEmpty()
                 || !("inside".equals(presence) || "outside".equals(presence))) return;
+        JsonObject diagnostics = diagnostics(fence);
+        diagnostics.addProperty("callbackAt", now);
+        diagnostics.addProperty("observed", presence);
+        diagnostics.remove("unknownReason");
         JsonObject previous = object(fence, "report");
         if (presence.equals(string(previous, "state"))) return;
         long sequence = increment(number(previous, "sequence"));
@@ -189,6 +200,14 @@ final class GeofenceState {
         return result;
     }
 
+    /** Records a worker run, deferring while the new platform registration is still pending. */
+    void periodicRefresh(String token, boolean ready, long now) {
+        data.addProperty("lastRefresh", now);
+        String monitor = token == null ? "" : token;
+        if (!monitor.equals(string(data, "monitor")) || (token != null && !ready)) return;
+        refresh(ready, now);
+    }
+
     /** Updates report time only with trusted recent monitoring, or invalidates to unknown. */
     void refresh(boolean trusted, long now) {
         if (!flag(data, "sharing")) return;
@@ -200,6 +219,7 @@ final class GeofenceState {
                     || number(prior, "reportedAt") > now + 30_000) {
                 object(data, "events").remove(item.getKey());
                 fence.add("report", report(UNKNOWN, increment(number(prior, "sequence")), now));
+                diagnostics(fence).addProperty("unknownReason", trusted ? "stale" : "inactive");
                 markSilent();
             } else if (now - number(prior, "reportedAt") >= REFRESH_MS) {
                 fence.add("report", report(string(prior, "state"), number(prior, "sequence"), now));
@@ -239,6 +259,7 @@ final class GeofenceState {
         long heldUntil = until(now, 15_000L + (1_000L << attempt.failures));
         if (starts == 4) heldUntil = attempt.event() ? attempt.expiresAt : until(now, REFRESH_MS);
         slot.addProperty("notBefore", heldUntil);
+        recordDelivery(attempt, now, false);
         return true;
     }
 
@@ -259,6 +280,7 @@ final class GeofenceState {
         if (current.size() == 0) return;
         switch (outcome) {
             case ACK:
+                recordDelivery(attempt, now, true);
                 remove(attempt);
                 if (!attempt.event()) {
                     data.addProperty("ackedRevision", attempt.revision);
@@ -289,6 +311,78 @@ final class GeofenceState {
                 break;
             default:
                 reject(attempt, current);
+        }
+    }
+
+    /** Exposes only a fence's bounded diagnostic snapshot, separate from the wire payload. */
+    JsonObject diagnosticSnapshot(String id) {
+        return object(object(object(data, "fences"), id), "diagnostics").deepCopy();
+    }
+
+    /** Returns the current desired REST report for a fence, whether delivered or not. */
+    JsonObject desiredReport(String id) {
+        return object(object(object(data, "fences"), id), "report").deepCopy();
+    }
+
+    long lastRefresh() { return number(data, "lastRefresh"); }
+
+    /** Separates this fence's state confirmation from work pending for other fences. */
+    String fenceSyncStatus(String id, long now) {
+        if (data.has("error")) return "error";
+        if (!flag(data, "sharing")) return "off";
+        if (flag(data, "dirty") || data.has("sync") || object(data, "events").has(id)
+                || number(data, "ackedRevision") != number(data, "revision")) return "pending";
+        JsonObject desired = desiredReport(id);
+        if (UNKNOWN.equals(string(desired, "state")) || now - number(desired, "reportedAt") >= FRESH_MS
+                || number(desired, "reportedAt") > now + 30_000) return "unknown";
+        if (!desired.equals(object(diagnosticSnapshot(id), "confirmed"))) return "unconfirmed";
+        return "synced";
+    }
+
+    /** Clears diagnostic history on credential changes, preserving the existing outbox semantics. */
+    void clearDiagnostics() {
+        data.remove("lastRefresh");
+        for (Map.Entry<String, JsonElement> fence : object(data, "fences").entrySet()) {
+            fence.getValue().getAsJsonObject().remove("diagnostics");
+        }
+    }
+
+    private static JsonObject diagnostics(JsonObject fence) {
+        JsonObject value = object(fence, "diagnostics");
+        fence.add("diagnostics", value);
+        return value;
+    }
+
+    /** Records what was actually in the reserved request or validated receipt. */
+    private void recordDelivery(Attempt attempt, long now, boolean acknowledged) {
+        JsonObject wire = com.google.gson.JsonParser.parseString(attempt.body).getAsJsonObject();
+        if (attempt.event()) {
+            String state = "enter".equals(string(wire, "transition")) ? "inside" : "outside";
+            recordReport(attempt.fence, report(state, attempt.sequence, number(wire, "occurredAt")),
+                    now, acknowledged);
+        } else {
+            for (JsonElement entry : wire.getAsJsonArray("geofences")) {
+                JsonObject item = entry.getAsJsonObject();
+                recordReport(string(item, "id"), report(string(item, "state"), number(item, "sequence"),
+                        number(item, "reportedAt")), now, acknowledged);
+            }
+        }
+    }
+
+    private void recordReport(String id, JsonObject report, long now, boolean acknowledged) {
+        JsonObject fence = object(object(data, "fences"), id);
+        if (fence.size() == 0) return;
+        JsonObject diagnostics = diagnostics(fence);
+        if (acknowledged) {
+            JsonObject previous = object(diagnostics, "confirmed");
+            long sequence = number(report, "sequence");
+            if (sequence < number(previous, "sequence") || (sequence == number(previous, "sequence")
+                    && number(report, "reportedAt") < number(previous, "reportedAt"))) return;
+            diagnostics.add("confirmed", report);
+            diagnostics.addProperty("confirmedAt", now);
+        } else {
+            diagnostics.add("attempted", report);
+            diagnostics.addProperty("attemptedAt", now);
         }
     }
 

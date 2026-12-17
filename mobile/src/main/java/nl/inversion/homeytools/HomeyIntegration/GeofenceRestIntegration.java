@@ -41,6 +41,7 @@ public final class GeofenceRestIntegration {
     // Accessed only by the serialized delivery path, never by a UI or storage transaction.
     private static String supportedGeneration;
     private static String supportedCredential;
+    private static String supportedHomey;
 
     /** Utility class. */
     private GeofenceRestIntegration() { }
@@ -113,6 +114,103 @@ public final class GeofenceRestIntegration {
             String status = result;
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> consumer.accept(status));
         });
+    }
+
+    /** Read-only snapshot for the existing Settings diagnostics entry. */
+    public static void readDiagnostics(Context context, java.util.function.Consumer<Diagnostics> consumer) {
+        Context app = context.getApplicationContext();
+        com.google.common.util.concurrent.ListenableFuture<List<androidx.work.WorkInfo>> work =
+                WorkManager.getInstance(app).getWorkInfosForUniqueWork(REFRESH);
+        work.addListener(() -> {
+            long next = 0;
+            try {
+                for (androidx.work.WorkInfo item : work.get()) {
+                    long earliest = item.getNextScheduleTimeMillis();
+                    if (earliest != Long.MAX_VALUE && earliest > 0) next = earliest;
+                }
+            } catch (Exception unavailable) {
+                // A missing schedule estimate does not hide local diagnostics.
+            }
+            final long estimated = next;
+            HomeyConnectionStore storage = HomeyConnectionStore.get(app);
+            Diagnostics snapshot;
+            long revision;
+            synchronized (storage) {
+                snapshot = diagnosticsSnapshot(app, estimated);
+                revision = storage.installationRevision();
+            }
+            androidx.core.content.ContextCompat.getMainExecutor(app).execute(() -> {
+                if (revision == storage.installationRevision()) consumer.accept(snapshot);
+            });
+        }, LOCAL);
+    }
+
+    private static Diagnostics diagnosticsSnapshot(Context app, long estimated) {
+        try {
+            Diagnostics result = transact(app, null, false, (geo, live, state, now) -> {
+                GeoUtil.Monitoring monitor = geo.monitoring();
+                List<FenceDiagnostics> rows = new ArrayList<>();
+                for (LocationInfo fence : geo.getLocations()) {
+                    rows.add(new FenceDiagnostics(fence, monitor, state, now));
+                }
+                return new Diagnostics(state.status(now), state.lastRefresh(), estimated, rows);
+            });
+            return result == null ? Diagnostics.unavailable("unpaired") : result;
+        } catch (HomeyConnectionStore.GeofenceHistoryLost lost) {
+            return Diagnostics.unavailable("repair");
+        } catch (Exception unavailable) {
+            return Diagnostics.unavailable("error");
+        }
+    }
+
+    /** Local diagnostic values for one bound installation, with no wire payload or credentials. */
+    public static final class Diagnostics {
+        public final String syncStatus;
+        public final long lastRefresh, nextRefresh;
+        public final List<FenceDiagnostics> fences;
+
+        private Diagnostics(String syncStatus, long lastRefresh, long nextRefresh, List<FenceDiagnostics> fences) {
+            this.syncStatus = syncStatus;
+            this.lastRefresh = lastRefresh;
+            this.nextRefresh = nextRefresh;
+            this.fences = java.util.Collections.unmodifiableList(fences);
+        }
+
+        private static Diagnostics unavailable(String status) {
+            return new Diagnostics(status, 0, 0, java.util.Collections.emptyList());
+        }
+    }
+
+    /** Reported values are historical snapshots, with separate timestamps for send and acknowledgement. */
+    public static final class FenceDiagnostics {
+        public final String name, local, desired, attempted, confirmed, unknownReason, syncStatus;
+        public final boolean monitoring;
+        public final long callbackAt, attemptedAt, confirmedAt, confirmedReportedAt;
+
+        private FenceDiagnostics(LocationInfo fence, GeoUtil.Monitoring monitor, GeofenceState state, long now) {
+            name = fence.getName();
+            monitoring = fence.isEnabled() && monitor.ready;
+            JsonObject history = state.diagnosticSnapshot(fence.getId());
+            JsonObject report = state.desiredReport(fence.getId());
+            JsonObject sent = GeofenceState.object(history, "attempted");
+            JsonObject receipt = GeofenceState.object(history, "confirmed");
+            local = GeofenceState.string(history, "observed");
+            desired = GeofenceState.string(report, "state");
+            attempted = GeofenceState.string(sent, "state");
+            confirmed = GeofenceState.string(receipt, "state");
+            callbackAt = GeofenceState.number(history, "callbackAt");
+            attemptedAt = GeofenceState.number(history, "attemptedAt");
+            confirmedAt = GeofenceState.number(history, "confirmedAt");
+            confirmedReportedAt = GeofenceState.number(receipt, "reportedAt");
+            syncStatus = state.fenceSyncStatus(fence.getId(), now);
+            if (!fence.isEnabled()) unknownReason = "disabled";
+            else if (!monitoring) unknownReason = monitor.token == null ? "inactive" : "registering";
+            else if (now - GeofenceState.number(report, "reportedAt") >= GeofenceState.FRESH_MS
+                    || GeofenceState.number(report, "reportedAt") > now + 30_000) unknownReason = "stale";
+            else if ("unknown".equals(desired)) {
+                unknownReason = "stale".equals(GeofenceState.string(history, "unknownReason")) ? "stale" : "baseline";
+            } else unknownReason = "";
+        }
     }
 
     /** Returns fresh, trusted observations from the local bound snapshot without writing or sending. */
@@ -195,6 +293,7 @@ public final class GeofenceRestIntegration {
         HomeyConnectionStore storage = HomeyConnectionStore.get(context);
         synchronized (storage) {
             JSONObject installation = storage.installation();
+            if (HomeyConnectionStore.Route.SIMULATION.name().equals(installation.opt("route"))) return null;
             HomeyConnectionStore.Route route = HomeyConnectionStore.Route.LOCAL.name().equals(installation.opt("route"))
                     ? HomeyConnectionStore.Route.LOCAL : HomeyConnectionStore.Route.RELAY;
             HomeyConnectionStore.Binding binding = storage.read(route);
@@ -216,9 +315,14 @@ public final class GeofenceRestIntegration {
                         fence.getLatLng().latitude + "/" + fence.getLatLng().longitude + "/" + fence.getRadius()));
             }
             state.configure(live.generation, sharing, fences, geo.monitorToken(locations), now);
-            if (!live.credential.equals(GeofenceState.string(data, "credentialEpoch"))) {
+            boolean credentialChanged = !live.credential.equals(GeofenceState.string(data, "credentialEpoch"));
+            if (credentialChanged) {
                 state.repaired();
                 data.addProperty("credentialEpoch", live.credential);
+            }
+            if (credentialChanged || !live.homey.equals(GeofenceState.string(data, "diagnosticHomey"))) {
+                state.clearDiagnostics();
+                data.addProperty("diagnosticHomey", live.homey);
             }
             T result = change.run(geo, live, state, now);
             if (persist && !before.equals(data.toString())) storage.saveGeofences(new JSONObject(data.toString()));
@@ -266,7 +370,7 @@ public final class GeofenceRestIntegration {
         HomeyRestClient client = new HomeyRestClient(new HomeyRoutingTransport(context,
                 HomeyConnectionStore.get(context)), System::currentTimeMillis, Thread::sleep);
         if (!live.generation.identity().equals(supportedGeneration)
-                || !live.credential.equals(supportedCredential)) {
+                || !live.credential.equals(supportedCredential) || !live.homey.equals(supportedHomey)) {
             HomeyRestClient.Reply info = client.exchange(live.binding.origin, live.binding.key,
                     HomeyRestClient.Operation.INFO, null, 8_000);
             if (info.status != 200 || info.transportFailure != null) return info;
@@ -285,9 +389,13 @@ public final class GeofenceRestIntegration {
                 if (!supported) return new HomeyRestClient.Reply(503, null, null, "900", 0);
                 supportedGeneration = live.generation.identity();
                 supportedCredential = live.credential;
+                supportedHomey = live.homey;
             } catch (Exception invalidInfo) {
                 return new HomeyRestClient.Reply(0, null, HomeyRestClient.Code.INVALID_RESPONSE);
             }
+        }
+        if (GeofenceDelivery.deadlineMs(delivery.attempt, System.currentTimeMillis()) == 0) {
+            return new HomeyRestClient.Reply(0, null, HomeyRestClient.Code.EXPIRED);
         }
         try {
             Boolean current = transact(context, (geo, actual, state, now) ->
@@ -308,6 +416,7 @@ public final class GeofenceRestIntegration {
     /** Rejects a response from an old binding or credential before committing any changes. */
     private static boolean sameConnection(Live sent, Live current) {
         return sent.generation.identity().equals(current.generation.identity())
+                && sent.homey.equals(current.homey)
                 && sent.credential.equals(current.credential)
                 && Objects.equals(sent.binding.key, current.binding.key);
     }
@@ -378,9 +487,10 @@ public final class GeofenceRestIntegration {
             try {
                 new android.os.Handler(android.os.Looper.getMainLooper())
                         .post(() -> new GeoUtil(context).startGeofences());
-                String status = transact(context, (geo, live, state, now) -> {
-                    state.refresh(geo.isMonitoringContinuous(), now);
-                    return state.status(now);
+                transact(context, (geo, live, state, now) -> {
+                    GeoUtil.Monitoring monitor = geo.monitoring();
+                    state.periodicRefresh(monitor.token, monitor.ready, now);
+                    return null;
                 });
                 reconcileAndSchedule(context);
 
